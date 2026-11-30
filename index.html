@@ -563,6 +563,8 @@ function loadSubTrendFile(input) {
 .flt-pop .inv-check{white-space:nowrap;display:flex;align-items:center;gap:6px}
 .flt-n{color:var(--text3);font-size:11px;margin-left:auto;padding-left:10px}
 .flt-foot{border-top:1px solid var(--border);margin-top:6px;padding-top:6px}
+.inv-alt{display:block;font-size:10px;font-weight:400;color:var(--text3);line-height:1.2;margin-top:1px}
+.flt-head{position:sticky;top:-8px;z-index:1;background:var(--surface);border-bottom:1px solid var(--border);margin:-8px -10px 4px;padding:8px 10px 6px}
 .inv-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
 .inv-lbl{font-size:11px;font-weight:700;color:var(--text3);min-width:64px}
 .inv-tilde{color:var(--text3)}
@@ -1911,44 +1913,45 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
       <div class="inv-actions">
         <button class="btn" onclick="foldAll('sec-inventory',true)" title="그래프·표 카드를 모두 접어요">⊟ 모두 접기</button>
         <button class="btn" onclick="foldAll('sec-inventory',false)" title="접은 카드를 모두 펼쳐요">⊞ 모두 펼치기</button>
-        <button class="btn" onclick="openGuide('guide-inv')">❓ 보는 방법</button>
-        <button class="btn" onclick="invLoad(true)">🔄 새로고침</button>
+        <button class="btn" onclick="openGuide('guide-inv')" title="이 탭의 숫자를 어떻게 읽는지 설명을 열어요">❓ 보는 방법</button>
+        <button class="btn" onclick="invLoad(true)" title="운영마스터파일과 TAS 데이터를 다시 불러와요">🔄 새로고침</button>
         <label class="btn" style="cursor:pointer">📂 엑셀로 불러오기<input type="file" accept=".xlsx,.xls" onchange="invLoadFile(this)" style="display:none"></label>
-        <button class="btn" onclick="invDownloadXLSX()">📥 엑셀 다운로드</button>
+        <button class="btn" onclick="invDownloadXLSX()" title="지금 보이는 기간·필터의 일별 표와 청약 목록을 엑셀로 받아요">📥 엑셀 다운로드</button>
       </div>
     </div>
     <div id="inv-meta" class="inv-meta">데이터를 불러오는 중…</div>
   </div>
+  <div class="card todo-card" id="inv-todo" style="display:none"></div>
 
   <div class="card inv-controls" data-fold="inv-controls">
     <div class="card-title" style="margin-bottom:8px">⚙️ 보기 설정</div>
     <div class="inv-ctrl">
       <span class="inv-lbl">기간</span>
       <input type="date" id="inv-from" onchange="invSetRange()"><span class="inv-tilde">~</span><input type="date" id="inv-to" onchange="invSetRange()">
-      <button class="btn inv-chip" data-range="around" onclick="invQuick('around')">오늘 −7 ~ +30일</button>
-      <button class="btn inv-chip" data-range="month" onclick="invQuick('month')">이번 달</button>
-      <button class="btn inv-chip" data-range="next" onclick="invQuick('next')">다음 달</button>
-      <button class="btn inv-chip" data-range="all" onclick="invQuick('all')">전체</button>
+      <button class="btn inv-chip" data-range="around" onclick="invQuick('around')" title="오늘 7일 전부터 30일 뒤까지 봐요">오늘 −7 ~ +30일</button>
+      <button class="btn inv-chip" data-range="month" onclick="invQuick('month')" title="이번 달 1일부터 말일까지 봐요">이번 달</button>
+      <button class="btn inv-chip" data-range="next" onclick="invQuick('next')" title="다음 달 1일부터 말일까지 봐요">다음 달</button>
+      <button class="btn inv-chip" data-range="all" onclick="invQuick('all')" title="청약이 있는 전체 기간을 봐요">전체</button>
     </div>
     <div class="inv-ctrl">
       <span class="inv-lbl">보기 기준</span>
       <div class="inv-seg" id="inv-dim">
-        <button data-v="big" onclick="invSetDim('big')">상품 대분류</button>
-        <button data-v="paid" onclick="invSetDim('paid')">유가 / 무가</button>
-        <button data-v="sec" onclick="invSetDim('sec')">소재 초수</button>
-        <button data-v="status" onclick="invSetDim('status')">진행현황</button>
-        <button data-v="target" onclick="invSetDim('target')">세부 타겟팅</button>
+        <button data-v="big" onclick="invSetDim('big')" title="TOP20 · 베이직인스트림 같은 상품 대분류로 묶어 봐요">상품 대분류</button>
+        <button data-v="paid" onclick="invSetDim('paid')" title="유가(돈 받은 청약)와 무가(보너스·하우스)로 나눠 봐요">유가 / 무가</button>
+        <button data-v="sec" onclick="invSetDim('sec')" title="소재 길이(15초 · 30초 · 스킵 · 비영상)로 나눠 봐요">소재 초수</button>
+        <button data-v="status" onclick="invSetDim('status')" title="운영마스터파일의 진행현황(집행중 · 예정 등)으로 나눠 봐요">진행현황</button>
+        <button data-v="target" onclick="invSetDim('target')" title="성연령 · 관심사 · 장르 등 세부 타겟팅으로 나눠 봐요">세부 타겟팅</button>
       </div>
       <span class="inv-lbl" style="margin-left:8px">지표</span>
       <div class="inv-seg inv-metric-seg" id="inv-metric">
-        <button data-v="imps" onclick="invSetMetric('imps')">노출 기준</button>
-        <button data-v="slot" onclick="invSetMetric('slot')">15초 환산</button>
+        <button data-v="imps" onclick="invSetMetric('imps')" title="하루 필요 노출 수 그대로 봐요">노출 기준</button>
+        <button data-v="slot" onclick="invSetMetric('slot')" title="30초 소재는 15초 2회로 세서 봐요 (실제 차지하는 광고 자리 기준)">15초 환산</button>
         <button data-v="amt" onclick="invSetMetric('amt')" title="청약금액 ÷ 집행일수 (노출량을 계산할 수 있는 청약만)">금액</button>
       </div>
     </div>
     <div class="inv-ctrl">
       <span class="inv-lbl">필터</span>
-      <button class="btn inv-chip" id="inv-excl-btn" onclick="excOpen('inv')">🎯 목표 지정·제외</button>
+      <button class="btn inv-chip" id="inv-excl-btn" onclick="excOpen('inv')" title="특정 청약을 계산에서 빼거나, 목표 노출을 직접 정해요 (나에게만 적용)">🎯 목표 지정·제외</button>
       <span id="inv-status-filter"></span>
       <span id="inv-flt"></span>
       <select id="inv-paid" onchange="INV.paid=this.value;invRender()">
@@ -1964,12 +1967,36 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
 
   <div class="metrics" id="inv-kpi"></div>
 
+  <div class="card" data-fold="inv-table">
+    <div class="inv-top" style="margin-bottom:10px"><div class="card-title" id="inv-tbl-title" style="margin-bottom:0">일별 표</div>
+      <div class="inv-seg inv-metric-seg" title="그래프·표·히트맵을 어떤 기준으로 볼지">
+        <button data-v="imps" onclick="invSetMetric('imps')" title="하루 필요 노출 수 그대로 봐요">노출 기준</button>
+        <button data-v="slot" onclick="invSetMetric('slot')" title="30초 소재는 15초 2회로 세서 봐요 (실제 차지하는 광고 자리 기준)">15초 환산</button>
+        <button data-v="amt" onclick="invSetMetric('amt')" title="청약금액 ÷ 집행일수 (노출량을 계산할 수 있는 청약만)">금액</button>
+      </div></div>
+    <div class="tbl-wrap inv-tbl-wrap" id="inv-table"></div>
+    <div class="inv-legend" id="inv-legend"></div>
+  </div>
+
+  <div class="card" data-fold="inv-drill">
+    <div class="inv-top" style="margin-bottom:10px">
+      <div class="card-title" id="inv-drill-title" style="margin-bottom:0">선택한 날짜의 집행 캠페인</div>
+      <div class="inv-seg" id="inv-dsort">
+        <button data-v="need" onclick="invSetDrillSort('need')" title="하루 필요 노출(총 예상 노출 ÷ 집행일수)이 큰 청약부터">일 필요 큰 순</button>
+        <button data-v="end" onclick="invSetDrillSort('end')" title="종료일이 가까운 청약부터">종료 임박 순</button>
+        <button data-v="pace" onclick="invSetDrillSort('pace')" title="같은 주문의 어제까지 실집행 ÷ 어제까지 계획(TAS)이 낮은 청약부터 — 주문 단위라 같은 주문의 청약은 같은 값">페이스 미달 순</button>
+        <button data-v="amt" onclick="invSetDrillSort('amt')" title="청약금액이 큰 청약부터">청약금액 큰 순</button>
+      </div>
+    </div>
+    <div class="tbl-wrap inv-tbl-wrap" id="inv-drill"></div>
+  </div>
+
   <div class="card" data-fold="inv-chart">
     <div class="inv-top" style="margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="card-title" id="inv-chart-title" style="margin-bottom:0">일별 필요 노출</div>
       <div class="inv-seg inv-metric-seg" title="그래프·표·히트맵을 어떤 기준으로 볼지">
-        <button data-v="imps" onclick="invSetMetric('imps')">노출 기준</button>
-        <button data-v="slot" onclick="invSetMetric('slot')">15초 환산</button>
+        <button data-v="imps" onclick="invSetMetric('imps')" title="하루 필요 노출 수 그대로 봐요">노출 기준</button>
+        <button data-v="slot" onclick="invSetMetric('slot')" title="30초 소재는 15초 2회로 세서 봐요 (실제 차지하는 광고 자리 기준)">15초 환산</button>
         <button data-v="amt" onclick="invSetMetric('amt')" title="청약금액 ÷ 집행일수 (노출량을 계산할 수 있는 청약만)">금액</button>
       </div></div>
       <span class="inv-hint">막대를 누르면 그날 집행 캠페인이 아래에 나와요 · <span style="color:#e8112d">빨간 날짜</span> 오늘 · <span style="color:#2563eb">파란 날짜</span> 주말</span>
@@ -1977,36 +2004,20 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
     <div style="position:relative;height:340px"><canvas id="ch-inv"></canvas></div>
   </div>
 
-  <div class="card" data-fold="inv-table">
-    <div class="inv-top" style="margin-bottom:10px"><div class="card-title" id="inv-tbl-title" style="margin-bottom:0">일별 표</div>
-      <div class="inv-seg inv-metric-seg" title="그래프·표·히트맵을 어떤 기준으로 볼지">
-        <button data-v="imps" onclick="invSetMetric('imps')">노출 기준</button>
-        <button data-v="slot" onclick="invSetMetric('slot')">15초 환산</button>
-        <button data-v="amt" onclick="invSetMetric('amt')" title="청약금액 ÷ 집행일수 (노출량을 계산할 수 있는 청약만)">금액</button>
-      </div></div>
-    <div class="tbl-wrap inv-tbl-wrap" id="inv-table"></div>
-    <div class="inv-legend" id="inv-legend"></div>
-  </div>
-
   <div class="card" id="inv-demo-card" data-fold="inv-demo">
     <div class="inv-top" style="margin-bottom:10px">
       <div class="card-title" id="inv-demo-title" style="margin-bottom:0">🎯 데모 타겟팅 쏠림 — 성별 × 연령</div>
       <div class="inv-seg" id="inv-demo-mode">
-        <button data-v="split" onclick="invSetDemoMode('split')">균등 분배</button>
-        <button data-v="full" onclick="invSetDemoMode('full')">겹침 포함 (최대)</button>
-        <button data-v="pred" onclick="invSetDemoMode('pred')">실적 비율 예측</button>
-        <button data-v="count" onclick="invSetDemoMode('count')">겹치는 캠페인 수</button>
+        <button data-v="split" onclick="invSetDemoMode('split')" title="성연령 타겟 캠페인의 노출을 해당 성별 × 연령 칸에 똑같이 나눠 담아요">균등 분배</button>
+        <button data-v="full" onclick="invSetDemoMode('full')" title="캠페인 노출을 해당 칸마다 통째로 더해요 — 겹치는 타겟이 있을 때 최대로 몰리는 양">겹침 포함 (최대)</button>
+        <button data-v="pred" onclick="invSetDemoMode('pred')" title="TAS 실적에서 실제로 나간 성연령 비율대로 나눠 담아요">실적 비율 예측</button>
+        <button data-v="count" onclick="invSetDemoMode('count')" title="칸마다 겹치는 캠페인이 몇 개인지 세요">겹치는 캠페인 수</button>
       </div>
     </div>
     <div class="demo-basis" id="inv-demo-basis"></div>
     <div class="demo-desc" id="inv-demo-desc"></div>
     <div class="tbl-wrap" id="inv-demo"></div>
     <div id="inv-demo-other"></div>
-  </div>
-
-  <div class="card" data-fold="inv-drill">
-    <div class="card-title" id="inv-drill-title">선택한 날짜의 집행 캠페인</div>
-    <div class="tbl-wrap inv-tbl-wrap" id="inv-drill"></div>
   </div>
 
   <div class="card" data-fold="inv-pva">
@@ -2034,42 +2045,48 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
       <div class="inv-actions">
         <button class="btn" onclick="foldAll('sec-pace',true)" title="그래프·표 카드를 모두 접어요">⊟ 모두 접기</button>
         <button class="btn" onclick="foldAll('sec-pace',false)" title="접은 카드를 모두 펼쳐요">⊞ 모두 펼치기</button>
-        <button class="btn" onclick="openGuide('guide-pace')">❓ 보는 방법</button>
-        <button class="btn" onclick="PACE.builtFrom=null;paceRender()">🔄 다시 계산</button>
-        <button class="btn" onclick="paceDownloadXLSX()">📥 엑셀 다운로드</button>
+        <button class="btn" onclick="openGuide('guide-pace')" title="이 탭의 숫자를 어떻게 읽는지 설명을 열어요">❓ 보는 방법</button>
+        <button class="btn" onclick="PACE.builtFrom=null;paceRender()" title="캠페인 현황 데이터로 실소진 기준 필요량을 다시 계산해요">🔄 다시 계산</button>
+        <button class="btn" onclick="paceDownloadXLSX()" title="지금 보이는 기간·필터의 일별 표와 캠페인 목록을 엑셀로 받아요">📥 엑셀 다운로드</button>
       </div>
     </div>
     <div id="pc-meta" class="inv-meta">캠페인 현황 데이터를 기다리는 중…</div>
   </div>
+  <div class="card todo-card" id="pc-todo" style="display:none"></div>
 
   <div class="card inv-controls" data-fold="pc-controls">
     <div class="card-title" style="margin-bottom:8px">⚙️ 보기 설정</div>
     <div class="inv-ctrl">
       <span class="inv-lbl">기간</span>
       <input type="date" id="pc-from" onchange="paceSetRange()"><span class="inv-tilde">~</span><input type="date" id="pc-to" onchange="paceSetRange()">
-      <button class="btn inv-chip" data-range="7" onclick="paceQuick(7)">오늘 +7일</button>
-      <button class="btn inv-chip" data-range="14" onclick="paceQuick(14)">+14일</button>
-      <button class="btn inv-chip" data-range="30" onclick="paceQuick(30)">+30일</button>
-      <button class="btn inv-chip" data-range="all" onclick="paceQuick('all')">종료일까지 전체</button>
+      <button class="btn inv-chip" data-range="7" onclick="paceQuick(7)" title="오늘부터 7일 동안 봐요">오늘 +7일</button>
+      <button class="btn inv-chip" data-range="14" onclick="paceQuick(14)" title="오늘부터 14일 동안 봐요">+14일</button>
+      <button class="btn inv-chip" data-range="30" onclick="paceQuick(30)" title="오늘부터 30일 동안 봐요">+30일</button>
+      <button class="btn inv-chip" data-range="all" onclick="paceQuick('all')" title="집행 중인 캠페인 중 가장 늦은 종료일까지 봐요">종료일까지 전체</button>
     </div>
     <div class="inv-ctrl">
       <span class="inv-lbl">보기 기준</span>
       <div class="inv-seg" id="pc-dim">
-        <button data-v="big" onclick="paceSetDim('big')">상품</button>
-        <button data-v="paid" onclick="paceSetDim('paid')">유가 / 무가</button>
-        <button data-v="sec" onclick="paceSetDim('sec')">소재 초수</button>
-        <button data-v="status" onclick="paceSetDim('status')">상태</button>
+        <button data-v="big" onclick="paceSetDim('big')" title="TOP20 · 베이직인스트림 같은 상품으로 묶어 봐요">상품</button>
+        <button data-v="paid" onclick="paceSetDim('paid')" title="유가와 무가(보너스)로 나눠 봐요">유가 / 무가</button>
+        <button data-v="sec" onclick="paceSetDim('sec')" title="소재 길이(15초 · 30초 · 스킵 · 비영상)로 나눠 봐요">소재 초수</button>
+        <button data-v="status" onclick="paceSetDim('status')" title="캠페인 상태(ACTIVE · PAUSED 등)로 나눠 봐요">상태</button>
+      </div>
+      <span class="inv-lbl" style="margin-left:8px">오늘 필요</span>
+      <div class="inv-seg" id="pc-basis">
+        <button data-v="budget" onclick="paceSetNeedBasis('budget')" title="TAS 일예산 ÷ CPM — 밀린 소진이 쌓인 잔여예산 ÷ 잔여일 (TAS가 오늘 실제로 걸어 둔 양). 보너스는 TAS가 남은 예산 전부를 일예산으로 잡아요">TAS 일예산</button>
+        <button data-v="target" onclick="paceSetNeedBasis('target')" title="(목표 노출 − 어제까지 노출) ÷ 남은 일수 — 남은 날에 고르게 나눈 양">남은 목표 ÷ 남은 일</button>
       </div>
       <span class="inv-lbl" style="margin-left:8px">지표</span>
       <div class="inv-seg pc-metric-seg" id="pc-metric">
-        <button data-v="imps" onclick="paceSetMetric('imps')">노출 기준</button>
-        <button data-v="slot" onclick="paceSetMetric('slot')">15초 환산</button>
+        <button data-v="imps" onclick="paceSetMetric('imps')" title="하루 필요 노출 수 그대로 봐요">노출 기준</button>
+        <button data-v="slot" onclick="paceSetMetric('slot')" title="30초 소재는 15초 2회로 세서 봐요 (실제 차지하는 광고 자리 기준)">15초 환산</button>
         <button data-v="amt" onclick="paceSetMetric('amt')" title="필요 노출 × CPM(과금단가) ÷ 1,000">금액</button>
       </div>
     </div>
     <div class="inv-ctrl">
       <span class="inv-lbl">필터</span>
-      <button class="btn inv-chip" id="pc-excl-btn" onclick="excOpen('pace')">🎯 목표 지정·제외</button>
+      <button class="btn inv-chip" id="pc-excl-btn" onclick="excOpen('pace')" title="특정 캠페인을 계산에서 빼거나, 목표 노출을 직접 정해요">🎯 목표 지정·제외</button>
       <span id="pc-status-filter"></span>
       <span id="pc-flt"></span>
     </div>
@@ -2092,8 +2109,8 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
           <button data-v="vod" onclick="fcxSet('src','vod')" title="TVING VOD 시청시간 — 작년 같은 요일">작년 시청시간</button>
         </div>
         <div class="inv-seg" id="pc-fcx-view">
-          <button data-v="prod" onclick="fcxSet('view','prod')">상품별</button>
-          <button data-v="camp" onclick="fcxSet('view','camp')">캠페인별</button>
+          <button data-v="prod" onclick="fcxSet('view','prod')" title="상품별로 오늘 마감 예상과 기간 공급 여유를 봐요">상품별</button>
+          <button data-v="camp" onclick="fcxSet('view','camp')" title="캠페인별로 오늘 마감 예상과 종료일까지 달성 예상을 봐요">캠페인별</button>
         </div>
       </div>
     </div>
@@ -2111,13 +2128,13 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
       <div class="card-title" style="margin-bottom:0">📉 TOP20 소진 추이 — 세팅 대비 실제 소진 · 미소진</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <div class="inv-seg" id="pc-top-mode">
-          <button data-v="tot" onclick="topSet('mode','tot')">합계</button>
-          <button data-v="paid" onclick="topSet('mode','paid')">유가</button>
-          <button data-v="free" onclick="topSet('mode','free')">무가</button>
+          <button data-v="tot" onclick="topSet('mode','tot')" title="유가 + 무가 TOP20 캠페인을 합쳐서 봐요">합계</button>
+          <button data-v="paid" onclick="topSet('mode','paid')" title="유가 TOP20 캠페인만 봐요">유가</button>
+          <button data-v="free" onclick="topSet('mode','free')" title="무가(보너스) TOP20 캠페인만 봐요">무가</button>
         </div>
         <div class="inv-seg" id="pc-top-unit">
-          <button data-v="amt" onclick="topSet('unit','amt')">금액</button>
-          <button data-v="imp" onclick="topSet('unit','imp')">노출</button>
+          <button data-v="amt" onclick="topSet('unit','amt')" title="집행금액 기준으로 봐요">금액</button>
+          <button data-v="imp" onclick="topSet('unit','imp')" title="노출 수 기준으로 봐요">노출</button>
         </div>
       </div>
     </div>
@@ -2132,8 +2149,8 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
     <div class="inv-top" style="margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="card-title" id="pc-chart-title" style="margin-bottom:0">일별 필요 노출</div>
       <div class="inv-seg pc-metric-seg" title="그래프·표·히트맵을 어떤 기준으로 볼지">
-        <button data-v="imps" onclick="paceSetMetric('imps')">노출 기준</button>
-        <button data-v="slot" onclick="paceSetMetric('slot')">15초 환산</button>
+        <button data-v="imps" onclick="paceSetMetric('imps')" title="하루 필요 노출 수 그대로 봐요">노출 기준</button>
+        <button data-v="slot" onclick="paceSetMetric('slot')" title="30초 소재는 15초 2회로 세서 봐요 (실제 차지하는 광고 자리 기준)">15초 환산</button>
         <button data-v="amt" onclick="paceSetMetric('amt')" title="필요 노출 × CPM(과금단가) ÷ 1,000">금액</button>
       </div></div>
       <span class="inv-hint">막대를 누르면 그날 캠페인이 아래에 나와요 · 점선 = 계획 기준(균등)</span>
@@ -2144,21 +2161,34 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
   <div class="card" data-fold="pc-table">
     <div class="inv-top" style="margin-bottom:10px"><div class="card-title" style="margin-bottom:0">일별 표 (날짜를 누르면 아래에 그날 캠페인)</div>
       <div class="inv-seg pc-metric-seg" title="그래프·표·히트맵을 어떤 기준으로 볼지">
-        <button data-v="imps" onclick="paceSetMetric('imps')">노출 기준</button>
-        <button data-v="slot" onclick="paceSetMetric('slot')">15초 환산</button>
+        <button data-v="imps" onclick="paceSetMetric('imps')" title="하루 필요 노출 수 그대로 봐요">노출 기준</button>
+        <button data-v="slot" onclick="paceSetMetric('slot')" title="30초 소재는 15초 2회로 세서 봐요 (실제 차지하는 광고 자리 기준)">15초 환산</button>
         <button data-v="amt" onclick="paceSetMetric('amt')" title="필요 노출 × CPM(과금단가) ÷ 1,000">금액</button>
       </div></div>
     <div class="tbl-wrap inv-tbl-wrap" id="pc-table"></div>
+  </div>
+
+  <div class="card" data-fold="pc-camps">
+    <div class="inv-top" style="margin-bottom:10px">
+      <div class="card-title" id="pc-camps-title" style="margin-bottom:0">선택한 날짜의 캠페인</div>
+      <div class="inv-seg" id="pc-sort">
+        <button data-v="need" onclick="paceSetSort('need')" title="오늘 하루 필요 노출(남은 목표 ÷ 남은 일수)이 큰 캠페인부터">일 필요 큰 순</button>
+        <button data-v="end" onclick="paceSetSort('end')" title="종료일이 가까운 캠페인부터">종료 임박 순</button>
+        <button data-v="gap" onclick="paceSetSort('gap')" title="갭(노출달성율 − 기간달성율, %p)이 가장 낮은 캠페인부터 — 비율 기준이라 캠페인 크기는 반영 안 돼요">페이스 미달 순</button>
+        <button data-v="carry" onclick="paceSetSort('carry')" title="이월분이 큰 캠페인부터 — 이월분 = 실소진 기준 일 필요 − 계획 일노출 (지금까지 밀린 노출을 남은 날에 나눠, 하루에 더 내야 하는 양)">이월분 큰 순</button>
+      </div>
+    </div>
+    <div class="tbl-wrap inv-tbl-wrap" id="pc-camps"></div>
   </div>
 
   <div class="card" id="pc-demo-card" data-fold="pc-demo">
     <div class="inv-top" style="margin-bottom:10px">
       <div class="card-title" id="pc-demo-title" style="margin-bottom:0">🎯 데모 타겟팅 쏠림 — 성별 × 연령</div>
       <div class="inv-seg" id="pc-demo-mode">
-        <button data-v="split" onclick="paceSetDemoMode('split')">균등 분배</button>
-        <button data-v="full" onclick="paceSetDemoMode('full')">겹침 포함 (최대)</button>
-        <button data-v="pred" onclick="paceSetDemoMode('pred')">실적 비율 예측</button>
-        <button data-v="count" onclick="paceSetDemoMode('count')">겹치는 캠페인 수</button>
+        <button data-v="split" onclick="paceSetDemoMode('split')" title="성연령 타겟 캠페인의 노출을 해당 성별 × 연령 칸에 똑같이 나눠 담아요">균등 분배</button>
+        <button data-v="full" onclick="paceSetDemoMode('full')" title="캠페인 노출을 해당 칸마다 통째로 더해요 — 겹치는 타겟이 있을 때 최대로 몰리는 양">겹침 포함 (최대)</button>
+        <button data-v="pred" onclick="paceSetDemoMode('pred')" title="TAS 실적에서 실제로 나간 성연령 비율대로 나눠 담아요">실적 비율 예측</button>
+        <button data-v="count" onclick="paceSetDemoMode('count')" title="칸마다 겹치는 캠페인이 몇 개인지 세요">겹치는 캠페인 수</button>
       </div>
     </div>
     <div class="demo-basis" id="pc-demo-basis"></div>
@@ -2166,19 +2196,6 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
     <div class="tbl-wrap" id="pc-demo"></div>
     <div id="pc-demo-other"></div>
   </div>
-  <div class="card" data-fold="pc-camps">
-    <div class="inv-top" style="margin-bottom:10px">
-      <div class="card-title" id="pc-camps-title" style="margin-bottom:0">선택한 날짜의 캠페인</div>
-      <div class="inv-seg" id="pc-sort">
-        <button data-v="need" onclick="paceSetSort('need')">일 필요 큰 순</button>
-        <button data-v="carry" onclick="paceSetSort('carry')">이월분 큰 순</button>
-        <button data-v="gap" onclick="paceSetSort('gap')">페이스 미달 순</button>
-        <button data-v="end" onclick="paceSetSort('end')">종료 임박 순</button>
-      </div>
-    </div>
-    <div class="tbl-wrap inv-tbl-wrap" id="pc-camps"></div>
-  </div>
-
   <div class="card" style="display:none"><details id="pc-skipped" class="inv-details"></details></div>
 </div>
 
@@ -2235,6 +2252,7 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
       <span class="inv-seg" id="sup-plat"><button data-v="all" class="on" onclick="supSet('plat','all')">통합</button><button data-v="TVING" onclick="supSet('plat','TVING')">TVING</button><button data-v="Wavve" onclick="supSet('plat','Wavve')">Wavve</button></span>
     </div>
   </div>
+  <div class="card todo-card" id="sup-todo" style="display:none"></div>
   <div id="sup-kpi" class="sup-kpis"></div>
   <div class="card">
     <div class="card-title" style="margin-bottom:4px">📊 하루 공급 vs 수요</div>
@@ -2341,7 +2359,7 @@ function supDemand(d) {
   });
   (PACE.rows || []).forEach(r => {
     if (r.sec === '비영상' || r.ovr === 'exclude' || !r.need || !inBig(r.big)) return;
-    if (r.first <= d && d <= r.end) pace += r.need * invWeight(r.sec);
+    if (r.first <= d && d <= r.end) pace += paceNeedOn(r, d) * invWeight(r.sec);
   });
   return { book, pace };
 }
@@ -2435,6 +2453,7 @@ function supRender() {
           y: { stacked: true, beginAtZero: true, ticks: { font: { size: 10 }, color: '#6b7280', callback: v => invShort(v) }, grid: { color: 'rgba(0,0,0,.05)' } } } } });
   }
 
+  SUP.sum = { avg, cap28, need28, use, molAvail, platAll, demOk, weeks: [] };
   // ── 앞으로 6주 ──
   let wh = `<table class="inv-table"><thead><tr><th style="text-align:left">기간</th><th>공급 상한</th><th>청약 수요</th><th>실소진 기준 필요</th><th>수요 (큰 쪽)</th><th>수요 ÷ 공급</th><th>남는 하루 가용</th></tr></thead><tbody>`;
   for (let w = 0; w < 6; w++) {
@@ -2442,6 +2461,7 @@ function supRender() {
     const cap = ds2.reduce((a, d) => a + (capOf(d) || 0), 0) / 7;
     const bk = dd.reduce((a, x) => a + x.book, 0) / 7, pc = dd.reduce((a, x) => a + x.pace, 0) / 7, nd = dd.reduce((a, x) => a + Math.max(x.book, x.pace), 0) / 7;
     const u = platAll && demOk && cap ? nd / cap : null;
+    SUP.sum.weeks.push({ d0: ds2[0], d1: ds2[6], cap, nd, u });
     const c = u === null ? '' : u <= 0.8 ? 'color:#16a34a' : u <= 0.95 ? 'color:#d97706' : 'color:var(--red)';
     const dn = v => platAll && demOk ? invN(v) : '—';
     wh += `<tr><td style="text-align:left">${invMD(ds2[0])}~${invMD(ds2[6])}</td><td class="num">${invN(cap)}</td><td class="num">${dn(bk)}</td><td class="num">${dn(pc)}</td><td class="num b">${dn(nd)}</td>
@@ -7563,7 +7583,7 @@ function invFindProposal(o) {
 
 const INV = {
   rows: [], issues: [], meta: {}, loaded: false, loading: false,
-  dim: 'big', metric: 'imps', from: null, to: null, sel: null,
+  dim: 'big', metric: 'imps', from: null, to: null, sel: null, drillSort: 'need',
   statusOn: {}, paid: 'all', incNonVideo: true,
   chart: null, timer: null, agg: null, colorMap: {},
   useProposals: false, useTasCpm: true, raw: null,
@@ -7770,7 +7790,8 @@ function foldInit(secId) {
       let keep = w; while (keep.parentElement !== card) keep = keep.parentElement;
       keep.classList.add('fold-keep');
     }
-    foldApply(card, !!st[card.dataset.fold]);
+    const k = card.dataset.fold, def = typeof TODO_FOLD_DEFAULT !== 'undefined' && TODO_FOLD_DEFAULT[k];
+    foldApply(card, k in st ? !!st[k] : !!def);
   });
 }
 function foldApply(card, folded) {
@@ -7783,7 +7804,7 @@ function foldToggle(key, force) {
   const f = force !== undefined ? force : !card.classList.contains('folded');
   foldApply(card, f);
   const st = Object.assign({}, SHARE.prefs.fold || {});
-  if (f) st[key] = true; else delete st[key];
+  if (f) st[key] = true; else if (typeof TODO_FOLD_DEFAULT !== 'undefined' && TODO_FOLD_DEFAULT[key]) st[key] = false; else delete st[key];
   sharePrefs('fold', st);
   if (!f) setTimeout(() => {   // 접혀 있던 그래프는 펼칠 때 크기를 다시 맞춰요
     if (INV.chart) INV.chart.resize();
@@ -8065,7 +8086,7 @@ async function invOnShow() {
 function invApplyPrefs() {
   if (INV.prefsApplied) return; INV.prefsApplied = true;
   const p = SHARE.prefs.inv; if (!p) return;
-  ['dim', 'metric', 'paid', 'incNonVideo', 'useProposals', 'useTasCpm', 'demoMode'].forEach(k => { if (p[k] !== undefined) INV[k] = p[k]; });
+  ['dim', 'metric', 'paid', 'incNonVideo', 'useProposals', 'useTasCpm', 'demoMode', 'drillSort'].forEach(k => { if (p[k] !== undefined) INV[k] = p[k]; });
   if (!INV_DIMS[INV.dim]) INV.dim = 'big';
   if (p.statusOn) Object.assign(INV.statusOn, p.statusOn);
   if (p.flt) INV.flt = fltNorm(p.flt);
@@ -8074,7 +8095,7 @@ function invApplyPrefs() {
 }
 function invSavePrefs() {
   sharePrefs('inv', {
-    dim: INV.dim, metric: INV.metric, paid: INV.paid, incNonVideo: INV.incNonVideo,
+    dim: INV.dim, metric: INV.metric, paid: INV.paid, incNonVideo: INV.incNonVideo, drillSort: INV.drillSort,
     useProposals: INV.useProposals, useTasCpm: INV.useTasCpm, statusOn: INV.statusOn, rangeMode: INV.rangeMode, demoMode: INV.demoMode, flt: INV.flt,
     from: INV.rangeMode === 'custom' ? invISO(INV.from) : null, to: INV.rangeMode === 'custom' ? invISO(INV.to) : null,
   });
@@ -8141,6 +8162,8 @@ const invFmt = (m, v) => m === 'amt' ? invW(v) : invN(v);
 const invFmtS = (m, v) => (m === 'amt' ? '₩' : '') + invShort(v);
 // 표 오른쪽에 같이 보여줄 다른 단위 (금액으로 볼 땐 노출, 노출로 볼 땐 금액)
 const invAltOf = m => m === 'amt' ? 'imps' : 'amt';
+const invAltLine = (m, v) => v ? `<span class="inv-alt">${invFmtS(invAltOf(m), v)}${invAltOf(m) === 'amt' ? '' : ' 노출'}</span>` : '';
+const invAltTxt = (m, v) => (invAltOf(m) === 'amt' ? '' : '노출 ') + invFmt(invAltOf(m), v);   // 숫자 카드용   // 다른 단위(금액 ↔ 노출)를 아래 작게
 
 // ════════════════════════════════════════════════════════
 // 집계
@@ -8148,7 +8171,7 @@ const invAltOf = m => m === 'amt' ? 'imps' : 'amt';
 function invAggregate() {
   const days = [];
   for (let d = INV.from; d <= INV.to; d++) days.push(d);
-  const n = days.length, map = {}, tot = new Array(n).fill(0), alt = {};
+  const n = days.length, map = {}, tot = new Array(n).fill(0), alt = {}, amap = {}, atot = new Array(n).fill(0);
   invFiltered().forEach(r => {
     if (!r.daily) return;
     const v = invVal(r);
@@ -8160,6 +8183,8 @@ function invAggregate() {
     for (let d = a; d <= b; d++) { arr[d - INV.from] += v; tot[d - INV.from] += v; }
     const av = invAltOf(INV.metric) === 'amt' ? invAmtDaily(r) : r.daily;
     alt[k] = (alt[k] || 0) + av * (b - a + 1);
+    const aarr = amap[k] || (amap[k] = new Array(n).fill(0));
+    for (let d = a; d <= b; d++) { aarr[d - INV.from] += av; atot[d - INV.from] += av; }
   });
   let keys = Object.keys(map);
   if (INV.dim === 'sec') keys.sort((a, b) => {
@@ -8170,7 +8195,7 @@ function invAggregate() {
   else keys.sort((a, b) => map[b].reduce((s, v) => s + v, 0) - map[a].reduce((s, v) => s + v, 0));
   const active = tot.filter(v => v > 0);
   const avg = active.length ? active.reduce((s, v) => s + v, 0) / active.length : 0;
-  return { days, map, keys, tot, avg, alt };
+  return { days, map, keys, tot, avg, alt, amap, atot };
 }
 
 function invDayStats(d) {
@@ -8228,20 +8253,22 @@ function invRenderPva() {
     const el2 = Math.min(r.end, yd) - r.start + 1;
     if (el2 > 0) { o.planY += r.daily * el2; o.amtY += invAmtDaily(r) * el2; }
   });
-  const list = Object.values(by).filter(o => o.planY > 0).map(o => {
+  const all = Object.values(by).filter(o => o.planY > 0);
+  const ended = all.filter(o => o.end !== null && o.end < t).length;   // 종료일이 지난 주문은 빼요 (이미 끝난 캠페인)
+  const list = all.filter(o => o.end === null || o.end >= t).map(o => {
     const a = DACT.ord[o.order];
     o.act = a ? a.imps : 0; o.actAmt = a ? a.spend : 0; o.found = !!a; o.ratio = o.planY ? o.act / o.planY : null; o.gap = o.act - o.planY;
     return o;
   }).sort((a, b) => a.gap - b.gap);
-  if (!list.length) { el.innerHTML = '<div class="empty" style="padding:1rem">이 필터에서 어제까지 집행됐어야 할 주문이 없어요</div>'; sumEl.textContent = ''; return; }
+  if (!list.length) { el.innerHTML = `<div class="empty" style="padding:1rem">이 필터에서 집행 중인 주문이 없어요${ended ? ` (종료된 주문 ${ended}개는 빼요)` : ''}</div>`; sumEl.textContent = ''; return; }
   const P = list.reduce((s, o) => s + o.planY, 0), A = list.reduce((s, o) => s + o.act, 0);
   const behind = list.filter(o => o.ratio !== null && o.ratio < 0.9).length, miss = list.filter(o => !o.found).length;
   sumEl.innerHTML = `주문 ${list.length}개 · 어제까지 계획 <b>${invN(P)}</b> vs 실집행 <b>${invN(A)}</b> (<b style="color:${A / P < 0.9 ? 'var(--red)' : 'var(--text)'}">${(A / P * 100).toFixed(1)}%</b>)` +
-    ` · 90% 미만 <b style="color:var(--red)">${behind}개</b>${miss ? ` · TAS에서 못 찾은 주문 ${miss}개` : ''} · 부족한 순으로 정렬`;
+    ` · 90% 미만 <b style="color:var(--red)">${behind}개</b>${miss ? ` · TAS에서 못 찾은 주문 ${miss}개` : ''}${ended ? ` · 종료일이 지난 주문 ${ended}개 제외` : ''} · 부족한 순으로 정렬`;
   const badge = o => !o.found ? '<span class="inv-tag">TAS 없음</span>' : o.ratio >= 1 ? '<span class="inv-tag n">달성</span>' : o.ratio >= 0.9 ? '<span class="inv-tag pre">조금 부족</span>' : '<span class="inv-tag" style="background:var(--red-bg);color:var(--red-text)">부족</span>';
   let h = `<table class="inv-table"><thead><tr><th class="inv-stick">광고주 · 브랜드</th><th style="text-align:left">상품</th><th>기간</th>
     <th title="운영마스터파일 청약금액 합계">청약금액</th><th title="운영마스터파일 총 예상 노출 합계">계획 총 노출</th><th title="하루 청약금액 × 어제까지 지난 일수">어제까지 계획 금액</th><th title="하루 필요 노출 × 어제까지 지난 일수">어제까지 계획</th><th title="TAS 리포트 · 같은 주문ID · 어제까지 집행금액">어제까지 집행금액</th><th title="TAS 리포트 · 같은 주문ID · 어제까지">어제까지 실집행</th>
-    <th>실집행 ÷ 계획</th><th>차이</th><th>판정</th><th style="text-align:left">주문ID</th></tr></thead><tbody>`;
+    <th title="어제까지 실제 노출 ÷ 어제까지 계획 노출 — 100%보다 낮으면 계획보다 덜 나간 거예요">실집행 ÷ 계획</th><th title="어제까지 실집행 − 어제까지 계획 (노출)">차이</th><th title="달성 100% 이상 · 조금 부족 90~100% · 부족 90% 미만">판정</th><th style="text-align:left">주문ID</th></tr></thead><tbody>`;
   list.slice(0, 60).forEach(o => {
     h += `<tr><td class="inv-stick" title="${invEsc(o.adv + ' · ' + o.brand)}">${invEsc(o.adv)} <span style="color:var(--text3)">· ${invEsc(o.brand)}</span></td>
       <td style="color:var(--text2)">${invEsc([...o.bigs].join(', '))}</td>
@@ -8331,7 +8358,7 @@ function invRenderKPI(agg) {
       <div class="metric-sub">영상 일 필요 노출에 이만큼 더해서 보면 돼요 (30초 비중 ${share30i.toFixed(0)}%만큼 늘어나요)</div></div>
     <div class="metric"><div class="metric-label">기간 내 피크 (${unit})</div>
       <div class="metric-value">${invFmtS(INV.metric, peak)}</div>
-      <div class="metric-sub">${peak ? `${invMD(agg.days[peakI])}(${invDOW(agg.days[peakI])}) · 평균 대비 <span class="inv-kpi-delta" style="color:${peakDev >= 20 ? 'var(--red)' : 'var(--text2)'}">${Math.round(peakDev) >= 0 ? '+' : ''}${Math.round(peakDev)}%</span>` : '—'}</div></div>`;
+      <div class="metric-sub">${peak ? `${invMD(agg.days[peakI])}(${invDOW(agg.days[peakI])}) · ${invAltTxt(INV.metric, agg.atot[peakI])} · 평균 대비 <span class="inv-kpi-delta" style="color:${peakDev >= 20 ? 'var(--red)' : 'var(--text2)'}">${Math.round(peakDev) >= 0 ? '+' : ''}${Math.round(peakDev)}%</span>` : '—'}</div></div>`;
 }
 
 
@@ -8371,11 +8398,11 @@ function invRenderChart(agg) {
           filter: i => i.dataset.stack !== 'avg' && !String(i.dataset.stack).startsWith('cap') && i.raw > 0,
           itemSort: (a, b) => b.raw - a.raw,
           callbacks: {
-            label: c => `${c.dataset.label}: ${invFmt(INV.metric, c.raw)}`,
+            label: c => { const a = agg.amap[c.dataset.label]; return `${c.dataset.label}: ${invFmt(INV.metric, c.raw)}${a ? ` · ${invFmt(invAltOf(INV.metric), a[c.dataIndex])}` : ''}`; },
             footer: items => {
               const s = items.reduce((a, i) => a + (i.raw || 0), 0);
               const dv = agg.avg ? (s - agg.avg) / agg.avg * 100 : 0;
-              const lines = [`합계 ${invFmt(INV.metric, s)} (평균 대비 ${dv >= 0 ? '+' : ''}${dv.toFixed(0)}%)`];
+              const lines = [`합계 ${invFmt(INV.metric, s)} · ${invFmt(invAltOf(INV.metric), agg.atot[items[0].dataIndex])} (평균 대비 ${dv >= 0 ? '+' : ''}${dv.toFixed(0)}%)`];
               caps.forEach(c => {
                 const v = agg.map[c.prod] ? agg.map[c.prod][items[0].dataIndex] : 0;
                 if (v) lines.push(`${c.prod}: 한도 ${invShort(c.max)}의 ${(v / c.max * 100).toFixed(0)}%${v > c.max ? ' ⚠️ 넘침' : ''} (상위 10% ${invShort(c.p90)} · 최근 30일 평균 ${invShort(c.avg30)})`);
@@ -8415,19 +8442,19 @@ function invRenderTable(agg) {
   const t = invToday(), n = agg.days.length;
   const thDate = d => `<th class="inv-date${d === t ? ' inv-today' : ''}${invWeekend(d) ? ' inv-wkend' : ''}${d === INV.sel ? ' inv-selcol' : ''}" onclick="invSelect(${d})">${invMD(d)}<br><span>${invDOW(d)}</span></th>`;
   const altTh = AM === 'amt' ? '<th title="청약금액 ÷ 집행일수 × 이 기간 일수">기간 금액</th>' : '<th title="이 기간 필요 노출 합 (15초 환산 아님)">기간 노출</th>';
-  let h = `<table class="inv-table"><thead><tr><th class="inv-stick">${INV_DIMS[INV.dim].label}</th>${agg.days.map(thDate).join('')}<th>기간 합계</th>${altTh}<th>일평균</th></tr></thead><tbody>`;
+  let h = `<table class="inv-table"><thead><tr><th class="inv-stick">${INV_DIMS[INV.dim].label}</th>${agg.days.map(thDate).join('')}<th title="보이는 기간 동안의 합계">기간 합계</th>${altTh}<th title="기간 합계 ÷ 기간 일수">일평균</th></tr></thead><tbody>`;
   // 상품 대분류로 볼 때 이미지배너 · 일시정지가 하루 한도(TAS 실집행 상위 10%)를 넘는 날은 빨갛게
   const capOf = k => INV.dim === 'big' && INV.metric === 'imps' && NV_PRODUCTS.includes(k) && DACT.loaded && DACT.nv[k] ? DACT.nv[k].max : 0;
   agg.keys.forEach(k => {
     const arr = agg.map[k], sum = arr.reduce((s, v) => s + v, 0), cap = capOf(k);
     h += `<tr><td class="inv-stick" title="${invEsc(k)}${cap ? ` · 하루 한도 ${invN(cap)}` : ''}"><span class="inv-dot" style="background:${invColor(k)}"></span>${invEsc(k)}${cap ? ` <span class="inv-hint">한도 ${invShort(cap)}</span>` : ''}</td>` +
-      arr.map((v, i) => `<td class="num${agg.days[i] === INV.sel ? ' inv-selcol' : ''}"${cap && v > cap ? ` style="background:rgba(220,38,38,.18);color:var(--red-text);font-weight:700" title="하루 한도 ${invN(cap)} 넘음"` : ''}>${v ? F(v) : '<span class="inv-zero">·</span>'}</td>`).join('') +
-      `<td class="num b">${F(sum)}</td><td class="num" style="color:var(--text2)">${invFmt(AM, agg.alt[k] || 0)}</td><td class="num">${F(sum / n)}</td></tr>`;
+      arr.map((v, i) => `<td class="num${agg.days[i] === INV.sel ? ' inv-selcol' : ''}"${cap && v > cap ? ` style="background:rgba(220,38,38,.18);color:var(--red-text);font-weight:700" title="하루 한도 ${invN(cap)} 넘음"` : ''}>${v ? F(v) + invAltLine(M, agg.amap[k][i]) : '<span class="inv-zero">·</span>'}</td>`).join('') +
+      `<td class="num b">${F(sum)}</td><td class="num" style="color:var(--text2)">${invFmt(AM, agg.alt[k] || 0)}</td><td class="num">${F(sum / n)}${invAltLine(M, (agg.alt[k] || 0) / n)}</td></tr>`;
   });
   const total = agg.tot.reduce((s, v) => s + v, 0);
   h += `<tr class="inv-total"><td class="inv-stick">합계</td>` +
-    agg.tot.map((v, i) => `<td class="num${agg.days[i] === INV.sel ? ' inv-selcol' : ''}" style="${invDevStyle(v, agg.avg)}" title="평균 ${F(agg.avg)} 대비">${v ? F(v) : '·'}</td>`).join('') +
-    `<td class="num">${F(total)}</td><td class="num" style="color:var(--text2)">${invFmt(AM, Object.values(agg.alt).reduce((s, v) => s + v, 0))}</td><td class="num">${F(total / n)}</td></tr></tbody></table>`;
+    agg.tot.map((v, i) => `<td class="num${agg.days[i] === INV.sel ? ' inv-selcol' : ''}" style="${invDevStyle(v, agg.avg)}" title="평균 ${F(agg.avg)} 대비">${v ? F(v) + invAltLine(M, agg.atot[i]) : '·'}</td>`).join('') +
+    `<td class="num">${F(total)}</td><td class="num" style="color:var(--text2)">${invFmt(AM, Object.values(agg.alt).reduce((s, v) => s + v, 0))}</td><td class="num">${F(total / n)}${invAltLine(M, agg.atot.reduce((s, v) => s + v, 0) / n)}</td></tr></tbody></table>`;
   el.innerHTML = h;
   const sw = c => `<i style="background:${c}"></i>`;
   document.getElementById('inv-legend').innerHTML =
@@ -8715,7 +8742,7 @@ function topRender() {
   const rows = Object.entries(TOPT.camp).map(([id, c]) => ({ id, c, s: topCampUn(id, 7) })).filter(x => x.s && (seg === 'tot' || (seg === 'paid') === (x.c.paid === '유가')));
   rows.sort((a, b) => b.s.un - a.s.un);
   un.innerHTML = `<div class="card-title" style="margin:14px 0 6px;font-size:13px">🔻 최근 7일 미소진 캠페인 (${segTxt}) — ${rows.length}건</div>` + (rows.length
-    ? `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th class="inv-stick">청약명</th><th style="text-align:left">상품 템플릿</th><th>구분</th><th>미소진 일수</th><th>마지막 미소진일</th><th>미소진 금액</th><th>미소진 노출</th></tr></thead><tbody>` +
+    ? `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th class="inv-stick">청약명</th><th style="text-align:left">상품 템플릿</th><th>구분</th><th title="최근 7일 중 세팅 일예산보다 덜 나간 날 수">미소진 일수</th><th title="최근 7일 중 마지막으로 덜 나간 날">마지막 미소진일</th><th title="최근 7일 (세팅 일예산 − 실제 소진) 합">미소진 금액</th><th title="미소진 금액을 CPM으로 나눈 노출">미소진 노출</th></tr></thead><tbody>` +
       rows.slice(0, 15).map(x => `<tr><td class="inv-stick" title="${invEsc(x.id)}">${invEsc(x.c.name)}</td><td style="color:var(--text2)">${invEsc(x.c.tmpl)}</td><td>${invEsc(x.c.paid)}</td><td class="num">${x.s.days}일</td><td class="num">${invMD(x.s.last)}</td><td class="num b" style="color:var(--red)">${invW(x.s.un)}</td><td class="num">${invN(x.s.unI)}</td></tr>`).join('') +
       `</tbody></table></div>${rows.length > 15 ? `<div class="inv-hint" style="margin-top:4px">상위 15건만 보여줘요 · 아래 '선택한 날짜의 캠페인' 표의 <b>최근 미소진</b> 열에서도 볼 수 있어요</div>` : ''}`
     : '<div class="inv-hint">최근 7일 동안 미소진이 없어요</div>');
@@ -9097,6 +9124,13 @@ function fcRun() {
     ${sc.nonVid && !nv ? `<div class="fc-v-sub">TVING Inventory 시트는 영상 인스트림 광고만 집계해서 ${invEsc(sc.prod)}의 빈 자리는 알 수 없어요. ${/일시\s?정지|이미지\s?배너/.test(sc.prod) ? (DACT.loaded ? "'TAS 성연령 실적' 시트의 <b>비영상_일노출</b> 탭을 읽지 못했어요 — Apps Script의 DemoActuals.gs를 새 버전으로 바꾸고 다시 배포해 주세요." : '하루 한도(실제 최대 일 노출)를 불러오는 중이에요.') : '이 상품은 하루 한도 데이터도 없어요.'} 아래 <b>이미 들어온 청약</b>과 <b>유사 사례</b>를 보고 판단해 주세요.</div>` : ''}
     ${nv ? `<div class="fc-v-sub"><b>한도 사용률 ${nv.use === Infinity ? '—' : (nv.use * 100).toFixed(1) + '%'}</b> = (기간 중 기존 수요 ${invN(demandDay)} + 신규 ${invN(needDay)}) ÷ 하루 한도 ${invN(nv.cap)} · ${verdict[2]} <span class="inv-hint">(기준: 80% 이하 진행 · 100% 이하 검토 · 초과 어려움)</span></div>
       <div class="fc-v-sub">⚠️ 정확한 가용량이 아니라 <b>"실제로 하루 이만큼까지 나간 적 있다"</b>는 기준이에요. 최대일(${invEsc(nv.st.maxDay)})이 이벤트로 튄 날이면 한도가 크게 잡혀요 — 상위 10% ${invN(nv.st.p90 * nv.dShare)} · 최근 30일 평균 ${invN(nv.st.avg30 * nv.dShare)}${sc.dm ? ' (성연령 비중 반영)' : ''}과도 비교해 주세요. 이 기간 예상 하루 총 노출 ${invN(nv.total)}은 최근 30일 평균의 <b>${nv.st.avg30 ? (nv.total / (nv.st.avg30 * nv.dShare)).toFixed(1) + '배' : '—'}</b>예요.</div>` : ''}
+    ${verdict && !sc.nonVid && room > 0 ? (() => {
+      const okBud = room * FC_OK / w * days * sc.cpm / 1000, warnBud = room * FC_WARN / w * days * sc.cpm / 1000;
+      const minDays = Math.ceil(need * w / (room * FC_OK));
+      const act = verdict[0] === 'ok' ? `이 조건 그대로 진행하면 돼요 · 같은 기간이면 예산 <b>${invW(okBud)}</b>까지는 무리 없어요`
+        : `① 같은 기간이면 예산을 <b>${invW(okBud)}</b> 이하로 (검토 기준까지는 ${invW(warnBud)}) · ② 이 예산이면 기간을 <b>${minDays}일</b> 이상으로 (지금 ${days}일)` + (sc.dm ? ' · ③ 성연령을 넓히면 여유가 커져요' : '') + (sc.top20 ? ' · TOP20 외 상품도 같은 자리를 같이 써요' : '');
+      return `<div class="fc-v-sub" style="margin-top:4px;padding:8px 10px;background:var(--surface);border-radius:6px">👉 <b>다음 조치</b> ${act}</div>`;
+    })() : ''}
     ${verdict && !sc.nonVid ? `<div class="fc-v-sub"><b>소화율 ${ratio === Infinity ? '여유 없음' : (ratio * 100).toFixed(1) + '%'}</b> = 신규 하루 필요 ${invN(needSlot)} ÷ 여유 ${invN(room)} · ${verdict[2]} <span class="inv-hint">(기준: 20% 이하 진행 · 35% 이하 검토 · 초과 어려움)</span></div>` : ''}
     ${sc.top20 ? fcTopCheck(tc, needDay) : ''}
   </div>
@@ -9118,23 +9152,23 @@ function fcRun() {
   const st = r => r.status.includes('등록전') ? '<span class="inv-tag pre">등록전</span>' : `<span class="inv-tag">${invEsc(r.status.replace(/^\d\.\s*/, ''))}</span>`;
   h += `<div class="card"><div class="card-title">📋 이미 들어온 청약 — 운영마스터파일 · ${invEsc(sc.prod)} · 기간이 겹치는 ${bk.length}건 <span class="inv-hint" style="font-weight:400">(취소 제외 · 보너스 포함 · ${invEsc(INV.meta.sheet || '')})</span></div>` +
     (bk.length ? `<div class="inv-hint" style="margin-bottom:8px">청약금액 합계 <b>${invW(bkAmt)}</b> · 총 예상 노출 합계 <b>${invN(bkImp)}</b> · 이 기간 하루 평균 (타겟 겹침 반영) <b>${invN(bkDay)}</b></div>` +
-      `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th style="text-align:left">진행</th><th style="text-align:left">광고주 · 브랜드</th><th style="text-align:left">소분류</th><th style="text-align:left">세부 타겟팅</th><th>초수</th><th>유가</th><th>기간</th><th>청약금액</th><th>총 예상 노출</th><th>일 필요</th><th>기간 겹침</th><th>타겟 겹침</th><th>이 기간 하루 평균</th></tr></thead><tbody>` +
+      `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th style="text-align:left" title="운영마스터파일 진행현황">진행</th><th style="text-align:left">광고주 · 브랜드</th><th style="text-align:left" title="운영마스터파일 상품 소분류">소분류</th><th style="text-align:left" title="성연령 · 관심사 · 장르 등 타겟팅 조건">세부 타겟팅</th><th title="소재 길이">초수</th><th title="유가(돈 받은 청약) / 무가(보너스 · 하우스)">유가</th><th>기간</th><th title="운영마스터파일 청약금액">청약금액</th><th title="청약금액 ÷ CPM × 1,000 — 청약 기간 전체 목표 노출">총 예상 노출</th><th title="총 예상 노출 ÷ 집행일수 — 이 날 하루에 나가야 하는 노출">일 필요</th><th title="두 청약의 집행 기간이 겹치는 날 수">기간 겹침</th><th title="두 청약의 성연령 칸이 겹치는 정도">타겟 겹침</th><th title="겹치는 기간 동안 하루 평균 필요 노출">이 기간 하루 평균</th></tr></thead><tbody>` +
       bk.map(x => { const r = x.r; return `<tr><td>${st(r)}</td><td>${invEsc(r.adv)} <span style="color:var(--text3)">· ${invEsc(r.brand)}</span></td><td style="color:var(--text2)">${invEsc(r.small)}</td><td style="color:var(--text3)">${invEsc(r.target || '')}</td><td class="num">${invEsc(r.sec)}</td><td>${invEsc(r.paid === '유가' ? '유가' : '보너스')}</td>` +
         `<td class="num">${invMD(r.start)}~${invMD(r.end)}</td><td class="num">${r.amt ? invW(r.amt) : '—'}</td><td class="num">${r.imps ? invN(r.imps) : '<span style="color:var(--red)">CPM 없음</span>'}</td><td class="num">${r.daily ? invN(r.daily) : '—'}</td>` +
         `<td class="num">${(x.o * 100).toFixed(0)}%</td><td class="num">${(x.share * 100).toFixed(0)}%</td><td class="num b">${invN(x.v)}</td></tr>`; }).join('') + '</tbody></table></div>' +
       '<div class="inv-hint" style="margin-top:6px">기간 겹침 = 그 청약 기간 중 이번 기간과 겹치는 날 비율 · 타겟 겹침 = 신규 성연령과 겹치는 칸 비율 (성연령 없는 청약은 상품의 실제 성연령 비율) · 이 기간 하루 평균 = 일 필요 × 기간 겹침 × 타겟 겹침</div>'
       : '<div class="inv-hint">이 기간에 들어온 같은 상품 청약이 없어요</div>') + '</div>';
   h += `<div class="card"><div class="card-title">🧾 같은 상품의 기존 수요 (기간 하루 평균${sc.nonVid ? '' : ' · 15초 환산'} · 보너스 포함) — 큰 순 ${Math.min(12, list.length)}건 / 전체 ${list.length}건</div>` +
-    (list.length ? `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th style="text-align:left">구분</th><th style="text-align:left">캠페인</th><th style="text-align:left">타겟</th><th>유가</th><th>기간</th><th>겹침 비율</th><th>하루 평균</th></tr></thead><tbody>` +
+    (list.length ? `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th style="text-align:left">구분</th><th style="text-align:left">캠페인</th><th style="text-align:left" title="성별 × 연령 타겟 코드 (예: MF2039)">타겟</th><th title="유가(돈 받은 청약) / 무가(보너스 · 하우스)">유가</th><th>기간</th><th title="타겟 칸 중 겹치는 칸의 비율">겹침 비율</th><th title="집행일 기준 하루 평균">하루 평균</th></tr></thead><tbody>` +
       list.sort((a, b) => b.v - a.v).slice(0, 12).map(x => `<tr><td>${x.src}</td><td>${invEsc(x.name)}</td><td style="color:var(--text3)">${invEsc(x.tgt)}</td><td>${invEsc(x.paid || '')}</td><td class="num">${x.per}</td><td class="num">${(x.share * 100).toFixed(0)}%</td><td class="num b">${invN(x.v)}</td></tr>`).join('') +
       '</tbody></table></div>' : '<div class="inv-hint">겹치는 기존 수요가 없어요</div>') + '</div>';
   h += `<div class="card"><div class="card-title">📚 유사 사례 — 같은 상품${sc.dm ? ' · 겹치는 성연령' : ''}의 실제 집행 (캠페인 현황 기준, 데이터가 쌓일수록 늘어나요)</div>` +
-    (sim.length ? `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th style="text-align:left">캠페인</th><th style="text-align:left">템플릿</th><th style="text-align:left">타겟</th><th>기간</th><th>총예산</th><th>하루 평균 실집행</th><th>달성 갭</th></tr></thead><tbody>` +
+    (sim.length ? `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th style="text-align:left">캠페인</th><th style="text-align:left">템플릿</th><th style="text-align:left" title="성별 × 연령 타겟 코드 (예: MF2039)">타겟</th><th>기간</th><th>총예산</th><th title="TAS 실적 기준 하루 평균 실제 노출">하루 평균 실집행</th><th title="실제 하루 평균 ÷ 필요 하루 평균 − 1">달성 갭</th></tr></thead><tbody>` +
       sim.slice(0, 10).map(x => `<tr><td>${invEsc(x.name)}</td><td style="color:var(--text3)">${invEsc(x.tmpl)}</td><td>${invEsc(x.code)}</td><td class="num">${x.per}</td><td class="num">${x.budget ? invW(x.budget) : '—'}</td><td class="num b">${invN(x.avg)}</td><td class="num" style="color:${x.gap !== null && x.gap <= -5 ? 'var(--red)' : 'inherit'}">${x.gap === null ? '—' : (x.gap > 0 ? '+' : '') + x.gap.toFixed(1) + '%p'}</td></tr>`).join('') +
       '</tbody></table></div><div class="inv-hint" style="margin-top:6px">하루 평균 실집행 = 지금까지 집행 노출 ÷ 지난 일수 · 달성 갭 = 노출달성율 − 기간달성율 (−5%p 이하면 페이스 미달)</div>'
       : '<div class="inv-hint">비슷한 집행 사례가 아직 없어요</div>') + '</div>';
   if (simH.length) h += `<div class="card"><div class="card-title">📚 비슷한 지난 캠페인 — TAS 최근 1년 실집행 (끝난 캠페인 포함)</div>` +
-    `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th style="text-align:left">캠페인</th><th style="text-align:left">템플릿</th><th style="text-align:left">타겟</th><th>기간</th><th>집행일수</th><th>하루 평균 실집행</th><th>최대 하루</th></tr></thead><tbody>` +
+    `<div class="tbl-wrap"><table class="inv-table"><thead><tr><th style="text-align:left">캠페인</th><th style="text-align:left">템플릿</th><th style="text-align:left" title="성별 × 연령 타겟 코드 (예: MF2039)">타겟</th><th>기간</th><th title="실제로 노출이 나간 날 수">집행일수</th><th title="TAS 실적 기준 하루 평균 실제 노출">하루 평균 실집행</th><th title="하루 최대 실제 노출">최대 하루</th></tr></thead><tbody>` +
     simH.slice(0, 10).map(x => `<tr><td>${invEsc(x.name)}</td><td style="color:var(--text3)">${invEsc(x.tmpl)}</td><td>${invEsc(x.code)}</td><td class="num">${x.per}</td><td class="num">${x.days}일</td><td class="num b" style="color:${x.avg >= needDay ? 'var(--green-text)' : 'inherit'}">${invN(x.avg)}</td><td class="num">${invN(x.max)}</td></tr>`).join('') +
     `</tbody></table></div><div class="inv-hint" style="margin-top:6px">초록 숫자 = 이번 하루 필요(${invN(needDay)})보다 많이 낸 캠페인 · 타겟이 같은 순, 하루 필요량이 비슷한 순</div></div>`;
   if (DACT.loaded && DACT.pd && DACT.pd.by[sc.prod]) h += `<div class="card"><div class="card-title">📈 ${invEsc(sc.prod)} 실제 하루 집행 추이 (TAS · 최근 1년)</div>
@@ -9171,10 +9205,27 @@ function fcDrawHist(sc, needD, demandDay, from, to, cap) {
         y: { beginAtZero: true, ticks: { font: { size: 10 }, color: '#6b7280', callback: v => invShort(v) }, grid: { color: 'rgba(0,0,0,.05)' } } } } });
 }
 
+function invSetDrillSort(v) { INV.drillSort = v; invRenderDrill(); invSavePrefs(); }
+// 같은 주문의 어제까지 실집행 ÷ 어제까지 계획 (계획 대비 실집행 표와 같은 계산) — TAS 이력이 없으면 null
+function invOrderPace() {
+  const out = {}; if (typeof DACT === 'undefined' || !DACT.loaded) return out;
+  const yd = invToday() - 1, by = {};
+  INV.rows.forEach(r => {
+    if (!r.order || !r.daily || r.ovr === 'exclude') return;
+    const el2 = Math.min(r.end, yd) - r.start + 1; if (el2 <= 0) return;
+    by[r.order] = (by[r.order] || 0) + r.daily * el2;
+  });
+  Object.keys(by).forEach(o => { const a = DACT.ord[o]; if (a && by[o] > 0) out[o] = a.imps / by[o]; });
+  return out;
+}
 function invRenderDrill() {
   const el = document.getElementById('inv-drill'); if (!el) return;
-  const d = INV.sel;
-  const list = invFiltered().filter(r => r.daily && r.start <= d && d <= r.end).sort((a, b) => invVal(b) - invVal(a));
+  const d = INV.sel, t = invToday(), op = invOrderPace();
+  const paceOf = r => r.order && op[r.order] !== undefined ? op[r.order] : null;
+  const SORT = { need: (a, b) => invVal(b) - invVal(a), end: (a, b) => a.end - b.end || invVal(b) - invVal(a),
+    pace: (a, b) => (paceOf(a) ?? 9) - (paceOf(b) ?? 9) || invVal(b) - invVal(a), amt: (a, b) => (b.amt || 0) - (a.amt || 0) };
+  document.querySelectorAll('#inv-dsort button').forEach(b => b.classList.toggle('on', b.dataset.v === INV.drillSort));
+  const list = invFiltered().filter(r => r.daily && r.start <= d && d <= r.end).sort(SORT[INV.drillSort] || SORT.need);
   const missing = invFiltered().filter(r => !r.daily && r.start !== null && r.end !== null && r.start <= d && d <= r.end && !/CPD/i.test(r.cpmLabel) && r.sec !== '비영상');
   document.getElementById('inv-drill-title').innerHTML =
     `🔎 ${invISO(d)}(${invDOW(d)}) 집행 캠페인 ${list.length}건` +
@@ -9184,19 +9235,21 @@ function invRenderDrill() {
   const st = r => r.status.includes('등록전') ? '<span class="inv-tag pre">등록전</span>' : `<span class="inv-tag">${invEsc(r.status.replace(/^\d\.\s*/, ''))}</span>`;
   let sumI = 0, sumS = 0, sumA = 0;
   let h = `<table class="inv-table"><thead><tr>
-    <th class="inv-stick">광고주 · 브랜드</th><th style="text-align:left">대분류</th><th style="text-align:left">소분류</th><th style="text-align:left">세부 타겟팅</th>
-    <th>초수</th><th>유가</th><th>진행</th><th>기간</th><th>청약금액</th><th>총 예상 노출</th><th title="청약금액 ÷ 집행일수">일 금액</th><th>일 필요 노출</th><th>15초 환산</th><th>행</th><th>설정</th></tr></thead><tbody>`;
+    <th class="inv-stick">광고주 · 브랜드</th><th style="text-align:left" title="상품 대분류">대분류</th><th style="text-align:left" title="운영마스터파일 상품 소분류">소분류</th><th style="text-align:left" title="성연령 · 관심사 · 장르 등 타겟팅 조건">세부 타겟팅</th>
+    <th title="소재 길이">초수</th><th title="유가(돈 받은 청약) / 무가(보너스 · 하우스)">유가</th><th title="운영마스터파일 진행현황">진행</th><th>기간</th><th title="오늘부터 종료일까지 일수 (오늘 포함)">남은 일</th><th title="같은 주문의 어제까지 실집행 ÷ 어제까지 계획 (TAS) — 주문 단위">실집행 ÷ 계획</th><th title="운영마스터파일 청약금액">청약금액</th><th title="청약금액 ÷ CPM × 1,000 — 청약 기간 전체 목표 노출">총 예상 노출</th><th title="청약금액 ÷ 집행일수">일 금액</th><th title="총 예상 노출 ÷ 집행일수">일 필요 노출</th><th title="30초 소재는 15초 2회로 센 하루 필요">15초 환산</th><th>행</th><th>설정</th></tr></thead><tbody>`;
   list.forEach(r => {
     const s = r.daily * invWeight(r.sec), a = invAmtDaily(r); sumI += r.daily; sumS += s; sumA += a;
     h += `<tr><td class="inv-stick" title="${invEsc(r.adv + ' · ' + r.brand)}">${invEsc(r.adv)} <span style="color:var(--text3)">· ${invEsc(r.brand)}</span></td>
       <td>${invEsc(r.big)}</td><td style="color:var(--text2)">${invEsc(r.small)}</td><td style="color:var(--text3)">${invEsc(r.target)}</td>
       <td class="num">${invEsc(r.sec)}</td><td>${tag(r)}${r.cpmSource === 'proposal' ? ' <span class="inv-tag pre" title="시트 CPM이 비어 있어 제안 CPM으로 계산">제안CPM</span>' : ''}${r.cpmSource === 'tas' ? ` <span class="inv-tag y" title="시트 CPM이 비어 있어 같은 주문의 TAS 캠페인 CPM ${invN(r.tasCpm.cpm)}으로 계산">TAS CPM</span>` : ''}${r.ovr === 'target' ? ' <span class="inv-tag pre" title="내가 목표 노출을 지정함 (나에게만 적용)">🎯내 목표</span>' : ''}</td><td>${st(r)}</td>
       <td class="num">${invMD(r.start)}~${invMD(r.end)} <span style="color:var(--text3)">(${r.days}일)</span></td>
+      <td class="num">${r.end >= t ? (r.end - Math.max(t, r.start) + 1) + '일' : '종료'}</td>
+      <td class="num" style="color:${paceOf(r) !== null && paceOf(r) < 0.9 ? 'var(--red)' : 'inherit'}">${paceOf(r) !== null ? (paceOf(r) * 100).toFixed(1) + '%' : '—'}</td>
       <td class="num">${invW(r.amt)}</td><td class="num">${invN(r.imps)}</td><td class="num">${invW(a)}</td><td class="num b">${invN(r.daily)}</td><td class="num">${invN(s)}</td>
       <td class="num" style="color:var(--text3)">${r.rowNo}</td>
       <td><button class="btn exc-mini" title="목표 노출 지정 또는 제외" onclick="excOpenFor('inv',${invEsc(JSON.stringify(r.brand || r.adv))})">🎯</button></td></tr>`;
   });
-  h += `<tr class="inv-total"><td class="inv-stick">합계</td><td colspan="9"></td><td class="num">${invW(sumA)}</td><td class="num">${invN(sumI)}</td><td class="num">${invN(sumS)}</td><td></td><td></td></tr></tbody></table>`;
+  h += `<tr class="inv-total"><td class="inv-stick">합계</td><td colspan="11"></td><td class="num">${invW(sumA)}</td><td class="num">${invN(sumI)}</td><td class="num">${invN(sumS)}</td><td></td><td></td></tr></tbody></table>`;
   el.innerHTML = h;
 }
 
@@ -9335,7 +9388,7 @@ function invDownloadXLSX() {
 // ════════════════════════════════════════════════════════
 const PACE = {
   rows: [], skipped: [], dim: 'big', metric: 'imps', from: null, to: null, sel: null,
-  statusOn: {}, chart: null, sort: 'need', builtFrom: null, rangeMode: 30, prefsApplied: false, demoMode: 'split', demoCell: null,
+  statusOn: {}, chart: null, sort: 'need', needBasis: 'budget', builtFrom: null, rangeMode: 30, prefsApplied: false, demoMode: 'split', demoCell: null,
   flt: { big: [], sec: [], tgt: [], demo: [], paid: [] },
 };
 const PACE_DIMS = {
@@ -9386,12 +9439,19 @@ function paceBuild() {
     const before = start <= t ? Math.max(0, delivered - todayImps) : 0;   // 어제까지 집행분
     const first = Math.max(start, t), daysLeft = end - first + 1;
     const remain = Math.max(0, T - before);
-    const need = remain / daysLeft, plan = T / (end - start + 1);
+    const needAvg = remain / daysLeft, plan = T / (end - start + 1);
+    // 오늘 필요: 기본은 TAS 일예산(시작 시점 잔여예산 ÷ 잔여일 — 밀린 소진이 쌓인 만큼 커져요) ÷ CPM. 보너스는 TAS가 남은 예산 전부를 일예산으로 잡아요
+    //   일예산이 없거나 '남은 목표 ÷ 남은 일' 기준을 고르면 예전처럼 (목표 − 어제까지) ÷ 남은 일
+    const budImps = start <= t && r.cpx && r.dailyBudget > 0 ? r.dailyBudget / r.cpx * 1000 : null;
+    const useBud = PACE.needBasis === 'budget' && budImps !== null && !(o && o.mode === 'target');
+    const need = useBud ? Math.min(budImps, remain) : needAvg;
+    const needLater = daysLeft > 1 ? (useBud ? Math.max(0, remain - need) / (daysLeft - 1) : needAvg) : 0;
+    const todayLeft = start <= t ? Math.max(0, need - todayImps) : need;   // 오늘 남은 필요 = 오늘 필요 − 오늘 이미 나간 노출
     const firstO = Math.max(start, t), remain0 = Math.max(0, T0 - before);
     rows.push({
       ...base, key, id: r.id, ovr: o ? o.mode : '', T0, need0: T0 ? remain0 / (end - firstO + 1) : 0,
       big: paceCat(r.tmpl) !== '기타' ? paceCat(r.tmpl) : paceCat(name), sec: paceSec(r.tmpl), target: paceDemoCode(r.ageList, r.genderList, r.tmpl + ' ' + name), paid: /보너스/.test(r.tmpl + ' ' + name) ? '무가(보너스)' : '유가',
-      cpx: r.cpx, budget: r.totalBudget, T, delivered, todayImps, before, remain, daysLeft, need, plan,
+      cpx: r.cpx, budget: r.totalBudget, T, delivered, todayImps, before, remain, daysLeft, need, needLater, todayLeft, needAvg, useBud, plan,
       periodRate: r.periodRate, impRate: r.impRate,
       gap: r.impRate !== null && r.periodRate !== null && start <= t ? r.impRate - r.periodRate : null,
       house: EXC_HOUSE.test(`${name} ${r.camp} ${r.tmpl}`), first,
@@ -9416,6 +9476,9 @@ EXC.providers.pace = {
 function paceFiltered() {
   return PACE.rows.filter(r => r.ovr !== 'exclude' && PACE.statusOn[r.status] !== false && fltPass(PACE.flt, r));
 }
+// 날짜별 하루 필요: 오늘은 r.need (일예산 기준), 내일부터는 r.needLater (오늘 몫을 뺀 나머지 ÷ 남은 날)
+const paceNeedOn = (r, d) => d <= invToday() ? r.need : (r.needLater ?? r.need);
+function paceSetNeedBasis(v) { PACE.needBasis = v; PACE.builtFrom = null; paceRender(); }
 const paceVal = (r, v) => PACE.metric === 'amt' ? v * (r.cpx || 0) / 1000 : v * (PACE.metric === 'slot' ? invWeight(r.sec) : 1);   // 금액 = 노출 × CPM ÷ 1,000
 
 async function paceOnShow() {
@@ -9429,13 +9492,13 @@ async function paceOnShow() {
 function paceApplyPrefs() {
   if (PACE.prefsApplied) return; PACE.prefsApplied = true;
   const p = SHARE.prefs.pace; if (!p) return;
-  ['dim', 'metric', 'sort', 'rangeMode', 'demoMode'].forEach(k => { if (p[k] !== undefined) PACE[k] = p[k]; });
+  ['dim', 'metric', 'sort', 'rangeMode', 'demoMode', 'needBasis'].forEach(k => { if (p[k] !== undefined) PACE[k] = p[k]; });
   if (p.statusOn) Object.assign(PACE.statusOn, p.statusOn);
   if (p.flt) PACE.flt = fltNorm(p.flt);
   if (p.rangeMode === 'custom' && p.from && p.to) { PACE.from = invToDay(p.from); PACE.to = invToDay(p.to); }
 }
 function paceSavePrefs() {
-  sharePrefs('pace', { dim: PACE.dim, metric: PACE.metric, sort: PACE.sort, statusOn: PACE.statusOn, rangeMode: PACE.rangeMode, flt: PACE.flt, demoMode: PACE.demoMode,
+  sharePrefs('pace', { dim: PACE.dim, metric: PACE.metric, sort: PACE.sort, needBasis: PACE.needBasis, statusOn: PACE.statusOn, rangeMode: PACE.rangeMode, flt: PACE.flt, demoMode: PACE.demoMode,
     from: PACE.rangeMode === 'custom' ? invISO(PACE.from) : null, to: PACE.rangeMode === 'custom' ? invISO(PACE.to) : null });
 }
 function paceRangeFor(n) {
@@ -9464,23 +9527,25 @@ function paceSetSort(v) { PACE.sort = v; paceRenderCamps(); paceSavePrefs(); }
 
 function paceAggregate() {
   const days = []; for (let d = PACE.from; d <= PACE.to; d++) days.push(d);
-  const n = days.length, map = {}, tot = new Array(n).fill(0), plan = new Array(n).fill(0), alt = {};
+  const n = days.length, map = {}, tot = new Array(n).fill(0), plan = new Array(n).fill(0), alt = {}, amap = {}, atot = new Array(n).fill(0), aplan = new Array(n).fill(0);
+  const altV = (r, v) => invAltOf(PACE.metric) === 'amt' ? v * (r.cpx || 0) / 1000 : v;   // 다른 단위(금액 ↔ 노출)
   paceFiltered().forEach(r => {
     const k = PACE_DIMS[PACE.dim].key(r);
-    const arr = map[k] || (map[k] = new Array(n).fill(0));
+    const arr = map[k] || (map[k] = new Array(n).fill(0)), aarr = amap[k] || (amap[k] = new Array(n).fill(0));
     for (let d = Math.max(r.first, PACE.from); d <= Math.min(r.end, PACE.to); d++) {
-      const v = paceVal(r, r.need); arr[d - PACE.from] += v; tot[d - PACE.from] += v;
-      alt[k] = (alt[k] || 0) + (invAltOf(PACE.metric) === 'amt' ? r.need * (r.cpx || 0) / 1000 : r.need);
+      const nd = paceNeedOn(r, d), v = paceVal(r, nd); arr[d - PACE.from] += v; tot[d - PACE.from] += v;
+      const av = altV(r, nd); alt[k] = (alt[k] || 0) + av; aarr[d - PACE.from] += av; atot[d - PACE.from] += av;
     }
-    for (let d = Math.max(r.start, PACE.from); d <= Math.min(r.end, PACE.to); d++) plan[d - PACE.from] += paceVal(r, r.plan);
+    for (let d = Math.max(r.start, PACE.from); d <= Math.min(r.end, PACE.to); d++) { plan[d - PACE.from] += paceVal(r, r.plan); aplan[d - PACE.from] += altV(r, r.plan); }
   });
   const keys = Object.keys(map).sort((a, b) => map[b].reduce((s, v) => s + v, 0) - map[a].reduce((s, v) => s + v, 0));
   const act = tot.filter(v => v > 0), avg = act.length ? act.reduce((s, v) => s + v, 0) / act.length : 0;
-  return { days, map, keys, tot, plan, avg, alt };
+  return { days, map, keys, tot, plan, avg, alt, amap, atot, aplan };
 }
 
 function paceRender() {
   if (!ST.rows || !ST.rows.length) { paceShowEmpty(); return; }
+  document.querySelectorAll('#pc-basis button').forEach(b => b.classList.toggle('on', b.dataset.v === PACE.needBasis));
   if (PACE.builtFrom !== ST.rows) paceBuild();
   if (PACE.from === null || PACE.from < invToday()) paceRangeFor(PACE.rangeMode);
   if (PACE.sel === null || PACE.sel < PACE.from || PACE.sel > PACE.to) PACE.sel = PACE.from;
@@ -9522,14 +9587,17 @@ function paceRenderControls() {
 }
 
 function paceDayStats(d) {
-  const st = { need: 0, plan: 0, camps: 0, behind: 0, behindExtra: 0, ahead: 0 };
+  const st = { need: 0, plan: 0, camps: 0, behind: 0, behindExtra: 0, ahead: 0, needA: 0, planA: 0, today: false, so: 0, left: 0, leftA: 0 };
+  const altV = (r, v) => invAltOf(PACE.metric) === 'amt' ? v * (r.cpx || 0) / 1000 : v;
   paceFiltered().forEach(r => {
     if (r.first <= d && d <= r.end) {
-      st.need += paceVal(r, r.need); st.camps++;
-      if (r.gap !== null && r.gap <= -PACE_BEHIND_PP) { st.behind++; st.behindExtra += paceVal(r, r.need - r.plan); }
+      const nd = paceNeedOn(r, d);
+      st.need += paceVal(r, nd); st.needA += altV(r, nd); st.camps++;
+      if (d === invToday()) { st.today = true; st.so += paceVal(r, r.todayImps); st.left += paceVal(r, r.todayLeft); st.leftA += altV(r, r.todayLeft); }
+      if (r.gap !== null && r.gap <= -PACE_BEHIND_PP) { st.behind++; st.behindExtra += paceVal(r, nd - r.plan); }
       if (r.gap !== null && r.gap >= PACE_BEHIND_PP) st.ahead++;
     }
-    if (r.start <= d && d <= r.end) st.plan += paceVal(r, r.plan);
+    if (r.start <= d && d <= r.end) { st.plan += paceVal(r, r.plan); st.planA += altV(r, r.plan); }
   });
   return st;
 }
@@ -9544,13 +9612,16 @@ function paceRenderKPI() {
   el.innerHTML = `
     <div class="metric"><div class="metric-label">${lbl} 실소진 기반 일 필요${unit}</div>
       <div class="metric-value">${F(st.need)}</div>
-      <div class="metric-sub">캠페인 ${st.camps}건 · 남은 목표 ÷ 남은 일수</div></div>
+      <div class="metric-sub"><b>${invAltTxt(PACE.metric, st.needA)}</b> · 캠페인 ${st.camps}건 · ${PACE.needBasis === 'budget' ? 'TAS 일예산 기준' : '남은 목표 ÷ 남은 일수'}</div></div>
+    ${st.today ? `<div class="metric"><div class="metric-label">오늘 남은 필요${unit}</div>
+      <div class="metric-value" style="color:${st.left > 0 ? 'var(--red)' : 'inherit'}">${F(st.left)}</div>
+      <div class="metric-sub"><b>${invAltTxt(PACE.metric, st.leftA)}</b> · 오늘 이미 나감 ${F(st.so)} (${st.need ? (st.so / st.need * 100).toFixed(0) : 0}%) · TAS ${invEsc((String(ST.lastUpdated || '').match(/\d{1,2}:\d{2}/) || [''])[0])} 기준</div></div>` : ''}
     <div class="metric"><div class="metric-label">${lbl} 계획 기준(균등)${unit}</div>
       <div class="metric-value">${F(st.plan)}</div>
-      <div class="metric-sub">목표 노출 ÷ 전체 집행일수${invV !== null ? ` · 운영마스터 기준 ${F(invV)}` : ''}</div></div>
+      <div class="metric-sub"><b>${invAltTxt(PACE.metric, st.planA)}</b> · 목표 노출 ÷ 전체 집행일수${invV !== null ? ` · 운영마스터 기준 ${F(invV)}` : ''}</div></div>
     <div class="metric"><div class="metric-label">미소진 이월분</div>
       <div class="metric-value" style="color:${diff > 0 ? 'var(--red)' : 'var(--text1,#111)'}">${diff >= 0 ? '+' : '−'}${F(Math.abs(diff))}</div>
-      <div class="metric-sub">계획 대비 ${dp >= 0 ? '+' : ''}${dp.toFixed(1)}% ${diff > 0 ? '· 밀린 노출이 남은 날로 넘어옴' : '· 초과 소진으로 여유'}</div></div>
+      <div class="metric-sub">${invAltTxt(PACE.metric, Math.abs(st.needA - st.planA))} · 계획 대비 ${dp >= 0 ? '+' : ''}${dp.toFixed(1)}% ${diff > 0 ? '· 밀린 노출이 남은 날로 넘어옴' : '· 초과 소진으로 여유'}</div></div>
     <div class="metric"><div class="metric-label">페이스 미달 캠페인</div>
       <div class="metric-value">${st.behind}건</div>
       <div class="metric-sub">노출달성율이 기간달성율보다 ${PACE_BEHIND_PP}%p↓ · 이월 +${F(st.behindExtra)} · 앞선 캠페인 ${st.ahead}건</div></div>`;
@@ -9572,8 +9643,11 @@ function paceRenderChart() {
       plugins: {
         legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } },
         tooltip: { itemSort: (a, b) => b.raw - a.raw, filter: i => i.raw > 0,
-          callbacks: { label: c => `${c.dataset.label}: ${invFmt(PACE.metric, c.raw)}`, footer: items => {
-            const i = items[0].dataIndex; return `실소진 합계 ${invFmt(PACE.metric, agg.tot[i])} · 계획 ${invFmt(PACE.metric, agg.plan[i])}`; } } },
+          callbacks: { label: c => { const a = agg.amap[c.dataset.label], AMx = invAltOf(PACE.metric);
+              const av = a ? a[c.dataIndex] : c.dataset.label === '계획 기준(균등)' ? agg.aplan[c.dataIndex] : null;
+              return `${c.dataset.label}: ${invFmt(PACE.metric, c.raw)}${av !== null ? ` · ${invFmt(AMx, av)}` : ''}`; }, footer: items => {
+            const i = items[0].dataIndex, AMx = invAltOf(PACE.metric);
+            return `실소진 합계 ${invFmt(PACE.metric, agg.tot[i])} · ${invFmt(AMx, agg.atot[i])} / 계획 ${invFmt(PACE.metric, agg.plan[i])} · ${invFmt(AMx, agg.aplan[i])}`; } } },
       },
       scales: {
         x: { stacked: true, ticks: { font: { size: 10 }, color: ctx => { const d = agg.days[ctx.index]; return d === t ? '#e8112d' : invWeekend(d) ? '#2563eb' : '#6b7280'; } } },
@@ -9590,21 +9664,21 @@ function paceRenderTable() {
   const th = d => `<th class="inv-date${d === t ? ' inv-today' : ''}${invWeekend(d) ? ' inv-wkend' : ''}${d === PACE.sel ? ' inv-selcol' : ''}" onclick="paceSelect(${d})">${invMD(d)}<br><span>${invDOW(d)}</span></th>`;
   const M = PACE.metric, AM = invAltOf(M), F = v => invFmt(M, v);
   const altTh = AM === 'amt' ? '<th title="필요 노출 × CPM ÷ 1,000 · 이 기간 합">기간 금액</th>' : '<th title="이 기간 필요 노출 합 (15초 환산 아님)">기간 노출</th>';
-  let h = `<table class="inv-table"><thead><tr><th class="inv-stick">${PACE_DIMS[PACE.dim].label}</th>${agg.days.map(th).join('')}<th>기간 합계</th>${altTh}<th>일평균</th></tr></thead><tbody>`;
+  let h = `<table class="inv-table"><thead><tr><th class="inv-stick">${PACE_DIMS[PACE.dim].label}</th>${agg.days.map(th).join('')}<th title="보이는 기간 동안의 합계">기간 합계</th>${altTh}<th title="기간 합계 ÷ 기간 일수">일평균</th></tr></thead><tbody>`;
   agg.keys.forEach(k => {
     const arr = agg.map[k], sum = arr.reduce((s, v) => s + v, 0);
     h += `<tr><td class="inv-stick"><span class="inv-dot" style="background:${invColor(k)}"></span>${invEsc(k)}</td>` +
-      arr.map((v, i) => `<td class="num${agg.days[i] === PACE.sel ? ' inv-selcol' : ''}">${v ? F(v) : '<span class="inv-zero">·</span>'}</td>`).join('') +
-      `<td class="num b">${F(sum)}</td><td class="num" style="color:var(--text2)">${invFmt(AM, agg.alt[k] || 0)}</td><td class="num">${F(sum / n)}</td></tr>`;
+      arr.map((v, i) => `<td class="num${agg.days[i] === PACE.sel ? ' inv-selcol' : ''}">${v ? F(v) + invAltLine(M, agg.amap[k][i]) : '<span class="inv-zero">·</span>'}</td>`).join('') +
+      `<td class="num b">${F(sum)}</td><td class="num" style="color:var(--text2)">${invFmt(AM, agg.alt[k] || 0)}</td><td class="num">${F(sum / n)}${invAltLine(M, (agg.alt[k] || 0) / n)}</td></tr>`;
   });
   const tot = agg.tot.reduce((s, v) => s + v, 0), pl = agg.plan.reduce((s, v) => s + v, 0);
   h += `<tr class="inv-total"><td class="inv-stick">실소진 기반 합계</td>` +
-    agg.tot.map((v, i) => `<td class="num${agg.days[i] === PACE.sel ? ' inv-selcol' : ''}" style="${invDevStyle(v, agg.avg)}">${v ? F(v) : '·'}</td>`).join('') +
-    `<td class="num">${F(tot)}</td><td class="num" style="color:var(--text2)">${invFmt(AM, Object.values(agg.alt).reduce((s, v) => s + v, 0))}</td><td class="num">${F(tot / n)}</td></tr>`;
-  h += `<tr><td class="inv-stick" style="color:var(--text3)">계획 기준(균등)</td>` + agg.plan.map(v => `<td class="num" style="color:var(--text3)">${v ? F(v) : '·'}</td>`).join('') +
-    `<td class="num" style="color:var(--text3)">${F(pl)}</td><td></td><td class="num" style="color:var(--text3)">${F(pl / n)}</td></tr>`;
-  h += `<tr><td class="inv-stick">이월분 (실소진 − 계획)</td>` + agg.tot.map((v, i) => { const x = v - agg.plan[i];
-    return `<td class="num" style="color:${x > 0 ? 'var(--red)' : 'var(--text3)'}">${x ? (x > 0 ? '+' : '−') + F(Math.abs(x)) : '·'}</td>`; }).join('') +
+    agg.tot.map((v, i) => `<td class="num${agg.days[i] === PACE.sel ? ' inv-selcol' : ''}" style="${invDevStyle(v, agg.avg)}">${v ? F(v) + invAltLine(M, agg.atot[i]) : '·'}</td>`).join('') +
+    `<td class="num">${F(tot)}</td><td class="num" style="color:var(--text2)">${invFmt(AM, Object.values(agg.alt).reduce((s, v) => s + v, 0))}</td><td class="num">${F(tot / n)}${invAltLine(M, agg.atot.reduce((s, v) => s + v, 0) / n)}</td></tr>`;
+  h += `<tr><td class="inv-stick" style="color:var(--text3)">계획 기준(균등)</td>` + agg.plan.map((v, i) => `<td class="num" style="color:var(--text3)">${v ? F(v) + invAltLine(M, agg.aplan[i]) : '·'}</td>`).join('') +
+    `<td class="num" style="color:var(--text3)">${F(pl)}</td><td class="num" style="color:var(--text3)">${invFmt(AM, agg.aplan.reduce((s, v) => s + v, 0))}</td><td class="num" style="color:var(--text3)">${F(pl / n)}</td></tr>`;
+  h += `<tr><td class="inv-stick">이월분 (실소진 − 계획)</td>` + agg.tot.map((v, i) => { const x = v - agg.plan[i], ax = agg.atot[i] - agg.aplan[i];
+    return `<td class="num" style="color:${x > 0 ? 'var(--red)' : 'var(--text3)'}">${x ? (x > 0 ? '+' : '−') + F(Math.abs(x)) + invAltLine(M, Math.abs(ax)) : '·'}</td>`; }).join('') +
     `<td class="num">${(tot - pl) >= 0 ? '+' : '−'}${F(Math.abs(tot - pl))}</td><td></td><td></td></tr></tbody></table>`;
   el.innerHTML = h;
 }
@@ -9621,9 +9695,9 @@ function paceRenderCamps() {
   if (!list.length) { el.innerHTML = '<div class="empty" style="padding:1.2rem">이 날 집행되는 캠페인이 없어요</div>'; return; }
   const pct = v => v === null || v === undefined ? '—' : v.toFixed(1) + '%';
   let sN = 0, sP = 0, sA = 0;
-  let h = `<table class="inv-table"><thead><tr><th class="inv-stick">청약명</th><th style="text-align:left">상품 템플릿</th><th>상태</th><th>기간</th><th>CPM</th>
-    <th>기간달성</th><th>노출달성</th><th>갭</th><th>총예산</th><th>목표 노출</th><th>어제까지 집행</th><th>남은 노출</th><th>남은 일</th>
-    <th>계획 일노출</th><th>실소진 일 필요</th><th title="실소진 일 필요 × CPM ÷ 1,000">일 필요 금액</th><th>이월분</th><th title="TOP20 소진 추이 시트 · 최근 7일 (세팅 일예산 − 실제 소진) 합">최근 미소진</th><th>설정</th></tr></thead><tbody>`;
+  let h = `<table class="inv-table"><thead><tr><th class="inv-stick">청약명</th><th style="text-align:left">상품 템플릿</th><th>상태</th><th>기간</th><th title="과금단가 — 노출 1,000회당 금액">CPM</th>
+    <th title="기간달성율 — 시작일부터 지금까지 전체 기간 중 지난 비율">기간달성</th><th title="노출달성율 — 목표 노출 중 실제로 나간 비율">노출달성</th><th title="노출달성율 − 기간달성율 (%p) — −5%p 이하면 페이스 미달">갭</th><th>총예산</th><th title="총예산 ÷ CPM × 1,000 (🎯 목표 지정이 있으면 그 값)">목표 노출</th><th title="어제까지 실제로 나간 노출">어제까지 집행</th><th title="목표 노출 − 어제까지 집행">남은 노출</th><th title="오늘부터 종료일까지 일수">남은 일</th>
+    <th title="목표 노출 ÷ 전체 집행일수 — 처음 계획대로 균등하게 나간다면 하루에 나갈 양">계획 일노출</th><th title="오늘 필요 노출 — 기본은 TAS 일예산 ÷ CPM (보기 설정 '오늘 필요'에서 '남은 목표 ÷ 남은 일'로 바꿀 수 있어요)">실소진 일 필요</th><th title="실소진 일 필요 × CPM ÷ 1,000">일 필요 금액</th><th title="TAS 기준 오늘 지금까지 나간 노출">오늘 나감</th><th title="오늘 필요 − 오늘 이미 나간 노출">오늘 남은 필요</th><th title="오늘 필요 − 계획 일노출 — 지금까지 밀린 노출 때문에 오늘 더 내야 하는 양">이월분</th><th title="TOP20 소진 추이 시트 · 최근 7일 (세팅 일예산 − 실제 소진) 합">최근 미소진</th><th>설정</th></tr></thead><tbody>`;
   list.forEach(r => {
     const carry = r.need - r.plan, needAmt = r.need * (r.cpx || 0) / 1000; sN += r.need; sP += r.plan; sA += needAmt;
     const un = TOPT.loaded ? topCampUn(r.id, 7) : null;
@@ -9636,11 +9710,11 @@ function paceRenderCamps() {
       <td class="num">${pct(r.periodRate)}</td><td class="num">${pct(r.impRate)}</td>
       <td class="num b" style="color:${gapC}">${r.gap === null ? '시작 전' : (r.gap > 0 ? '+' : '') + r.gap.toFixed(1) + '%p'}</td>
       <td class="num">${r.budget ? invW(r.budget) : '—'}</td><td class="num">${invN(r.T)}</td><td class="num">${invN(r.before)}</td><td class="num">${invN(r.remain)}</td><td class="num">${r.daysLeft}일</td>
-      <td class="num">${invN(r.plan)}</td><td class="num b">${invN(r.need)}</td><td class="num">${r.cpx ? invW(needAmt) : '—'}</td>
+      <td class="num">${invN(r.plan)}</td><td class="num b">${invN(r.need)}</td><td class="num">${r.cpx ? invW(needAmt) : '—'}</td><td class="num">${r.first <= invToday() && d === invToday() ? invN(r.todayImps) : '—'}</td><td class="num b" style="color:${r.todayLeft > 0 && d === invToday() ? 'var(--red)' : 'inherit'}">${d === invToday() ? invN(r.todayLeft) : '—'}</td>
       <td class="num" style="color:${carry > 0 ? 'var(--red)' : 'var(--text3)'}">${carry >= 0 ? '+' : '−'}${invN(Math.abs(carry))}</td>${unTd}
       <td><button class="btn exc-mini" title="목표 노출 지정 또는 제외" onclick="excOpenFor('pace',${invEsc(JSON.stringify(r.name))})">🎯</button></td></tr>`;
   });
-  h += `<tr class="inv-total"><td class="inv-stick">합계</td><td colspan="12"></td><td class="num">${invN(sP)}</td><td class="num">${invN(sN)}</td><td class="num">${invW(sA)}</td><td class="num">${sN - sP >= 0 ? '+' : '−'}${invN(Math.abs(sN - sP))}</td><td></td><td></td></tr></tbody></table>`;
+  h += `<tr class="inv-total"><td class="inv-stick">합계</td><td colspan="12"></td><td class="num">${invN(sP)}</td><td class="num">${invN(sN)}</td><td class="num">${invW(sA)}</td><td></td><td></td><td class="num">${sN - sP >= 0 ? '+' : '−'}${invN(Math.abs(sN - sP))}</td><td></td><td></td></tr></tbody></table>`;
   el.innerHTML = h;
 }
 
@@ -9739,8 +9813,8 @@ function fltRender(ctx) {
     const sum = !sel.length ? '전체' : sel.length <= 2 ? sel.join('·') : `${sel[0]} 외 ${sel.length - 1}`;
     return `<details class="flt-dd${sel.length ? ' on' : ''}" data-k="${k}"${openK === k ? ' open' : ''}>` +
       `<summary>${FLT_LABEL[k]}: <b>${invEsc(sum)}</b> ▾</summary><div class="flt-pop">` +
-      opts.map(v => `<label class="inv-check"><input type="checkbox" data-v="${invEsc(v)}" ${sel.includes(v) ? 'checked' : ''} onchange="fltToggle('${ctx}','${k}',this.dataset.v,this.checked)"> ${invEsc(v)} <span class="flt-n">${cnt[v] || 0}건</span></label>`).join('') +
-      `<div class="flt-foot"><button class="btn" onclick="fltClear('${ctx}','${k}')">전체 보기</button></div></div></details>`;
+      `<div class="flt-head"><button class="btn" onclick="fltClear('${ctx}','${k}')" title="이 항목 선택을 풀고 모두 보여줘요">✓ 전체 선택</button></div>` +
+      opts.map(v => `<label class="inv-check"><input type="checkbox" data-v="${invEsc(v)}" ${sel.includes(v) ? 'checked' : ''} onchange="fltToggle('${ctx}','${k}',this.dataset.v,this.checked)"> ${invEsc(v)} <span class="flt-n">${cnt[v] || 0}건</span></label>`).join('') + `</div></details>`;
   }).join('') + (fltDesc(st.flt) ? `<button class="btn inv-chip" onclick="fltClear('${ctx}')" title="상세 필터를 모두 풀어요">✕ 필터 지우기</button>` : '') + '</span>';
 }
 function fltToggle(ctx, k, v, on) {
@@ -9873,6 +9947,8 @@ async function tasResetView() {
     if (!keep.some(id => (b.getAttribute('onclick') || '').includes(`go('${id}'`))) b.style.display = 'none';
   });
   if (invBtn && guideBtn) invBtn.parentNode.appendChild(guideBtn);   // 가이드 버튼을 같은 줄로
+  // 탭 순서: 상품별 → 실소진 → 공급·수요 → 사용 가이드 → 소진 예측
+  ['supply', 'guide', 'forecast'].forEach(id => { const b = tabBtn(id); if (b && invBtn) invBtn.parentNode.appendChild(b); });
   document.querySelectorAll('.tabs-wrap .tab-group').forEach(g => {
     const shown = [...g.querySelectorAll('.tab')].some(b => b.style.display !== 'none');
     if (!shown) g.style.display = 'none';
@@ -9950,11 +10026,12 @@ function fcxApplyHourTab(v) {
 }
 const FCX_NONVIDEO = /^(KBO|KBL|하우스\(내부\)|스플래시|아웃스트림|이미지배너|일시정지)$/;
 const FCX_EARLY = 0.12;
-const FCX_LAG_MIN = 0;    // TAS 오늘 집행 반영 지연(분) — Athena 광고 로그와 대조해 확인되면 넣어요   // 하루치가 이만큼도 안 나간 이른 시각이면 시간대 비율로 늘리지 않아요
+const FCX_LAG_MIN = 60;   // TAS 오늘 집행 반영 지연(분) — 11/25 TAS 19:11·20:35 값과 그날 최종 실적을 맞춰 보니 약 55~70분 늦게 반영돼요   // 하루치가 이만큼도 안 나간 이른 시각이면 시간대 비율로 늘리지 않아요
 
 // TOP30 임시 확대: 시작일~종료일 사이 TOP20 예상 공급 × 배율 (내 브라우저에만 저장)
-const FCX_T30_KEY = 'fcx_top30_v1';
-FCX.t30 = (() => { try { return JSON.parse(localStorage.getItem(FCX_T30_KEY)) || null; } catch (e) { return null; } })() || { on: true, from: '2026-11-25', to: '', x: 1.13 };
+// 11/25~28 실제를 보니 TOP30 확대 뒤에도 TOP20 실노출은 늘지 않았어요 (나간 양은 공급보다 청약·일예산에 묶여 있어서) → 기본은 꺼 둬요 (v2)
+const FCX_T30_KEY = 'fcx_top30_v2';
+FCX.t30 = (() => { try { return JSON.parse(localStorage.getItem(FCX_T30_KEY)) || null; } catch (e) { return null; } })() || { on: false, from: '2026-11-25', to: '', x: 1.13 };
 function fcxT30Save() {
   const g = id => document.getElementById(id);
   FCX.t30 = { on: g('pc-fcx-t30').checked, from: g('pc-fcx-t30-from').value, to: g('pc-fcx-t30-to').value, x: Math.max(1, Math.min(2, Number(g('pc-fcx-t30-x').value) || 1.13)) };
@@ -10031,14 +10108,28 @@ function fcxSeason(prod, t) {
   return { ok: true, S, ly: D => f(fcxLyDay(D)), base, scale: D => { const v = f(fcxLyDay(D)); return v ? v / base : null; } };
 }
 // 최근 4주 같은 요일 평균 실노출 (TAS 상품_일별)
+// 최근 같은 요일 실노출 — 최근 주에 가중치를 더 줘요 (1주 전 40% · 2주 30% · 3주 20% · 4주 10%)
+//   11/28 기준 지난 8주 되짚어 보기: 단순 4주 평균보다 오차가 작았어요 (TOP20 하루 앞 MAE 11.8% → 11.5%, 베이직 30% → 27%)
+const FCX_W = [0.4, 0.3, 0.2, 0.1];
+function fcxWdAt(prod, D, before) {   // D 요일의 최근 4개 같은 요일 (before 이전 날짜만)
+  const P = DACT.pd; if (!P || !P.by[prod]) return null;
+  let s = 0, w = 0, k = 0;
+  for (let x = D - 7; x >= before - 35 && k < 4; x -= 7) { if (x >= before) continue; const v = P.by[prod][invISO(x)] || 0; if (v > 0) { s += v * FCX_W[k]; w += FCX_W[k]; } k++; }
+  return w ? s / w : 0;
+}
 function fcxRecentWd(prod, t) {
   const P = DACT.pd; if (!P || !P.by[prod]) return null;
-  const out = [];
-  for (let w = 0; w < 7; w++) {
-    const vs = []; for (let x = t - 28; x < t; x++) if (fcxWd(x) === w) { const v = P.by[prod][invISO(x)] || 0; if (v > 0) vs.push(v); }
-    out[w] = vs.length ? vs.reduce((a, v) => a + v, 0) / vs.length : 0;
-  }
+  const out = []; for (let i = 0; i < 7; i++) out[fcxWd(t + i)] = fcxWdAt(prod, t + i, t);
   return out;
+}
+// 최근 14일 동안 '하루 전 예측 ÷ 실제'를 되짚어 본 보정 배율 (중앙값, 0.9~1.2) — 예측이 계속 낮게/높게 나오면 그만큼 맞춰요
+function fcxBias(prod, t) {
+  const P = DACT.pd; if (!P || !P.by[prod]) return { b: 1, n: 0 };
+  const rs = [];
+  for (let x = t - 14; x < t; x++) { const a = P.by[prod][invISO(x)] || 0, f = fcxWdAt(prod, x, x); if (a > 0 && f > 0) rs.push(a / f); }
+  if (rs.length < 7) return { b: 1, n: rs.length };
+  rs.sort((a, b) => a - b);
+  return { b: Math.max(0.9, Math.min(1.2, rs[Math.floor(rs.length / 2)])), n: rs.length };
 }
 
 function fcxBuild() {
@@ -10052,10 +10143,12 @@ function fcxBuild() {
   Object.keys(byProd).forEach(p => {
     const list = byProd[p], rw = fcxRecentWd(p, t), sea = fcxSeason(p, t);
     const n = lastEnd - t + 1, dem = new Array(n).fill(0), sup = new Array(n).fill(null);
-    list.forEach(r => { for (let d = Math.max(r.first, t); d <= r.end; d++) dem[d - t] += r.need; });
-    if (rw) for (let i = 0; i < n; i++) sup[i] = rw[fcxWd(t + i)] * sea.S(t + i) * fcxT30Mult(p, t + i, t);
+    list.forEach(r => { for (let d = Math.max(r.first, t); d <= r.end; d++) dem[d - t] += paceNeedOn(r, d); });
+    // 작년 흐름은 1주 이상 앞부터 절반만(제곱근) 반영해요 — 되짚어 보니 그대로 곱하면 오히려 오차가 커졌어요 (TOP20 MAE 11.8% → 15.5%)
+    const bias = fcxBias(p, t);
+    if (rw) for (let i = 0; i < n; i++) sup[i] = rw[fcxWd(t + i)] * (i >= 7 ? Math.sqrt(sea.S(t + i)) : 1) * bias.b * fcxT30Mult(p, t + i, t);
     const cpmW = list.reduce((s, r) => s + r.need * (r.cpx || 0), 0), cpmN = list.reduce((s, r) => s + (r.cpx ? r.need : 0), 0);
-    prods[p] = { p, list, rw, sea, dem, sup, cpm: cpmN ? cpmW / cpmN : 0, frac: isToday ? fcxFrac(p, t, asOf.h) : null,
+    prods[p] = { p, list, rw, sea, dem, sup, bias, cpm: cpmN ? cpmW / cpmN : 0, frac: isToday ? fcxFrac(p, t, asOf.h) : null,
       cov: i => sup[i] === null || !dem[i] ? 1 : Math.min(1, sup[i] / dem[i]) };
   });
   // 캠페인별 (일별 집행·일예산은 캠페인 현황 원본 행에서 가져와요)
@@ -10137,7 +10230,7 @@ function fcxRender() {
   const t = B.t, srcName = FCX.src === 'vod' ? '작년 VOD 시청시간' : '작년 TAS 상품 실노출';
   meta.innerHTML = (B.isToday ? `오늘 집행은 <b>TAS ${B.asOf.label}</b> 기준이에요 · 평소 이 시각까지 하루치의 몇 %가 나가는지(${FCX_CURVE_NOTE})로 오늘 마감을 추정해요 · 일예산을 다 쓴 캠페인 몫은 아직 여유 있는 캠페인(유가 → 보너스 순)으로 넘겨서 계산해요`
       : `<span style="color:var(--red)">TAS 기준 시각이 오늘이 아니라 오늘 마감은 최근 소진율로만 추정해요</span>`) +
-    `<br>기간 예측: 상품 하루 예상 = 최근 4주 같은 요일 실노출 × <b>${srcName}</b> 흐름 · 기간 = 오늘 ~ ${invISO(B.to)} (위 보기 설정 기간) · 금액은 CPM으로 환산해요` +
+    `<br>기간 예측: 상품 하루 예상 = 최근 4주 같은 요일 실노출(최근 주 가중) × 최근 14일 보정 배율 · 1주 이상 앞은 <b>${srcName}</b> 흐름을 절반만 반영 · 기간 = 오늘 ~ ${invISO(B.to)} (위 보기 설정 기간) · 금액은 CPM으로 환산해요` +
     (FCX.t30 && FCX.t30.on ? ` · <b>TOP30 확대</b> ${invEsc(FCX.t30.from)}~${invEsc(FCX.t30.to || '계속')} 동안 TOP20 예상 공급 ×${FCX.t30.x}` : '');
 
   const pk = Object.keys(B.prods).sort((a, b) => B.prods[b].dem[0] - B.prods[a].dem[0] || B.prods[b].list.length - B.prods[a].list.length);
@@ -10160,9 +10253,9 @@ function fcxRender() {
 
   let h = '';
   if (FCX.view === 'prod') {
-    h = `<table class="inv-table"><thead><tr><th class="inv-stick">상품</th><th>캠페인</th><th>오늘 필요</th><th>지금까지</th><th title="평소 이 시각까지 하루치의 몇 %가 나가는지">평소 이 시각</th><th>오늘 마감 예상</th><th>오늘 판정</th>
+    h = `<table class="inv-table"><thead><tr><th class="inv-stick">상품</th><th>캠페인</th><th title="실소진 기준 오늘 하루 필요 노출">오늘 필요</th><th title="TAS 기준 오늘 지금까지 나간 노출">지금까지</th><th title="평소 이 시각까지 하루치의 몇 %가 나가는지">평소 이 시각</th><th title="지금까지 ÷ 평소 이 시각까지 나가는 비율 — 일예산이 찬 캠페인 몫은 여유 있는 캠페인으로 넘겨요">오늘 마감 예상</th><th title="오늘 마감 예상 ÷ 오늘 필요 — 97% 이상 달성 · 90~97% 빠듯 · 90% 미만 미달">오늘 판정</th>
       <th title="최근 4주 같은 요일 평균 실노출 (TAS)">평소 ${invDOW(t)}요일 실노출</th><th title="작년 같은 요일 (364일 전, 고정 공휴일은 같은 날짜) · TAS 상품_일별(금액 보기면 상품_일별금액)">작년 같은 날 ${amt ? '집행' : '실노출'}</th><th title="최근 4주 같은 요일 × 작년 흐름">오늘 예상 공급</th>
-      <th>기간 필요 합</th><th>기간 예상 공급</th><th title="날짜별 (예상 공급 ÷ 필요) 중 가장 낮은 날">가장 빠듯한 날</th><th>기간 판정</th></tr></thead><tbody>`;
+      <th title="오늘부터 보기 설정 기간 끝까지 하루 필요 합">기간 필요 합</th><th title="같은 기간 하루 예상 공급 합 (최근 4주 같은 요일 × 작년 흐름)">기간 예상 공급</th><th title="날짜별 (예상 공급 ÷ 필요) 중 가장 낮은 날">가장 빠듯한 날</th><th title="예상 공급 ÷ 필요 (캠페인별은 종료일까지 예상 ÷ 목표)">기간 판정</th></tr></thead><tbody>`;
     pk.forEach(p => {
       const P = B.prods[p], cs = B.camps.filter(c => c.r.big === p);
       const need0 = P.dem[0], so = cs.reduce((s, c) => s + (c.r.first <= t ? c.r.todayImps : 0), 0), ex = cs.reduce((s, c) => s + (c.todayExp || 0), 0);
@@ -10180,8 +10273,8 @@ function fcxRender() {
     h += '</tbody></table>';
   } else {
     const cs = B.camps.slice().sort((a, b) => (a.rate ?? 9) - (b.rate ?? 9));
-    h = `<table class="inv-table"><thead><tr><th class="inv-stick">청약명</th><th>상품</th><th>기간</th><th>오늘 필요</th><th>지금까지</th><th>오늘 마감 예상</th><th>오늘 판정</th>
-      <th title="최근 7일 집행 ÷ (지금 일 필요 × 7일) · 최대 100%">최근 7일 소진율</th><th>목표</th><th>어제까지</th><th>종료일까지 예상</th><th>부족 예상</th><th>기간 판정</th></tr></thead><tbody>`;
+    h = `<table class="inv-table"><thead><tr><th class="inv-stick">청약명</th><th>상품</th><th>기간</th><th title="실소진 기준 오늘 하루 필요 노출">오늘 필요</th><th title="TAS 기준 오늘 지금까지 나간 노출">지금까지</th><th title="지금까지 ÷ 평소 이 시각까지 나가는 비율 — 일예산이 찬 캠페인 몫은 여유 있는 캠페인으로 넘겨요">오늘 마감 예상</th><th title="오늘 마감 예상 ÷ 오늘 필요 — 97% 이상 달성 · 90~97% 빠듯 · 90% 미만 미달">오늘 판정</th>
+      <th title="최근 7일 집행 ÷ (지금 일 필요 × 7일) · 최대 100%">최근 7일 소진율</th><th title="목표 노출">목표</th><th title="어제까지 실제로 나간 노출">어제까지</th><th title="어제까지 + 오늘 마감 예상 + 남은 날 예상">종료일까지 예상</th><th title="목표 − 종료일까지 예상">부족 예상</th><th title="예상 공급 ÷ 필요 (캠페인별은 종료일까지 예상 ÷ 목표)">기간 판정</th></tr></thead><tbody>`;
     cs.forEach(c => {
       const r = c.r;
       h += `<tr><td class="inv-stick" title="${invEsc(r.camp)}">${invEsc(r.name)}</td><td>${invEsc(r.big)}</td><td class="num">${invMD(r.start)}~${invMD(r.end)}</td>
@@ -10212,7 +10305,7 @@ function fcxRenderChart(B) {
   const twAvg = P.rw ? P.rw.reduce((a, v) => a + v, 0) / 7 : null;
   const ly = days.map(d => { const s = P.sea.scale ? P.sea.scale(d) : null; return s !== null && twAvg ? s * twAvg * k : null; });
   document.getElementById('pc-fcx-ch-title').textContent = `${FCX.prod} 하루 ${amt ? '금액' : '노출'} — 지난 4주 실적 · 앞으로 예측 · 필요`;
-  hint.innerHTML = `파랑 막대 = 실제(TAS) · 초록 점선 = 예상 공급(최근 4주 같은 요일 × ${FCX.src === 'vod' ? '작년 시청시간' : '작년 실노출'} 흐름) · 빨강 선 = 실소진 기준 하루 필요 · 회색 = 작년 같은 요일(올해 수준으로 환산)` +
+  hint.innerHTML = `파랑 막대 = 실제(TAS) · 초록 점선 = 예상 공급(최근 4주 같은 요일 가중 × 보정 ${P.bias ? P.bias.b.toFixed(2) : '1.00'}배 · 1주 뒤부터 ${FCX.src === 'vod' ? '작년 시청시간' : '작년 실노출'} 흐름 절반 반영) · 빨강 선 = 실소진 기준 하루 필요 · 회색 = 작년 같은 요일(올해 수준으로 환산)` +
     (P.sea.ok ? '' : ' · <span style="color:var(--red)">작년 자료가 없어 계절 흐름 없이 최근 4주 기준만 써요</span>');
   const F = v => amt ? '₩' + invShort(v) : invShort(v);
   const data = { labels: days.map(d => `${invMD(d)}(${invDOW(d)})`), datasets: [
@@ -10237,28 +10330,222 @@ function fcxRenderChart(B) {
 </script>
 <script>
 // ════════════════════════════════════════════════════════
-// ↕️ 표 정렬 — 상품별 인벤토리 · 실소진 기반 인벤토리 탭의 표 머리글을 누르면
-//   큰 순(▼) → 작은 순(▲) → 원래 순서로 바뀌어요. 합계 줄과 그 아래 줄은 맨 아래에 그대로 둬요.
-//   표가 새로 그려져도(필터·날짜 변경) 고른 정렬을 다시 적용해요. 날짜 머리글은 날짜 선택용이라 빼요.
+// 📌 지금 확인할 것 — 상품별 · 실소진 탭 맨 위에서 "무엇이 문제고, 어디를 보면 되는지"만 짧게
+//   빨강 = 오늘 조치 필요 · 주황 = 지켜볼 것 · 초록 = 문제 없음. 버튼을 누르면 해당 표로 이동하면서 정렬을 맞춰요.
+// ════════════════════════════════════════════════════════
+const TODO_FOLD_DEFAULT = {};   // 기본으로 접어 두는 카드 없음 (접으면 그대로 기억)
+function todoGo(id, fn) { try { if (fn) fn(); } catch (e) { /* 이동만 */ } const el = document.getElementById(id); if (el) { const card = el.closest('[data-fold]'); if (card && card.classList.contains('folded')) foldToggle(card.dataset.fold, false); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); } }
+function todoRow(level, title, body, btn) {
+  const c = { red: 'var(--red)', amber: '#b45309', green: '#15803d', gray: 'var(--text3)' }[level];
+  const ic = { red: '🔴', amber: '🟠', green: '🟢', gray: '⚪' }[level];
+  return `<div class="todo-row" style="border-left-color:${c}"><div class="todo-ic">${ic}</div><div class="todo-main"><div class="todo-t">${title}</div>${body ? `<div class="todo-b">${body}</div>` : ''}</div>${btn || ''}</div>`;
+}
+const todoBtn = (label, js) => `<button class="btn todo-btn" onclick="${js}">${label} →</button>`;
+const todoNames = (list, fmt, n = 3) => list.slice(0, n).map(fmt).join(' · ') + (list.length > n ? ` 외 ${list.length - n}건` : '');
+
+function paceRenderTodo() {
+  const el = document.getElementById('pc-todo'); if (!el) return;
+  if (!PACE.rows || !PACE.rows.length) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const t = invToday(), rows = paceFiltered(), on = rows.filter(r => r.first <= t && t <= r.end), B = FCX.last;
+  const out = [];
+  // ① 오늘 미달 예상 (시간대 비율 · 일예산 기준)
+  if (B && B.isToday) {
+    const bad = B.camps.filter(c => c.todayRate !== null && c.todayRate < 0.95).sort((a, b) => (b.r.need - (b.todayExp || 0)) - (a.r.need - (a.todayExp || 0)));
+    const short = bad.reduce((s, c) => s + Math.max(0, c.r.need - (c.todayExp || 0)), 0);
+    out.push(bad.length
+      ? todoRow(bad.length >= 5 ? 'red' : 'amber', `오늘 일예산을 못 채울 것 같은 캠페인 <b>${bad.length}건</b> · 예상 부족 <b>${invN(short)}</b> 노출`,
+          todoNames(bad, c => `${invEsc(c.r.name)} <span class="todo-n">${(c.todayRate * 100).toFixed(0)}%</span>`) + ` <span class="todo-sub">(TAS ${B.asOf ? B.asOf.label.replace(/ \(.*/, '') : ''} 기준 · 평소 이 시각 흐름으로 마감 추정)</span>`,
+          todoBtn('캠페인별 예측', "todoGo('pc-fcx-card',()=>fcxSet('view','camp'))"))
+      : todoRow('green', '오늘 일예산은 모두 채울 것으로 보여요', '', ''));
+  }
+  // ② 종료 임박 + 미달 위험
+  if (B) {
+    const end = B.camps.filter(c => c.r.end - t <= 2 && c.rate !== null && c.rate < 0.97).sort((a, b) => b.short - a.short);
+    if (end.length) out.push(todoRow('red', `3일 안에 끝나는데 목표를 못 채울 것 같은 캠페인 <b>${end.length}건</b> · 부족 예상 <b>${invN(end.reduce((s, c) => s + c.short, 0))}</b> 노출`,
+      todoNames(end, c => `${invEsc(c.r.name)} <span class="todo-n">${invMD(c.r.end)} 종료 · ${(c.rate * 100).toFixed(0)}%</span>`),
+      todoBtn('종료 임박 순 보기', "todoGo('pc-camps',()=>paceSetSort('end'))")));
+  }
+  // ③ 페이스 미달
+  const behind = on.filter(r => r.gap !== null && r.gap <= -PACE_BEHIND_PP).sort((a, b) => a.gap - b.gap);
+  out.push(behind.length
+    ? todoRow(behind.some(r => r.gap <= -15) ? 'red' : 'amber', `기간보다 노출이 ${PACE_BEHIND_PP}%p 이상 밀린 캠페인 <b>${behind.length}건</b>${behind.some(r => r.gap <= -15) ? ` · 15%p 넘게 밀린 캠페인 ${behind.filter(r => r.gap <= -15).length}건` : ''}`,
+        todoNames(behind, r => `${invEsc(r.name)} <span class="todo-n">${r.gap.toFixed(1)}%p</span>`),
+        todoBtn('페이스 미달 순 보기', "todoGo('pc-camps',()=>paceSetSort('gap'))"))
+    : todoRow('green', '기간 대비 크게 밀린 캠페인은 없어요', '', ''));
+  // ④ 상품 공급 부족
+  if (B) {
+    const lack = Object.values(B.prods).map(P => {
+      let dn = 0, sn = 0, worst = null; const n = B.to - t + 1;
+      for (let i = 0; i < n; i++) { dn += P.dem[i] || 0; if (P.sup[i] !== null && P.sup[i] !== undefined) { sn += P.sup[i]; if (P.dem[i] > 0) { const c = P.sup[i] / P.dem[i]; if (!worst || c < worst.c) worst = { c, d: t + i }; } } }
+      return { p: P.p, r: dn ? sn / dn : null, worst };
+    }).filter(x => x.r !== null && (x.r < 0.9 || (x.worst && x.worst.c < 0.8))).sort((a, b) => a.r - b.r);
+    if (lack.length) out.push(todoRow('amber', `필요 대비 평소 실노출이 모자란 상품 <b>${lack.length}개</b>`,
+      todoNames(lack, x => `${invEsc(x.p)} <span class="todo-n">기간 ${(x.r * 100).toFixed(0)}%${x.worst ? ` · 가장 빠듯 ${invMD(x.worst.d)} ${(x.worst.c * 100).toFixed(0)}%` : ''}</span>`),
+      todoBtn('상품별 예측', "todoGo('pc-fcx-card',()=>fcxSet('view','prod'))")));
+  }
+  // ⑤ 오늘 남은 양
+  const left = on.reduce((s, r) => s + (r.todayLeft || 0), 0), need = on.reduce((s, r) => s + r.need, 0);
+  if (need) out.push(todoRow('gray', `오늘 필요 <b>${invN(need)}</b> 중 남은 양 <b>${invN(left)}</b> (${(left / need * 100).toFixed(0)}%)`, 'TAS 일예산 기준 · 필터에 걸린 캠페인만', ''));
+  el.innerHTML = `<div class="card-title" style="margin-bottom:8px">📌 지금 확인할 것 <span class="todo-sub" style="font-weight:400">${invMD(t)}(${invDOW(t)}) · 위에서부터 급한 순</span></div>` + out.join('');
+}
+
+function invRenderTodo() {
+  const el = document.getElementById('inv-todo'); if (!el) return;
+  if (!INV.loaded) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const t = invToday(), out = [], rows = invFiltered();
+  // ① 계획 대비 실집행 부족 주문 (진행 중)
+  if (typeof DACT !== 'undefined' && DACT.loaded && Object.keys(DACT.ord).length) {
+    const yd = t - 1, by = {};
+    rows.forEach(r => {
+      if (!r.order || !r.daily || r.ovr === 'exclude' || r.end < t) return;
+      const o = by[r.order] || (by[r.order] = { order: r.order, adv: r.adv, brand: r.brand, planY: 0, end: r.end });
+      const e2 = Math.min(r.end, yd) - r.start + 1; if (e2 > 0) o.planY += r.daily * e2;
+      if (r.end > o.end) o.end = r.end;
+    });
+    const list = Object.values(by).filter(o => o.planY > 0 && DACT.ord[o.order]).map(o => ({ ...o, ratio: DACT.ord[o.order].imps / o.planY, gap: DACT.ord[o.order].imps - o.planY }))
+      .filter(o => o.ratio < 0.9).sort((a, b) => a.gap - b.gap);
+    out.push(list.length
+      ? todoRow(list.length >= 5 ? 'red' : 'amber', `계획보다 10% 넘게 덜 나간 진행 중 주문 <b>${list.length}개</b> · 부족 합 <b>${invN(-list.reduce((s, o) => s + o.gap, 0))}</b> 노출`,
+          todoNames(list, o => `${invEsc(o.adv)} · ${invEsc(o.brand)} <span class="todo-n">${(o.ratio * 100).toFixed(0)}%</span>`),
+          todoBtn('계획 대비 실집행', "todoGo('inv-pva')"))
+      : todoRow('green', '진행 중 주문은 모두 계획의 90% 이상 나가고 있어요', '', ''));
+  }
+  // ② 비영상 하루 한도 넘는 날
+  if (typeof DACT !== 'undefined' && DACT.loaded) {
+    const over = [];
+    NV_PRODUCTS.forEach(p => {
+      const cap = DACT.nv[p] && DACT.nv[p].max; if (!cap) return;
+      const days = [];
+      for (let d = Math.max(INV.from, t); d <= INV.to; d++) {
+        const v = rows.filter(r => r.big === p && r.daily && r.start <= d && d <= r.end).reduce((s, r) => s + r.daily, 0);
+        if (v > cap) days.push([d, v]);
+      }
+      if (days.length) over.push({ p, cap, days });
+    });
+    if (over.length) out.push(todoRow('red', `하루 한도(TAS 실제 최대)를 넘는 날이 있는 비영상 상품 <b>${over.length}개</b>`,
+      over.map(o => `${invEsc(o.p)} <span class="todo-n">${o.days.length}일 · 처음 ${invMD(o.days[0][0])} (${invShort(o.days[0][1])} / 한도 ${invShort(o.cap)})</span>`).join(' · '),
+      todoBtn('일별 표', "todoGo('inv-table')")));
+  }
+  // ③ 피크
+  const agg = INV.agg;
+  if (agg && agg.tot.length) {
+    let pi = 0; agg.tot.forEach((v, i) => { if (v > agg.tot[pi]) pi = i; });
+    const dv = agg.avg ? (agg.tot[pi] - agg.avg) / agg.avg * 100 : 0;
+    out.push(todoRow(dv >= 30 ? 'amber' : 'gray', `기간 중 가장 몰리는 날 <b>${invMD(agg.days[pi])}(${invDOW(agg.days[pi])})</b> · 하루 필요 <b>${invFmt(INV.metric, agg.tot[pi])}</b> (평균 대비 ${dv >= 0 ? '+' : ''}${dv.toFixed(0)}%)`,
+      '', todoBtn('그날 캠페인', `todoGo('inv-drill',()=>invSelect(${agg.days[pi]}))`)));
+  }
+  // ④ 데이터 확인
+  const warn = (INV.issues || []).filter(x => !['calc', 'cpd', 'proposal'].includes(x.type));
+  const lost = (INV.issues || []).filter(x => x.type === 'cpm').reduce((s, x) => s + (x.r.amt || 0), 0);
+  if (warn.length) out.push(todoRow(lost ? 'amber' : 'gray', `운영마스터파일 데이터 확인 필요 <b>${warn.length}건</b>${lost ? ` · CPM 누락으로 집계에서 빠진 청약금액 <b>${invW(lost)}</b>` : ''}`,
+    '시트 담당자가 고치면 다음 갱신 때 반영돼요', todoBtn('확인 목록', "todoGo('inv-issues',()=>{document.getElementById('inv-issues').open=true})")));
+  el.innerHTML = `<div class="card-title" style="margin-bottom:8px">📌 지금 확인할 것 <span class="todo-sub" style="font-weight:400">${invMD(t)}(${invDOW(t)}) · 위에서부터 급한 순</span></div>` + out.join('');
+}
+
+function supRenderTodo() {
+  const el = document.getElementById('sup-todo'); if (!el) return;
+  const S = SUP.sum; if (!S || !SUP.ath) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const out = [], pct = v => (v * 100).toFixed(0) + '%', scope = { all: '영상 전체', TOP20: 'TOP20', non_TOP20: 'TOP20 외' }[SUP.scope] || SUP.scope;
+  if (!S.platAll) out.push(todoRow('gray', '수요는 플랫폼을 나눌 수 없어서, 판단은 <b>통합</b>으로 봐 주세요', '지금은 공급만 보여요', `<button class="btn todo-btn" onclick="supSet('plat','all')">통합으로 →</button>`));
+  else if (!S.demOk) out.push(todoRow('gray', '청약 수요를 불러오는 중이에요', '', ''));
+  else {
+    const lvl = u => u > 0.95 ? 'red' : u > 0.8 ? 'amber' : 'green';
+    out.push(todoRow(lvl(S.use), `앞으로 4주 하루 수요 <b>${invShort(S.need28)}</b> / 공급 상한 <b>${invShort(S.cap28)}</b> = <b>${pct(S.use)}</b> (${scope})`,
+      S.use > 0.95 ? '공급보다 수요가 많아요 — 신규 청약은 기간·타겟을 넓혀서 받아 주세요' : S.use > 0.8 ? '빠듯해요 — 큰 청약은 🔮 소진 예측으로 먼저 확인해 주세요' : '여유 있어요', ''));
+    const tight = S.weeks.filter(w => w.u !== null && w.u > 0.8);
+    if (tight.length) out.push(todoRow(tight.some(w => w.u > 0.95) ? 'red' : 'amber', `빠듯하거나 모자란 주 <b>${tight.length}주</b>`,
+      tight.map(w => `${invMD(w.d0)}~${invMD(w.d1)} <span class="todo-n">${pct(w.u)} · 남는 하루 ${invShort(w.cap - w.nd)}</span>`).join(' · '),
+      todoBtn('주별 표', "todoGo('sup-weeks')")));
+    else out.push(todoRow('green', '앞으로 6주 모두 수요가 공급 상한의 80% 안이에요', '', ''));
+  }
+  out.push(todoRow('gray', `신규로 더 받을 수 있는 하루 가용 약 <b>${invShort(S.avg.avail)}</b> 노출 (지난 28일 평균 · ${scope})`,
+    `빈 자리 × 계수 · 성연령 타겟이면 '👥 성연령별 하루 가용'에서 해당 칸을 확인해 주세요`, todoBtn('성연령별 가용', "todoGo('sup-demo')")));
+  if (S.molAvail) { const r = S.avg.avail / S.molAvail; if (r < 0.75 || r > 1.33) out.push(todoRow('amber', `Athena와 Moloco 시트의 가용 차이가 커요 (Athena ÷ Moloco = <b>${pct(r)}</b>)`, '한쪽 집계가 이상할 수 있어요 — 일자별 비교 그래프에서 벌어진 날을 확인해 주세요', todoBtn('비교 그래프', "todoGo('ch-sup-cmp')"))); }
+  el.innerHTML = `<div class="card-title" style="margin-bottom:8px">📌 지금 확인할 것 <span class="todo-sub" style="font-weight:400">공급 = Athena 광고 요청 로그 · 수요 = 청약 · 실소진 중 큰 쪽 (15초 환산)</span></div>` + out.join('');
+}
+(function () {
+  const css = document.createElement('style');
+  css.textContent = `.todo-card{padding:16px 18px}.todo-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-left:4px solid var(--border);background:var(--surface2);border-radius:6px;margin-top:6px}
+.todo-ic{font-size:13px;flex:0 0 auto}.todo-main{flex:1;min-width:0}.todo-t{font-size:13px;color:var(--text);line-height:1.5}.todo-b{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.6}
+.todo-n{color:var(--text3);font-size:11px}.todo-sub{color:var(--text3);font-size:11px}.todo-btn{flex:0 0 auto;font-size:12px;white-space:nowrap}
+@media (min-width: 900px){#pc-kpi.metrics,#inv-kpi.metrics{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}}`;
+  document.head.appendChild(css);
+  const p0 = paceRender; paceRender = function () { p0.apply(this, arguments); try { paceRenderTodo(); } catch (e) { console.warn('지금 확인할 것(실소진) 실패', e); } };
+  const i0 = invRender; invRender = function () { i0.apply(this, arguments); try { invRenderTodo(); } catch (e) { console.warn('지금 확인할 것(상품별) 실패', e); } };
+  const s0 = supRender; supRender = function () { s0.apply(this, arguments); try { supRenderTodo(); } catch (e) { console.warn('지금 확인할 것(공급) 실패', e); } };
+  // TAS 이력(계획 대비 실집행 · 한도)이 늦게 들어오면 다시 그려요
+  if (typeof dactLoad === 'function') { const d0 = dactLoad; dactLoad = function () { const p = d0.apply(this, arguments); if (p && p.then) p.then(() => { try { invRenderTodo(); paceRenderTodo(); } catch (e) { /* 무시 */ } }); return p; }; }
+})();
+</script>
+<script>
+// ════════════════════════════════════════════════════════
+// ↕️ 표 정렬 · 🔍 칸별 필터 — 상품별 인벤토리 · 실소진 기반 인벤토리 탭
+//   정렬: 표 머리글을 누르면 큰 순(▼) → 작은 순(▲) → 원래 순서. 합계 줄과 그 아래 줄은 맨 아래에 그대로 둬요.
+//   필터: 캠페인 목록 표는 머리글 아래 칸마다 조건을 적을 수 있어요 (여러 칸 동시에 = 모두 만족하는 행만)
+//     글자 → 포함 (쉼표로 여러 개 = 하나라도 포함, 앞에 ! = 빼기)
+//     숫자 → >10만 · >=5 · <7 · 3~7 · =0   (만 · 억 단위 가능)
+//   필터를 걸면 합계 줄도 보이는 행만 다시 더해요.
+//   표가 새로 그려져도(필터·날짜 변경) 고른 정렬·필터를 다시 적용해요. 날짜 머리글은 날짜 선택용이라 빼요.
 // ════════════════════════════════════════════════════════
 (function () {
   const SCOPE = '#sec-inventory, #sec-pace';
+  const FILTER_HOLDERS = ['pc-camps', 'inv-drill', 'inv-pva', 'pc-fcx-table'];   // 칸별 필터를 다는 표
+  // 핵심 칸만 보기 — 운영 판단에 바로 쓰는 칸만 먼저 보여주고, '모든 칸 보기'로 펼쳐요
+  const COMPACT = {
+    'pc-camps': ['청약명', '상품 템플릿', '기간', '노출달성', '갭', '남은 일', '실소진 일 필요', '오늘 나감', '오늘 남은 필요', '이월분', '최근 미소진', '설정'],
+    'inv-drill': ['광고주 · 브랜드', '대분류', '세부 타겟팅', '초수', '유가', '기간', '남은 일', '실집행 ÷ 계획', '청약금액', '일 필요 노출', '설정'],
+  };
+  const CSTATE = {};   // 칸 id → true 면 모든 칸
   const STATE = {};   // 표가 들어 있는 칸 id → { col, dir: 1 | -1 }
+  const FSTATE = {};  // 표가 들어 있는 칸 id → { 칸 번호: 조건 글자 }
   const css = document.createElement('style');
-  css.textContent = `.tsort-th{cursor:pointer;user-select:none}.tsort-th:hover{color:var(--text)}.tsort-ic{font-size:9px;margin-left:3px;color:var(--text3)}.tsort-on .tsort-ic{color:var(--red)}`;
+  css.textContent = `.tsort-th{cursor:pointer;user-select:none}.tsort-th:hover{color:var(--text)}.tsort-ic{font-size:9px;margin-left:3px;color:var(--text3)}.tsort-on .tsort-ic{color:var(--red)}
+.tflt-row td{padding:3px 4px!important;background:var(--surface2)}.tflt-row input{width:100%;min-width:48px;box-sizing:border-box;font-size:11px;padding:2px 4px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)}
+.tflt-row input.on{border-color:var(--red);background:var(--red-bg,#fdecec)}.tflt-row td.inv-stick{z-index:3}
+.tflt-note{font-size:11px;color:var(--text3);margin:4px 0}.tflt-note b{color:var(--red)}.tflt-note a{color:var(--text2);margin-left:6px}`;
   document.head.appendChild(css);
   const holderOf = t => { let e = t.parentElement; while (e && !e.id) e = e.parentElement; return e; };
+  const first = td => (td && td.innerText || '').trim().split('\n')[0].trim();
   const valOf = td => {
     if (!td) return null;
-    const t = (td.innerText || '').trim().split('\n')[0].trim();
+    const t = first(td);
     if (!t || t === '·' || t === '—' || t === '-') return null;
     const m = t.replace(/^[₩+]/, '').replace(/^−/, '-').match(/^-?₩?[\d,]+(\.\d+)?/);
     if (m) { const sign = /^[−-]/.test(t) ? -1 : 1; return sign * parseFloat(m[0].replace(/[^\d.]/g, '')); }
     return t;
   };
+  const numQ = s => { const m = String(s).trim().replace(/,/g, '').match(/^(-?\d+(?:\.\d+)?)\s*(만|억)?$/); return m ? +m[1] * (m[2] === '억' ? 1e8 : m[2] === '만' ? 1e4 : 1) : null; };
+  // 조건 하나 → (칸) => 통과 여부
+  function makeTest(q) {
+    q = String(q || '').trim(); if (!q) return null;
+    let m = q.match(/^(>=|<=|>|<|=)\s*(.+)$/);
+    if (m && numQ(m[2]) !== null) {
+      const n = numQ(m[2]), op = m[1];
+      return td => { const v = valOf(td); if (typeof v !== 'number') return false;
+        return op === '>' ? v > n : op === '<' ? v < n : op === '>=' ? v >= n : op === '<=' ? v <= n : v === n; };
+    }
+    m = q.match(/^(.+?)\s*~\s*(.+)$/);
+    if (m && numQ(m[1]) !== null && numQ(m[2]) !== null) {
+      const a = numQ(m[1]), b = numQ(m[2]);
+      return td => { const v = valOf(td); return typeof v === 'number' && v >= Math.min(a, b) && v <= Math.max(a, b); };
+    }
+    const terms = q.split(',').map(x => x.trim()).filter(Boolean);
+    const pos = terms.filter(x => !x.startsWith('!')).map(x => x.toLowerCase());
+    const neg = terms.filter(x => x.startsWith('!')).map(x => x.slice(1).toLowerCase()).filter(Boolean);
+    return td => { const t = (td && td.innerText || '').toLowerCase();
+      return (!pos.length || pos.some(x => t.includes(x))) && !neg.some(x => t.includes(x)); };
+  }
+  const colIdx = (r, col) => {   // colspan이 있는 줄도 머리글 칸 번호에 맞춰요
+    let c = 0; for (const td of r.cells) { if (c === col) return td; c += td.colSpan || 1; if (c > col) return null; } return null;
+  };
+  const fmtLike = (orig, v) => (/^₩/.test(orig) ? '₩' : '') + Math.round(v).toLocaleString('ko-KR');
+
   function apply(table) {
     const holder = holderOf(table); if (!holder) return;
-    const st = STATE[holder.id], ths = table.tHead ? [...table.tHead.rows[0].cells] : [];
+    const st = STATE[holder.id], hr = table.tHead ? table.tHead.rows[0] : null, ths = hr ? [...hr.cells] : [];
     ths.forEach((th, i) => {
       if (th.hasAttribute('onclick') || th.classList.contains('inv-date')) return;
       th.classList.add('tsort-th'); th.dataset.tsortCol = i;
@@ -10267,17 +10554,88 @@ function fcxRenderChart(B) {
       if (!ic) { ic = document.createElement('span'); ic.className = 'tsort-ic'; th.appendChild(ic); }
       const want = st && st.col === i ? (st.dir < 0 ? '▼' : '▲') : '↕';
       if (ic.textContent !== want) ic.textContent = want;
-      if (!th.title) th.title = '눌러서 정렬 (큰 순 → 작은 순 → 원래대로)';
+      if (!th.dataset.tsortTip) { th.title = (th.title ? th.title + ' · ' : '') + '↕ 눌러서 정렬 (큰 순 → 작은 순 → 원래대로)'; th.dataset.tsortTip = '1'; }
     });
+    // 🔍 칸별 필터 줄
+    const useF = FILTER_HOLDERS.includes(holder.id) && hr;
+    const fs = FSTATE[holder.id] || (FSTATE[holder.id] = {});
+    if (useF && !table.tHead.querySelector('.tflt-row')) {
+      const fr = document.createElement('tr'); fr.className = 'tflt-row';
+      ths.forEach((th, i) => {
+        const td = document.createElement('td'); if (th.classList.contains('inv-stick')) td.className = 'inv-stick';
+        td.colSpan = th.colSpan || 1;
+        const label = (th.childNodes[0] && th.childNodes[0].textContent || '').trim();
+        if (label && label !== '설정') {
+          const inp = document.createElement('input'); inp.type = 'text'; inp.dataset.col = i;
+          inp.placeholder = '필터'; inp.value = fs[i] || '';
+          inp.title = `'${label}' 칸 필터 — 글자: 포함 (쉼표 = 여러 개 중 하나, !글자 = 빼기) · 숫자: >10만 · <=7 · 3~7 · =0`;
+          inp.classList.toggle('on', !!inp.value);
+          td.appendChild(inp);
+        }
+        fr.appendChild(td);
+      });
+      table.tHead.appendChild(fr);
+    }
     const body = table.tBodies[0]; if (!body) return;
     const rows = [...body.rows];
     if (!body.dataset.tsortOrig) rows.forEach((r, i) => { r.dataset.tsortI = i; });
     body.dataset.tsortOrig = '1';
     const cut = rows.findIndex(r => r.classList.contains('inv-total'));
     const head = cut < 0 ? rows : rows.slice(0, cut), tail = cut < 0 ? [] : rows.slice(cut);
-    const colIdx = (r, col) => {   // colspan이 있는 줄도 머리글 칸 번호에 맞춰요
-      let c = 0; for (const td of r.cells) { if (c === col) return td; c += td.colSpan || 1; if (c > col) return null; } return null;
-    };
+    // 필터 적용
+    const tests = useF ? Object.keys(fs).filter(k => fs[k]).map(k => [+k, makeTest(fs[k])]).filter(x => x[1]) : [];
+    let shown = 0;
+    head.forEach(r => {
+      const ok = tests.every(([c, f]) => f(colIdx(r, c)));
+      if (ok) shown++;
+      const want = ok ? '' : 'none'; if (r.style.display !== want) r.style.display = want;
+    });
+    // 합계 줄은 보이는 행만 다시 더해요
+    if (useF) tail.filter(r => r.classList.contains('inv-total')).forEach(tr => {
+      let c = 0;
+      [...tr.cells].forEach(td => {
+        const col = c; c += td.colSpan || 1;
+        if (td.classList.contains('inv-stick') || td.colSpan > 1) return;
+        if (td.dataset.tfOrig === undefined) td.dataset.tfOrig = td.textContent;
+        const orig = td.dataset.tfOrig, ov = valOf({ innerText: orig });
+        let want = orig;
+        if (tests.length && typeof ov === 'number' && /\d/.test(orig)) {
+          const sum = head.filter(r => r.style.display !== 'none').reduce((s, r) => { const v = valOf(colIdx(r, col)); return s + (typeof v === 'number' ? v : 0); }, 0);
+          want = fmtLike(orig.trim(), sum);
+        }
+        if (td.textContent !== want) td.textContent = want;
+      });
+    });
+    // 핵심 칸만 보기
+    let hidN = 0;
+    if (COMPACT[holder.id] && hr) {
+      const keep = COMPACT[holder.id], all = !!CSTATE[holder.id];
+      const hide = new Set();
+      ths.forEach((th, i) => { const lab = (th.childNodes[0] && th.childNodes[0].textContent || '').trim(); if (!all && lab && !keep.includes(lab)) hide.add(i); });
+      hidN = hide.size;
+      const setD = (el, h) => { const w = h ? 'none' : ''; if (el && el.style.display !== w) el.style.display = w; };
+      [...table.tHead.rows, ...table.tBodies[0].rows].forEach(tr => {
+        let c = 0;
+        [...tr.cells].forEach(td => {
+          if (td.dataset.tcs === undefined) td.dataset.tcs = td.colSpan || 1;
+          const span = +td.dataset.tcs, from = c; c += span;
+          if (span === 1) { setD(td, hide.has(from)); return; }
+          let vis = 0; for (let k = from; k < from + span; k++) if (!hide.has(k)) vis++;
+          if (vis === 0) setD(td, true); else { setD(td, false); if (td.colSpan !== vis) td.colSpan = vis; }
+        });
+      });
+    }
+    // 필터 결과 안내
+    if (useF) {
+      let note = holder.querySelector(':scope > .tflt-note');
+      const parts = [];
+      if (tests.length) parts.push(`🔍 필터 결과 <b>${shown}건</b> / 전체 ${head.length}건 · 합계 줄도 보이는 행만 더했어요 <a href="#" data-tflt-clear="${holder.id}">필터 모두 지우기</a>`);
+      if (COMPACT[holder.id]) parts.push(CSTATE[holder.id] ? `모든 칸을 보는 중 <a href="#" data-tcomp="${holder.id}">핵심 칸만 보기</a>` : `핵심 칸만 보는 중 (${hidN}칸 숨김) <a href="#" data-tcomp="${holder.id}">모든 칸 보기</a>`);
+      const txt = parts.join(' <span style="color:var(--border)">|</span> ');
+      if (txt && !note) { note = document.createElement('div'); note.className = 'tflt-note'; holder.insertBefore(note, holder.firstChild); }
+      if (note && note.innerHTML !== txt) note.innerHTML = txt;
+    }
+    // 정렬
     let sorted;
     if (!st) sorted = head.slice().sort((a, b) => a.dataset.tsortI - b.dataset.tsortI);
     else sorted = head.slice().sort((a, b) => {
@@ -10291,11 +10649,25 @@ function fcxRenderChart(B) {
     if (next.some((r, i) => r !== rows[i])) next.forEach(r => body.appendChild(r));   // 순서가 바뀔 때만 옮겨요 (감시 루프 방지)
   }
   document.addEventListener('click', e => {
+    const cmp = e.target.closest('[data-tcomp]');
+    if (cmp) { e.preventDefault(); const id = cmp.dataset.tcomp; CSTATE[id] = !CSTATE[id]; const h = document.getElementById(id); if (h) h.querySelectorAll('table.inv-table').forEach(apply); return; }
+    const clr = e.target.closest('[data-tflt-clear]');
+    if (clr) { e.preventDefault(); const id = clr.dataset.tfltClear; FSTATE[id] = {};
+      const h = document.getElementById(id); if (h) { h.querySelectorAll('.tflt-row input').forEach(i => { i.value = ''; i.classList.remove('on'); }); h.querySelectorAll('table.inv-table').forEach(apply); }
+      return; }
     const th = e.target.closest('th.tsort-th'); if (!th || !th.closest(SCOPE)) return;
     const table = th.closest('table'), holder = holderOf(table); if (!holder) return;
     const col = +th.dataset.tsortCol, st = STATE[holder.id];
     STATE[holder.id] = !st || st.col !== col ? { col, dir: -1 } : st.dir < 0 ? { col, dir: 1 } : undefined;
     apply(table);
+  });
+  let ftimer = null;
+  document.addEventListener('input', e => {
+    const inp = e.target.closest('.tflt-row input'); if (!inp) return;
+    const table = inp.closest('table'), holder = holderOf(table); if (!holder) return;
+    (FSTATE[holder.id] = FSTATE[holder.id] || {})[inp.dataset.col] = inp.value;
+    inp.classList.toggle('on', !!inp.value.trim());
+    clearTimeout(ftimer); ftimer = setTimeout(() => apply(table), 150);
   });
   let queued = false;
   const scan = () => { queued = false; document.querySelectorAll(SCOPE).forEach(sec => sec.querySelectorAll('table.inv-table').forEach(t => { if (t.tHead) apply(t); })); };
