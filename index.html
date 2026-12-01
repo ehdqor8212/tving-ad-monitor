@@ -692,6 +692,31 @@ table.inv-table .inv-selcol{outline:2px solid rgba(232,17,45,.35);outline-offset
 </style>
 </head>
 <body>
+<script>
+// 🆕 인벤토리 새 화면 (inventory_v2.html)
+//   ?page=inventory 로 열면 GitHub의 inventory_v2.html 을 불러와 새 화면으로 바꿔요.
+//   새 화면의 '예전 화면으로' 를 누르면 이 브라우저에서는 예전 화면을 보여 줘요 (다시 '🆕 새 화면으로' 로 돌아갈 수 있어요).
+//   새 화면을 못 불러오면 예전 화면을 그대로 보여 줘요.
+(function () {
+  if (window.TAS_PAGE !== 'inventory' || window.__INV_V2) return;
+  var old = false; try { old = localStorage.getItem('inv_v2_old') === '1'; } catch (e) { /* 저장소를 못 쓰면 새 화면 */ }
+  var top = (window.TAS_URL || '').split('?')[0];
+  if (old) {
+    var b = document.createElement('a');
+    b.textContent = '🆕 새 화면으로'; b.href = top ? top + '?page=inventory' : '#'; b.target = '_top';
+    b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;background:#1d4ed8;color:#fff;padding:10px 14px;border-radius:6px;font:600 14px sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.2)';
+    b.onclick = function (e) { try { localStorage.removeItem('inv_v2_old'); } catch (x) { /* 무시 */ } if (!top) { e.preventDefault(); location.reload(); } };
+    document.body.appendChild(b);
+    return;
+  }
+  window.__INV_V2 = true;
+  document.documentElement.style.visibility = 'hidden';
+  fetch('https://raw.githubusercontent.com/ehdqor8212/tving-ad-monitor/main/inventory_v2.html', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function (html) { document.open(); document.write(html); document.close(); document.documentElement.style.visibility = ''; })
+    .catch(function (e) { window.__INV_V2 = false; document.documentElement.style.visibility = ''; console.warn('새 화면을 못 불러와서 예전 화면을 보여 줘요', e); });
+})();
+</script>
 
 <div class="header">
   <div class="header-left">

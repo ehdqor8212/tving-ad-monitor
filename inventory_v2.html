@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인벤토리 모니터링</title>
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface2:#f8fafc; --line:#e2e7ee; --line2:#cfd6e0;
+  --text:#111827; --text2:#4b5563; --muted:#8a94a3;
+  --brand:#1d4ed8; --brand-bg:#eef3ff;
+  --red:#d92d20; --red-bg:#fef1f0; --orange:#dc6803; --orange-bg:#fff6ea;
+  --yellow:#a16207; --yellow-bg:#fefbe8; --green:#16833a; --green-bg:#edf9f0; --gray-bg:#f1f3f6;
+  --c-need:#94a3b8; --c-act:#1d4ed8; --c-exp:#60a5fa; --c-ly:#c2410c; --c-w1:#0f766e; --c-w2:#a78bfa;
+  --r:6px; --side:212px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.v2-app{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh}
+/* 왼쪽 메뉴 */
+.v2-side{position:sticky;top:0;height:100vh;background:#0f172a;color:#cbd5e1;display:flex;flex-direction:column;padding:16px 10px;overflow:auto}
+.v2-logo{font-weight:700;color:#fff;font-size:15px;padding:4px 10px 14px;border-bottom:1px solid #1e293b;margin-bottom:10px}
+.v2-logo small{display:block;font-weight:400;color:#94a3b8;font-size:12px;margin-top:2px}
+.v2-nav{display:flex;flex-direction:column;gap:2px}
+.v2-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:#cbd5e1;padding:9px 10px;border-radius:var(--r);cursor:pointer;font-size:14px}
+.v2-nav button:hover{background:#1e293b;color:#fff}
+.v2-nav button.on{background:#1d4ed8;color:#fff;font-weight:600}
+.v2-nav .num{margin-left:auto;font-size:12px;font-weight:700;min-width:22px;text-align:center;padding:0 6px;border-radius:4px;background:#334155;color:#fff}
+.v2-nav .num.red{background:var(--red)}
+.v2-nav .sep{height:1px;background:#1e293b;margin:8px 4px}
+.v2-nav .grp{font-size:11px;color:#64748b;padding:8px 10px 2px;letter-spacing:.02em}
+.v2-side .foot{margin-top:auto;font-size:12px;color:#64748b;padding:10px}
+/* 위쪽 바 */
+.v2-main{min-width:0;display:flex;flex-direction:column}
+.v2-top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.v2-top-row{display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.v2-title{font-size:18px;font-weight:700;margin:0}
+.v2-sub{color:var(--muted);font-size:13px}
+.v2-top-row .sp{flex:1}
+.v2-health{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface2);padding:5px 10px;border-radius:var(--r);cursor:pointer;font-size:13px}
+.v2-health:hover{border-color:var(--line2)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.dot.ok{background:var(--green)} .dot.warn{background:var(--orange)} .dot.bad{background:var(--red)} .dot.off{background:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--surface);padding:6px 12px;border-radius:var(--r);cursor:pointer;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#1e40af}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+/* 필터 바 */
+.v2-filter{display:flex;align-items:center;gap:8px;padding:8px 20px;border-top:1px solid var(--line);background:var(--surface2);flex-wrap:wrap}
+.v2-filter label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
+.v2-filter select,.v2-filter input[type=search]{border:1px solid var(--line2);background:#fff;border-radius:var(--r);padding:5px 8px;font-size:13px;min-width:110px}
+.v2-filter input[type=search]{min-width:200px}
+.v2-filter .chk{gap:4px;cursor:pointer}
+.v2-filter .reset{margin-left:auto}
+.v2-filter .on-count{font-size:12px;color:var(--brand);font-weight:600}
+/* 본문 */
+.v2-body{padding:18px 20px 60px;max-width:1500px;width:100%}
+.v2-view{display:none}
+.v2-view.on{display:block}
+.headline{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.headline.bad{border-left-color:var(--red)} .headline.warn{border-left-color:var(--orange)} .headline.ok{border-left-color:var(--green)}
+.headline .big{font-size:17px;font-weight:700;line-height:1.45}
+.headline .small{color:var(--text2);font-size:13px;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
+.kpi .lab{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:4px}
+.kpi .val{font-size:24px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
+.kpi .val small{font-size:14px;font-weight:600;color:var(--text2);margin-left:4px}
+.kpi .note{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.click{cursor:pointer} .kpi.click:hover{border-color:var(--line2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;min-width:0}
+.card-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-h h3{margin:0;font-size:15px;font-weight:700}
+.card-h .desc{color:var(--muted);font-size:12.5px}
+.card-h .sp{flex:1}
+.card-b{padding:12px 14px}
+.card-b.flush{padding:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:5px 12px;font-size:13px;cursor:pointer;border-right:1px solid var(--line);white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--brand);color:#fff;font-weight:600}
+.seg button .c{font-weight:700;margin-left:4px}
+/* 표 */
+.tbl-wrap{overflow:auto;max-height:calc(100vh - 260px)}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+table.t th{position:sticky;top:0;z-index:2;background:#f6f8fb;color:var(--text2);font-weight:600;text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+table.t th.l,table.t td.l{text-align:left}
+table.t th.c,table.t td.c{text-align:center}
+table.t th.sortable{cursor:pointer}
+table.t th.sortable:hover{color:var(--text)}
+table.t th .arr{color:var(--brand);margin-left:3px}
+table.t td{padding:8px 8px;border-bottom:1px solid #eef1f5;text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums}
+table.t tbody tr:hover td{background:#f7f9fc}
+table.t tr.click{cursor:pointer}
+table.t tfoot td{position:sticky;bottom:0;background:#f6f8fb;font-weight:700;border-top:1px solid var(--line)}
+table.t td .sub{display:block;color:var(--muted);font-size:12px;font-weight:400}
+table.t td.name{max-width:300px;min-width:200px}
+table.t td.name .nm{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+table.t tr.grp td{background:#f9fafc;font-weight:600}
+table.t tr.child td{background:#fff}
+table.t tr.child td.name{padding-left:28px}
+.tag{display:inline-block;font-size:11.5px;padding:0 6px;border-radius:4px;background:var(--gray-bg);color:var(--text2);margin-right:4px;line-height:18px;white-space:nowrap}
+.tag.free{background:#f3e8ff;color:#6b21a8}
+.sig{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.sig.red{background:var(--red-bg);color:var(--red)} .sig.orange{background:var(--orange-bg);color:var(--orange)}
+.sig.yellow{background:var(--yellow-bg);color:var(--yellow)} .sig.green{background:var(--green-bg);color:var(--green)}
+.sig.gray{background:var(--gray-bg);color:var(--text2)}
+.neg{color:var(--red);font-weight:600} .pos{color:var(--green);font-weight:600} .mut{color:var(--muted)}
+/* 막대 */
+.bar{position:relative;height:8px;background:#e9edf2;border-radius:3px;min-width:80px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--brand)}
+.bar i.red{background:var(--red)} .bar i.orange{background:var(--orange)} .bar i.green{background:var(--green)} .bar i.yellow{background:#eab308}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#111827}
+.pbar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.pbar .bar{width:64px;min-width:64px}
+.pbar span{min-width:42px;text-align:right}
+/* 상품별 가로 막대 */
+.hbars{display:flex;flex-direction:column;gap:9px}
+.hb{display:grid;grid-template-columns:120px 1fr 132px;gap:10px;align-items:center;cursor:pointer;padding:2px 4px;border-radius:4px}
+.hb:hover{background:#f6f8fb}
+.hb .nm{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .track{position:relative;height:16px;background:#eef1f5;border-radius:3px}
+.hb .track .need{position:absolute;top:0;bottom:0;left:0;border:1.5px dashed #64748b;border-radius:3px}
+.hb .track .exp{position:absolute;top:3px;bottom:3px;left:0;border-radius:2px}
+.hb .num{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:2px}
+.legend i.dash{border:1.5px dashed #64748b;background:transparent}
+.legend i.line{height:2px}
+.legend i.dline{height:0;border-top:2px dashed}
+/* 조치 목록 */
+.acts{display:flex;flex-direction:column}
+.act{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 14px;border-bottom:1px solid #eef1f5;cursor:pointer}
+.act:last-child{border-bottom:0}
+.act:hover{background:#f7f9fc}
+.act .what{font-weight:600}
+.act .why{color:var(--text2);font-size:13px;margin-top:2px}
+.act .todo{font-size:13px;margin-top:4px;color:var(--brand)}
+.act .amt{text-align:right;font-weight:700;white-space:nowrap}
+.act .amt small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+/* 서랍 */
+.drawer-bg{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:50;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,96vw);background:#fff;z-index:51;box-shadow:-8px 0 24px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .18s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-bg.on{display:block}
+.drawer-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.drawer-h h2{font-size:16px;margin:0;line-height:1.4}
+.drawer-h .x{margin-left:auto}
+.drawer-b{padding:14px 16px;overflow:auto;flex:1}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.fact{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}
+.fact .lab{font-size:12px;color:var(--text2)}
+.fact .val{font-weight:700;font-size:15px}
+.fact .val small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:12px}
+.box.red{background:var(--red-bg);border-color:#f7c6c2} .box.orange{background:var(--orange-bg);border-color:#fbd9a8}
+.box.yellow{background:var(--yellow-bg);border-color:#f3e3a0} .box.green{background:var(--green-bg);border-color:#bfe6cb}
+.box .t1{font-weight:700} .box .t2{font-size:13px;margin-top:3px}
+.chartbox{position:relative;height:300px}
+.chartbox.sm{height:220px}
+/* 데이터 점검 */
+.chk-list{display:flex;flex-direction:column}
+.chk-item{border-bottom:1px solid #eef1f5}
+.chk-item:last-child{border-bottom:0}
+.chk-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;padding:11px 14px;align-items:start;cursor:pointer}
+.chk-row:hover{background:#f7f9fc}
+.chk-row .ttl{font-weight:600}
+.chk-row .msg{font-size:13px;color:var(--text2);margin-top:2px}
+.chk-row .res{font-weight:700;font-size:13px;white-space:nowrap}
+.chk-detail{display:none;padding:0 14px 12px 48px}
+.chk-item.open .chk-detail{display:block}
+/* 도움말 */
+.gl{display:grid;grid-template-columns:200px 1fr;border-top:1px solid var(--line)}
+.gl dt,.gl dd{margin:0;padding:10px 14px;border-bottom:1px solid #eef1f5}
+.gl dt{font-weight:700;background:var(--surface2)}
+.gl dd .eg{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.steps{margin:0;padding:0 0 0 18px}
+.steps li{margin:6px 0}
+/* 툴팁 */
+.tip{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line2);color:var(--muted);font-size:10px;font-weight:700;cursor:help;flex:none;background:#fff}
+#v2-tt{position:fixed;z-index:100;max-width:320px;background:#111827;color:#f9fafb;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:6px;pointer-events:none;display:none;white-space:pre-line;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.loading{padding:40px;text-align:center;color:var(--text2)}
+.err{background:var(--red-bg);color:var(--red);border:1px solid #f7c6c2;padding:10px 14px;border-radius:var(--r);margin-bottom:12px;font-size:13px}
+.note-line{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toolbar select{border:1px solid var(--line2);border-radius:var(--r);padding:5px 8px;background:#fff;font-size:13px}
+.wk{width:100%;border-collapse:collapse;font-size:13px}
+.wk th,.wk td{padding:7px 10px;border-bottom:1px solid #eef1f5;text-align:right}
+.wk th:first-child,.wk td:first-child{text-align:left}
+.wk th{color:var(--text2);font-weight:600;background:#f6f8fb}
+.inp{border:1px solid var(--line2);border-radius:var(--r);padding:5px 8px;background:#fff;font-size:13px}
+.sim-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.sim-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text2)}
+.sim-form select,.sim-form .inp{min-width:140px}
+.verdict{border-radius:var(--r);padding:14px 16px;margin-bottom:14px;border:1px solid var(--line)}
+.verdict.green{background:var(--green-bg);border-color:#bfe6cb}.verdict.orange{background:var(--orange-bg);border-color:#fbd9a8}.verdict.red{background:var(--red-bg);border-color:#f7c6c2}
+.verdict .v1{font-size:19px;font-weight:800}.verdict .v2{margin-top:4px;color:var(--text2)}
+.dm-grid{border-collapse:separate;border-spacing:4px;width:100%}
+.dm-grid th{font-size:12.5px;color:var(--text2);font-weight:600;padding:4px}
+.dm-grid td{text-align:center;padding:10px 4px;border-radius:5px;cursor:pointer;font-variant-numeric:tabular-nums;border:2px solid transparent}
+.dm-grid td:hover{border-color:#334155}
+.dm-grid td.on{border-color:var(--brand)}
+.dm-grid td b{display:block;font-size:14px}
+.dm-grid td small{display:block;font-size:11.5px;opacity:.85}
+.dm-cap{font-weight:700;margin:12px 0 2px;font-size:13px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media (max-width:760px){.v2-app{grid-template-columns:1fr}.v2-side{position:static;height:auto}.v2-nav{flex-direction:row;flex-wrap:wrap}.v2-nav button{width:auto}.v2-nav .sep,.v2-nav .grp,.v2-side .foot{display:none}.v2-body{padding:14px 12px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<div class="v2-app" id="v2-app">
+  <aside class="v2-side">
+    <div class="v2-logo">인벤토리 모니터링<small>TVING 광고 운영</small></div>
+    <nav class="v2-nav" id="v2-nav">
+      <div class="grp">매일 보는 화면</div>
+      <button data-view="home"><span>🏠</span><span>오늘 한눈에</span></button>
+      <button data-view="action"><span>🚨</span><span>조치 필요</span><span class="num red" id="nav-act">0</span></button>
+      <button data-view="camps"><span>📋</span><span>캠페인 현황</span><span class="num" id="nav-camps">0</span></button>
+      <div class="sep"></div>
+      <div class="grp">계획·예측</div>
+      <button data-view="plan"><span>📦</span><span>청약·인벤토리 계획</span></button>
+      <button data-view="sim"><span>🔮</span><span>소진 가능 여부</span></button>
+      <button data-view="trend"><span>📈</span><span>추이·연말</span></button>
+      <div class="sep"></div>
+      <div class="grp">깊게 보는 화면</div>
+      <button data-view="combo"><span>🧩</span><span>묶어 보기</span></button>
+      <button data-view="demo"><span>👥</span><span>성연령 분포</span></button>
+      <div class="sep"></div>
+      <div class="grp">믿고 쓰기 위해</div>
+      <button data-view="check"><span>✅</span><span>데이터 점검</span><span class="num" id="nav-chk">·</span></button>
+      <button data-view="help"><span>📖</span><span>읽는 법</span></button>
+    </nav>
+    <div class="foot"><div id="v2-foot">데이터를 불러오는 중…</div><a href="#" id="v2-old" style="color:#94a3b8;display:inline-block;margin-top:8px">↩ 예전 화면으로 보기</a></div>
+  </aside>
+  <main class="v2-main">
+    <header class="v2-top">
+      <div class="v2-top-row">
+        <h1 class="v2-title" id="v2-title">오늘 한눈에</h1>
+        <span class="v2-sub" id="v2-asof"></span>
+        <span class="sp"></span>
+        <button class="v2-health" id="v2-health" data-goto="check"><span class="dot off"></span><span>데이터 확인 중</span></button>
+        <button class="btn" id="v2-reload" data-tip="시트에서 최신 데이터를 다시 불러와요.\nTAS 원본 갱신은 하지 않아요 (보기 전용).">↻ 새로고침</button>
+      </div>
+      <div class="v2-filter" id="v2-filter">
+        <label>상품 <select id="f-prod"><option value="">전체</option></select></label>
+        <label>초수 <select id="f-sec"><option value="">전체</option></select></label>
+        <label>유가·무가 <select id="f-paid"><option value="">전체</option><option>유가</option><option>무가(보너스)</option></select></label>
+        <label><input type="search" id="f-q" placeholder="캠페인·광고주·타겟 검색"></label>
+        <label class="chk" data-tip="하우스(내부) 광고는 매출과 관계없어서 기본으로 빼고 봐요."><input type="checkbox" id="f-house" checked> 하우스 빼기</label>
+        <span class="on-count" id="f-count"></span>
+        <button class="btn sm reset" id="f-reset">필터 지우기</button>
+      </div>
+    </header>
+    <div class="v2-body" id="v2-body">
+      <div id="v2-err"></div>
+      <div class="loading" id="v2-loading">⏳ 캠페인·실적 데이터를 불러오는 중이에요…</div>
+
+      <!-- 1. 오늘 한눈에 -->
+      <section class="v2-view" id="view-home">
+        <div class="headline" id="home-head"></div>
+        <div class="kpis" id="home-kpis"></div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-h"><h3>🚨 지금 조치할 캠페인</h3><span class="desc">부족한 양이 큰 순서</span><span class="sp"></span><button class="btn sm" data-goto="action">전체 보기 →</button></div>
+            <div class="card-b flush"><div class="acts" id="home-acts"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>📦 상품별 오늘 소진 예상</h3><span class="sp"></span><span class="desc">막대를 누르면 그 상품 캠페인만 봐요</span></div>
+            <div class="card-b">
+              <div class="legend" style="margin-bottom:10px"><span><i class="dash"></i>오늘 필요</span><span><i style="background:var(--green)"></i>다 채울 것 같아요</span><span><i style="background:var(--orange)"></i>조금 모자라요</span><span><i style="background:var(--red)"></i>많이 모자라요</span></div>
+              <div class="hbars" id="home-prods"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>📅 앞으로 7일, 모자랄 것 같은 상품</h3><span class="desc">최근 실제로 나간 양 기준 (가용 인벤토리 숫자는 쓰지 않아요)</span><span class="sp"></span><button class="btn sm" data-goto="trend">추이·연말 →</button></div>
+          <div class="card-b flush"><div class="tbl-wrap" id="home-week"></div></div>
+        </div>
+      </section>
+
+      <!-- 2. 조치 필요 -->
+      <section class="v2-view" id="view-action">
+        <div class="headline" id="act-head"></div>
+        <div class="card">
+          <div class="card-h">
+            <div class="seg" id="act-seg"></div>
+            <span class="sp"></span>
+            <span class="desc">줄을 누르면 캠페인 상세가 옆에 열려요</span>
+          </div>
+          <div class="card-b flush"><div class="tbl-wrap" id="act-tbl"></div></div>
+        </div>
+      </section>
+
+      <!-- 3. 캠페인 현황 -->
+      <section class="v2-view" id="view-camps">
+        <div class="kpis" id="camp-kpis"></div>
+        <div class="card">
+          <div class="card-h">
+            <div class="seg" id="camp-seg"></div>
+            <span class="sp"></span>
+            <span class="desc">머리글을 누르면 정렬 · 줄을 누르면 상세</span>
+            <button class="btn sm" id="camp-csv">⬇ 엑셀(CSV)</button>
+          </div>
+          <div class="card-b flush"><div class="tbl-wrap" id="camp-tbl"></div></div>
+        </div>
+      </section>
+
+      <!-- 청약·인벤토리 계획 (예전 '상품별 인벤토리 현황') -->
+      <section class="v2-view" id="view-plan">
+        <div class="headline" id="pl-head"></div>
+        <div class="kpis" id="pl-kpis"></div>
+        <div class="card">
+          <div class="card-h">
+            <h3>🔎 날짜·상품으로 찾아보기</h3>
+            <div class="toolbar"><label>날짜 <input type="date" id="pl-date" class="inp"></label><div class="seg" id="pl-dq"></div></div>
+            <span class="sp"></span><span class="desc">그날 상품별로 노출이 얼마나 필요한지 (청약 기준 · TAS 기준 · 실제)</span>
+          </div>
+          <div class="card-b flush"><div class="tbl-wrap" id="pl-day"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>📦 날짜별 청약 계획 vs 실제</h3>
+            <div class="toolbar"><div class="seg" id="pl-range"></div><label>나눠 보기 <select id="pl-grp"></select></label></div>
+            <span class="sp"></span><span class="desc">막대 = 청약 계획 · 선 = 실제 / 나갈 수 있는 양</span></div>
+          <div class="card-b"><div class="chartbox"><canvas id="pl-chart"></canvas></div><p class="note-line" id="pl-note"></p></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>묶음별 계획 vs 실제</h3><span class="desc" id="pl-sum-desc"></span></div>
+          <div class="card-b flush"><div class="tbl-wrap" id="pl-sum"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="seg" id="pl-seg"></div><span class="sp"></span><span class="desc">청약 목록 (운영마스터파일) · 머리글을 누르면 정렬</span></div>
+          <div class="card-b flush"><div class="tbl-wrap" id="pl-tbl"></div></div>
+        </div>
+      </section>
+
+      <!-- 소진 가능 여부 (예전 '소진 예측') -->
+      <section class="v2-view" id="view-sim">
+        <div class="card">
+          <div class="card-h"><h3>🔮 이 캠페인, 다 나갈 수 있을까요?</h3><span class="desc">상품 · 기간 · 금액을 넣으면 최근 실제 실적으로 판정해요 (가용 인벤토리 숫자는 쓰지 않아요)</span></div>
+          <div class="card-b">
+            <div class="sim-form">
+              <label>상품<select id="sm-prod"></select></label>
+              <label>시작일<input type="date" id="sm-from" class="inp"></label>
+              <label>종료일<input type="date" id="sm-to" class="inp"></label>
+              <label>금액 (원)<input id="sm-amt" class="inp" inputmode="numeric" placeholder="100,000,000"></label>
+              <label>CPM (원)<input id="sm-cpm" class="inp" inputmode="numeric" placeholder="자동"></label>
+              <label>성연령 타겟 (선택)<input id="sm-tgt" class="inp" placeholder="예) MF2049, F2534"></label>
+              <button class="btn primary" id="sm-run">판정하기</button>
+            </div>
+            <p class="note-line">CPM을 비우면 이 상품 진행 캠페인의 CPM 중간값을 써요. 금액 대신 노출로 보고 싶으면 금액 ÷ CPM × 1,000이 총 노출이에요.</p>
+          </div>
+        </div>
+        <div id="sm-out"></div>
+      </section>
+
+      <!-- 성연령 분포 -->
+      <section class="v2-view" id="view-demo">
+        <div class="headline" id="dm-head"></div>
+        <div class="card">
+          <div class="card-h"><h3>👥 성별 × 연령 칸별 하루 필요 노출</h3>
+            <div class="toolbar"><div class="seg" id="dm-basis"></div><div class="seg" id="dm-mode"></div></div>
+            <span class="sp"></span><span class="desc">칸을 누르면 그 칸을 노리는 캠페인이 아래에 나와요</span></div>
+          <div class="card-b"><div id="dm-grid"></div><p class="note-line" id="dm-note"></p></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3 id="dm-list-h">칸을 골라 주세요</h3></div>
+          <div class="card-b flush"><div class="tbl-wrap" id="dm-list"></div></div>
+        </div>
+      </section>
+
+      <!-- 4. 묶어 보기 -->
+      <section class="v2-view" id="view-combo">
+        <div class="card">
+          <div class="card-h">
+            <h3>🧩 원하는 기준으로 묶어 보기</h3>
+            <div class="toolbar">
+              <label>먼저 <select id="cb-a"></select></label>
+              <label>그 안에서 <select id="cb-b"></select></label>
+            </div>
+            <span class="sp"></span>
+            <span class="desc">▸ 를 누르면 안쪽 묶음·캠페인이 펼쳐져요</span>
+          </div>
+          <div class="card-b flush"><div class="tbl-wrap" id="cb-tbl"></div></div>
+        </div>
+      </section>
+
+      <!-- 5. 추이·예측 -->
+      <section class="v2-view" id="view-trend">
+        <div class="headline" id="tr-head"></div>
+        <div class="card">
+          <div class="card-h">
+            <h3>📈 하루 노출 흐름</h3>
+            <div class="toolbar"><label>상품 <select id="tr-prod"></select></label><div class="seg" id="tr-unit"></div></div>
+            <span class="sp"></span>
+            <div class="legend">
+              <span><i class="line" style="background:var(--c-act)"></i>실제 나간 양</span>
+              <span><i class="dline" style="border-color:var(--c-exp)"></i>예상 소진</span>
+              <span><i class="dline" style="border-color:#0f766e"></i>나갈 수 있는 양</span>
+              <span><i class="line" style="background:var(--c-need)"></i>필요한 양</span>
+              <span><i class="line" style="background:var(--c-ly)"></i>작년 같은 시기</span>
+            </div>
+          </div>
+          <div class="card-b"><div class="chartbox"><canvas id="tr-chart"></canvas></div>
+            <p class="note-line" id="tr-note"></p></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-h"><h3>최근 흐름 비교</h3><span class="desc">최근 7일 · 그 전 7일 · 2주 전 · 작년 같은 때 (모두 실제)</span></div>
+            <div class="card-b flush" id="tr-weeks"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>앞으로 7일</h3><span class="desc">필요 vs 나갈 것 같은 양</span></div>
+            <div class="card-b flush" id="tr-next"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>🎄 연말 흐름 (작년 12월 ~ 1월 초)</h3><span class="desc" id="tr-xmas-desc"></span></div>
+          <div class="card-b"><div class="grid2">
+            <div class="chartbox sm"><canvas id="tr-xmas"></canvas></div>
+            <div id="tr-xmas-tbl"></div></div>
+            <p class="note-line">평소 대비 = 작년 그날 ÷ 작년 11월 하루 평균. 올해 예상 = 올해 11월 하루 평균 × 평소 대비 (캠페인 수요와 관계없이 흐름만 본 값이에요).</p></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>🏆 얼마나 태워 봤나요 (최대 실적)</h3><span class="desc">지금까지 하루에 가장 많이 나간 날 · 가장 많이 태운 캠페인</span></div>
+          <div class="card-b flush"><div class="grid2" style="gap:0">
+            <div class="tbl-wrap" id="tr-max" style="border-right:1px solid var(--line)"></div>
+            <div class="tbl-wrap" id="tr-camps"></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>상품별 비교</h3><span class="desc">줄을 누르면 위 그래프가 그 상품으로 바뀌어요</span></div>
+          <div class="card-b flush"><div class="tbl-wrap" id="tr-prods"></div></div>
+        </div>
+      </section>
+
+      <!-- 6. 데이터 점검 -->
+      <section class="v2-view" id="view-check">
+        <div class="headline" id="chk-head"></div>
+        <div class="card">
+          <div class="card-h"><h3>✅ 숫자를 믿어도 되는지 확인</h3><span class="desc">항목을 누르면 자세한 내용이 펼쳐져요</span></div>
+          <div class="card-b flush"><div class="chk-list" id="chk-list"></div></div>
+        </div>
+      </section>
+
+      <!-- 7. 읽는 법 -->
+      <section class="v2-view" id="view-help">
+        <div class="card">
+          <div class="card-h"><h3>📖 하루 이렇게 쓰세요</h3></div>
+          <div class="card-b">
+            <ol class="steps">
+              <li><b>출근하면 ‘✅ 데이터 점검’ 표시를 먼저 봐요.</b> 위쪽 오른쪽 점이 초록이면 숫자를 믿어도 돼요. 주황·빨강이면 눌러서 무엇이 이상한지 확인해요.</li>
+              <li><b>‘🏠 오늘 한눈에’ 맨 위 문장</b>이 오늘의 결론이에요. 오늘 필요한 노출 중 얼마나 나갈지, 조치할 캠페인이 몇 개인지 알려 줘요.</li>
+              <li><b>‘🚨 조치 필요’</b>에서 빨강(🔴)부터 처리해요. 줄마다 ‘무엇이 문제인지’와 ‘할 일’이 적혀 있어요.</li>
+              <li>캠페인을 누르면 오른쪽에 <b>상세</b>가 열려요. 최근 14일 동안 매일 얼마나 나갔는지, 남은 기간에 다 나갈지 볼 수 있어요.</li>
+              <li>특정 상품·초수만 보고 싶으면 <b>위쪽 필터</b>를 쓰세요. 필터는 모든 화면에 똑같이 적용돼요.</li>
+              <li>여러 기준을 섞어 보고 싶으면 <b>‘🧩 묶어 보기’</b>에서 ‘상품 → 초수’처럼 고르세요.</li>
+              <li>앞으로 며칠이 걱정되면 <b>‘📈 추이·예측’</b>에서 지난주·지지난주·작년과 비교해 보세요.</li>
+              <li>숫자 옆 <span class="tip">?</span>에 마우스를 올리면 어떻게 계산했는지 나와요.</li>
+            </ol>
+            <h4 style="margin:16px 0 6px">이럴 땐 여기를 보세요</h4>
+            <table class="wk">
+              <tr><th>궁금한 것</th><th>보는 곳</th></tr>
+              <tr><td>노출이 가장 큰 캠페인은?</td><td>📋 캠페인 현황 → ‘오늘 필요’ 또는 ‘총 목표’ 머리글 누르기</td></tr>
+              <tr><td>12/24에 TOP20은 노출이 얼마나 필요하지?</td><td>📦 청약·인벤토리 계획 → 날짜·상품으로 찾아보기 (필터에서 TOP20)</td></tr>
+              <tr><td>이 상품, 하루에 최대 얼마까지 나가 봤지?</td><td>📈 추이·연말 → 🏆 얼마나 태워 봤나요</td></tr>
+              <tr><td>새 캠페인 1억 원, 다 나갈 수 있을까?</td><td>🔮 소진 가능 여부 → 상품·기간·금액 넣고 판정하기</td></tr>
+              <tr><td>크리스마스·연말엔 얼마나 늘었지?</td><td>📈 추이·연말 → 🎄 연말 흐름</td></tr>
+              <tr><td>어느 성별·연령에 몰려 있지?</td><td>👥 성연령 분포</td></tr>
+              <tr><td>금액으로 보고 싶어요</td><td>표 숫자 아래 작은 글씨가 금액이에요 · 추이 그래프는 ‘금액’ 버튼</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>예전 화면은 어디로 갔나요</h3><span class="desc">예전 4개 탭이 보던 것은 모두 그대로 볼 수 있어요</span></div>
+          <div class="card-b flush">
+            <dl class="gl">
+              <dt>📦 상품별 인벤토리 현황</dt><dd>→ <b>📦 청약·인벤토리 계획</b>. 운영마스터파일 청약을 날짜·상품·초수별로 쌓아 보고, 실제로 나간 양과 비교해요. 특정 날짜·상품의 필요 노출은 ‘날짜·상품으로 찾아보기’에서 바로 나와요.</dd>
+              <dt>📈 실소진 기반 인벤토리</dt><dd>→ <b>🏠 오늘 한눈에 · 🚨 조치 필요 · 📋 캠페인 현황</b>. TAS 일예산 기준 오늘 필요, 지금까지 나간 양, 오늘·기간 예상 달성을 캠페인마다 보여 줘요. 성연령 쏠림은 <b>👥 성연령 분포</b>로 옮겼어요.</dd>
+              <dt>🏭 공급·수요</dt><dd>→ <b>📈 추이·연말</b>의 ‘필요 vs 나갈 수 있는 양’. 빈 슬롯 기준 공급은 실제보다 크게 잡혀서, 최근 실제로 나간 양을 ‘나갈 수 있는 양’으로 써요.</dd>
+              <dt>🔮 소진 예측</dt><dd>→ <b>🔮 소진 가능 여부</b>. 상품·기간·금액을 넣으면 가능/빠듯/어려움 판정과 이 기간에 넣을 수 있는 최대 금액을 보여 줘요.</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>신호 색깔</h3></div>
+          <div class="card-b flush">
+            <dl class="gl">
+              <dt><span class="sig red">🔴 기간 미소진</span></dt><dd>지금 속도면 <b>캠페인이 끝날 때까지 목표를 다 못 채워요.</b> 가장 먼저 봐야 해요.<span class="eg">예) 남은 3일 동안 하루 50만이 필요한데 최근엔 하루 30만만 나가요.</span></dd>
+              <dt><span class="sig orange">🟠 오늘 미소진</span></dt><dd>기간 전체는 괜찮지만 <b>오늘 목표는 못 채울 것 같아요.</b> 모자란 양은 내일 일예산으로 넘어가요. 이틀 넘게 이어지면 🔴가 될 수 있어요.</dd>
+              <dt><span class="sig yellow">🟡 너무 빠름</span></dt><dd>기간이 지난 비율보다 <b>노출이 10%p 넘게 앞서 나가요.</b> 일예산이 너무 크게 잡혔는지 확인해요. 무가(보너스)는 빼고 봐요.</dd>
+              <dt><span class="sig green">🟢 정상</span></dt><dd>오늘 목표와 기간 목표 모두 채울 것 같아요.</dd>
+              <dt><span class="sig gray">⚪ 시작 전·멈춤</span></dt><dd>아직 시작하지 않았거나 TAS에서 일시정지된 캠페인이에요.</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>용어</h3></div>
+          <div class="card-b flush">
+            <dl class="gl">
+              <dt>오늘 필요</dt><dd>오늘 나가야 하는 노출이에요. <b>TAS 일예산 ÷ CPM × 1,000</b>으로 계산해요. 일예산이 없으면 남은 목표를 남은 날짜로 나눠요.<span class="eg">무가(보너스)는 TAS가 남은 예산 전부를 일예산으로 잡아서, 남은 목표 ÷ 남은 날짜로 봐요.</span></dd>
+              <dt>지금까지</dt><dd>오늘 0시부터 지금까지 나간 노출이에요. TAS 반영이 <b>약 60분 늦어요.</b> 그래서 화면에는 ‘몇 시까지 반영’을 함께 적어요.</dd>
+              <dt>오늘 예상</dt><dd>오늘 밤 12시에 몇이 될지 예상한 값이에요. 지금까지 나간 양을 ‘평소 이 시각까지 하루치의 몇 %가 나가는지’(최근 4주 시간대 비율)로 나눠요. 일예산보다 많이 나가지는 않아요.<span class="eg">아침 일찍(하루치의 12% 미만)은 시간대 비율이 흔들려서, 최근 7일 동안 필요량 대비 실제로 나간 비율로 대신 계산해요.</span></dd>
+              <dt>달성률</dt><dd>오늘 예상 ÷ 오늘 필요예요. 100%면 오늘 목표를 다 채워요.</dd>
+              <dt>기간 예상 달성</dt><dd>캠페인이 끝날 때 목표의 몇 %까지 나갈지 예상한 값이에요. (어제까지 나간 양 + 오늘 예상 + 남은 날 × 최근 하루 평균) ÷ 총 목표 노출로 계산해요.</dd>
+              <dt>노출 진행 vs 기간 진행</dt><dd>노출 진행은 총 목표 중 지금까지 나간 비율이에요. 기간 진행은 전체 기간 중 지난 날짜의 비율이에요. <b>막대가 검은 선보다 짧으면 뒤처진 거예요.</b></dd>
+              <dt>나갈 것 같은 양 (상품)</dt><dd>최근 4주 같은 요일에 실제로 나간 노출의 가중 평균이에요(최근 주일수록 크게: 40·30·20·10%). 최근 14일 예측 오차로 0.9~1.2배 보정해요. <b>가용 인벤토리(공급) 숫자는 실제보다 크게 잡혀서 쓰지 않아요.</b></dd>
+              <dt>작년 같은 시기</dt><dd>364일 전, 같은 요일의 실제 노출이에요. 12/24·25·31, 1/1처럼 날짜가 정해진 휴일은 작년 같은 날짜와 비교해요.</dd>
+              <dt>유가 / 무가(보너스)</dt><dd>템플릿이나 캠페인 이름에 ‘보너스’가 있으면 무가예요.</dd>
+              <dt>초수</dt><dd>템플릿 이름의 ‘15초’·‘30초’를 읽어요. 이름에 초수가 없는 스킵 상품은 ‘스킵’, 배너·일시정지·스플래시는 ‘비영상’으로 묶어요.</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="drawer-bg" id="dr-bg"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-h"><div><div id="dr-sig"></div><h2 id="dr-title"></h2><div class="v2-sub" id="dr-sub"></div></div><button class="btn sm x" id="dr-x">닫기 ✕</button></div>
+  <div class="drawer-b" id="dr-body"></div>
+</aside>
+<div id="v2-tt"></div>
+
+<script>
+(function () {
+'use strict';
+// ════════════════════════════════════════════════════════════════
+// 인벤토리 모니터링 v2
+//   데이터: getDashboardData (캠페인 현황 + 날짜별 집행금액) · getDemoActuals (상품_일별 이력 · 시간대_비율)
+//   TAS·시트는 읽기만 해요. 가용 인벤토리(공급) 숫자는 실제보다 크게 잡혀서 예측에 쓰지 않아요.
+// ════════════════════════════════════════════════════════════════
+const LAG_MIN = 60;          // TAS 오늘 실적 반영 지연(분)
+const EARLY_FRAC = 0.12;     // 하루치의 이만큼도 안 나간 이른 시각에는 시간대 비율로 늘리지 않아요
+const RED_PERIOD = 0.95;     // 기간 예상 달성이 이보다 낮으면 🔴
+const ORANGE_TODAY = 0.9;    // 오늘 예상 달성이 이보다 낮으면 🟠
+const FAST_PP = 0.10;        // 노출 진행이 기간 진행보다 이만큼 앞서면 🟡
+const WK_W = [0.4, 0.3, 0.2, 0.1];
+const FIXED_HOLI = ['12-24', '12-25', '12-31', '01-01'];
+const HOUSE = /하우스|내부/;
+const NONVIDEO = /^(KBO|KBL|하우스\(내부\)|스플래시|아웃스트림|이미지배너|일시정지)$/;
+const LS = 'inv_v2_state';
+
+// ── 날짜 (하루 = 정수 번호) ──
+const DAY = 864e5;
+const pad = n => String(n).padStart(2, '0');
+const dnOf = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / DAY);
+const isoOf = n => new Date(n * DAY).toISOString().slice(0, 10);
+const dnIso = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? dnOf(+m[1], +m[2], +m[3]) : null; };
+const wdOf = n => new Date(n * DAY).getUTCDay();
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const md = n => { const d = new Date(n * DAY); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+const mdw = n => `${md(n)}(${WD[wdOf(n)]})`;
+function parseDn(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (v instanceof Date) return dnOf(v.getFullYear(), v.getMonth() + 1, v.getDate());
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/); if (m) return dnOf(+m[1], +m[2], +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return dnOf(+m[3], +m[1], +m[2]);
+  if (typeof v === 'number' && v > 30000 && v < 80000) return Math.round(v - 25569);
+  const d = new Date(s); return isNaN(d) ? null : dnOf(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+function isDateKey(k) { const s = String(k).trim(); return /^\d{4}-\d{2}-\d{2}/.test(s) || /^\d{1,2}\/\d{1,2}\/\d{4}/.test(s) || /^\d{4}\.\d{2}\.\d{2}/.test(s); }
+
+// ── 숫자 ──
+const toN = v => { if (v === null || v === undefined || v === '') return null; if (typeof v === 'number') return isFinite(v) ? v : null; const n = Number(String(v).replace(/[₩,%\s]/g, '')); return isNaN(n) ? null : n; };
+const toR = v => { const n = toN(v); if (n === null) return null; return typeof v === 'string' && v.includes('%') ? n / 100 : (Math.abs(n) <= 2 ? n : n / 100); };
+function fN(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  const a = Math.abs(n), s = n < 0 ? '-' : '';
+  if (a >= 1e8) return s + (a / 1e8).toFixed(a >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + '억';
+  if (a >= 1e5) return s + Math.round(a / 1e4).toLocaleString('ko-KR') + '만';
+  if (a >= 1e4) return s + (a / 1e4).toFixed(1).replace(/\.0$/, '') + '만';
+  return s + Math.round(a).toLocaleString('ko-KR');
+}
+const fW = n => (n === null || n === undefined || !isFinite(n)) ? '—' : fN(n) + '원';
+const fP = r => (r === null || r === undefined || !isFinite(r)) ? '—' : Math.round(r * 100) + '%';
+const fPP = r => (r === null || r === undefined || !isFinite(r)) ? '—' : (r > 0 ? '+' : '') + Math.round(r * 100) + '%p';
+const fChg = (a, b) => (!b || a === null || a === undefined) ? '<span class="mut">—</span>' : (() => { const r = a / b - 1; return `<span class="${r >= 0 ? 'pos' : 'neg'}">${r >= 0 ? '+' : ''}${Math.round(r * 100)}%</span>`; })();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tip = t => `<span class="tip" data-tip="${esc(t)}">?</span>`;
+const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x) || 0, 0);
+const $ = id => document.getElementById(id);
+
+// ── 분류 (기존 화면·TAS 이력과 같은 규칙) ──
+function catOf(t) {
+  const s = t || '';
+  const M = [[/하우스|내부/, '하우스(내부)'], [/KBO/i, 'KBO'], [/KBL/i, 'KBL'], [/이미지\s?배너/, '이미지배너'],
+    [/일시\s?정지/, '일시정지'], [/스플래시/, '스플래시'], [/아웃\s?스트림/, '아웃스트림'], [/TOP\s?20/i, 'TOP20'], [/시청\s?데모/, '시청데모'],
+    [/prime\s?time/i, 'Prime time'], [/CTV/i, 'CTV Premier'], [/리타겟팅/, '리타겟팅'], [/골든\s?에이지|GOLF|골프/i, '특판·GOLF'],
+    [/TES|퍼스트뷰|ENM/i, 'ENM통합·TES'], [/베이직/, '베이직인스트림']];
+  for (const [re, k] of M) if (re.test(s)) return k;
+  return '기타';
+}
+function secOf(t) {
+  const s = t || '';
+  if (/이미지\s?배너|일시\s?정지|스플래시|아웃\s?스트림/.test(s)) return '비영상';
+  const m = s.match(/(\d{2,3})\s?초/); if (m) return m[1] + '초';
+  if (/스킵/.test(s) && !/논\s?스킵/.test(s)) return '스킵';
+  return '초수 미기재';
+}
+
+// ── 성연령 ──
+const BANDS = [20, 25, 30, 35, 40, 45, 50, 55];
+const CELLS = ['F', 'M'].flatMap(g => BANDS.map(b => g + b));
+const cellLab = k => `${k[0] === 'F' ? '여' : '남'} ${k.slice(1)}-${+k.slice(1) + 4}`;
+function demoOf(t) {
+  const m = String(t || '').toUpperCase().match(/(?:^|[^A-Z])(MF|FM|M|F)\s?(\d{2})(\d{2})(?!\d)/);
+  if (!m) return null;
+  const a = +m[2], b = +m[3];
+  if (!(a >= 13 && b > a && b <= 69)) return null;
+  let bands = BANDS.filter(x => x >= a && x + 4 <= b);
+  if (!bands.length) bands = BANDS.filter(x => x + 4 >= a && x <= b);
+  const g = m[1] === 'M' ? ['M'] : m[1] === 'F' ? ['F'] : ['F', 'M'];
+  return { code: `${m[1] === 'FM' ? 'MF' : m[1]}${m[2]}${m[3]}`, cells: g.flatMap(x => bands.map(y => x + y)) };
+}
+// TAS 타겟 리스트(age_group '20_24, 25_29…', gender '2'=남 '3'=여) → 'MF2029' 같은 코드
+function demoCode(ages, genders) {
+  const a = String(ages || '').match(/\d{2}_\d{0,2}/g);
+  if (!a || !a.length) return '';
+  const lo = Math.min(...a.map(x => +x.slice(0, 2))), hi = Math.max(...a.map(x => { const p = x.split('_'); return p[1] ? +p[1] : 69; }));
+  if (lo <= 20 && hi >= 59) { const g0 = String(genders || '').trim(); if (!g0) return ''; }
+  const g = String(genders || '').trim(), gc = g === '2' ? 'M' : g === '3' ? 'F' : 'MF';
+  return `${gc}${String(Math.max(lo, 13)).padStart(2, '0')}${String(Math.min(hi, 69)).padStart(2, '0')}`;
+}
+function parseDemo(v) {
+  const out = {}; if (!v || !v.length) return out;
+  const H = v[0].map(x => String(x || '').trim());
+  const cols = []; H.forEach((h, i) => { const m = h.match(/^(여|남)\s?(\d{2})-/); if (m) cols.push([i, (m[1] === '여' ? 'F' : 'M') + m[2]]); });
+  const iTot = H.indexOf('총 노출');
+  v.slice(1).forEach(r => {
+    const key = String(r[0] || '').trim(); if (!key) return;
+    const cells = {}; cols.forEach(([i, k]) => { const n = Number(r[i]) || 0; if (n) cells[k] = n; });
+    out[key] = { cells, tot: Number(r[iTot]) || sum(Object.values(cells)) };
+  });
+  return out;
+}
+function parseRowsObj(v) { if (!v || v.length < 2) return []; const H = v[0].map(x => String(x || '').trim()); return v.slice(1).map(r => { const o = {}; H.forEach((h, i) => { o[h] = r[i]; }); return o; }); }
+// 하루 필요를 16칸으로 나누기 → { cells:{k:v}, out: 칸 밖(미상·범위 밖) }
+function splitDemo(v, demo, prod, id, mode) {
+  const tgt = demo ? demo.cells : CELLS, res = { cells: {}, out: 0 };
+  if (mode === 'actual') {
+    const a = id && V.dcamp[id];
+    if (a && a.tot >= 30000) {   // 실적이 쌓인 캠페인: 실제로 나간 비율 그대로
+      let inC = 0; CELLS.forEach(k => { const x = (a.cells[k] || 0) / a.tot; if (x) { res.cells[k] = v * x; inC += x; } });
+      res.out = v * Math.max(0, 1 - inC); return res;
+    }
+    const pr = (V.dprod[prod] && V.dprod[prod].tot >= 30000 ? V.dprod[prod] : V.dprod['전체(영상)']);
+    if (pr) { const w = sum(tgt, k => pr.cells[k] || 0); if (w > 0) { tgt.forEach(k => { res.cells[k] = v * (pr.cells[k] || 0) / w; }); return res; } }
+  }
+  tgt.forEach(k => { res.cells[k] = v / tgt.length; });
+  return res;
+}
+
+// ── 청약 (운영마스터파일) ──
+function parsePlan(arr) {
+  if (!arr || !arr.length) return null;
+  let h = -1;
+  for (let i = 0; i < Math.min(10, arr.length); i++) { const j = (arr[i] || []).map(x => String(x ?? '').replace(/\s+/g, '')); if (j.includes('진행현황') && j.some(x => x.includes('예상노출량'))) { h = i; break; } }
+  if (h < 0) throw new Error("운영마스터파일에서 '진행현황'·'총 예상 노출량' 머리글을 찾지 못했어요");
+  const H = arr[h].map(x => String(x ?? '').replace(/\s+/g, ''));
+  const col = (...ns) => { for (const n of ns) { const i = H.indexOf(n); if (i >= 0) return i; } for (const n of ns) { const i = H.findIndex(x => x.includes(n)); if (i >= 0) return i; } return -1; };
+  const C = { status: col('진행현황'), order: col('주문ID'), adv: col('광고주'), brand: col('브랜드'), amt: col('청약금액'), big: col('상품_대분류', '상품대분류'),
+    paid: col('유가여부'), small: col('상품_소분류', '상품소분류'), target: col('세부타겟팅'), sec: col('소재초수'), start: col('시작일'), end: col('종료일'), cpm: col('CPM'), imps: col('총예상노출량', '예상노출량') };
+  const rows = [];
+  for (let i = h + 1; i < arr.length; i++) {
+    const r = arr[i] || [], g = c => (c >= 0 ? r[c] : ''), s = c => String(g(c) ?? '').trim();
+    const adv = s(C.adv), big = s(C.big);
+    if (!adv || adv === '#N/A' || !big) continue;
+    const status = s(C.status); if (status.includes('취소')) continue;
+    const small = s(C.small), txt = `${big} ${small}`, secRaw = String(g(C.sec) ?? '');
+    const nonvid = /이미지\s?배너|일시\s?정지|스플래시|아웃\s?스트림/.test(txt), sm = secRaw.match(/\d+/);
+    const sec = nonvid ? '비영상' : sm ? (+sm[0]) + '초' : /논\s?스킵/.test(small) ? '초수 미기재' : '스킵';
+    const amt = toN(g(C.amt)) || 0, cpm = toN(g(C.cpm));
+    let imps = toN(g(C.imps)) || 0;
+    const issues = [];
+    if (!imps && cpm > 0 && amt > 0) imps = amt / cpm * 1000;
+    const cpd = /CPD/i.test(s(C.cpm)) || /스플래시|아웃\s?스트림/.test(txt);
+    if (!imps && !cpd) issues.push(!cpm ? 'CPM 없음 → 노출량 계산 불가' : '청약금액 0');
+    const start = parseDn(g(C.start)), end = parseDn(g(C.end));
+    if (start === null || end === null) issues.push('시작일·종료일 없음'); else if (end < start) issues.push('종료일이 시작일보다 빠름');
+    const span = start !== null && end !== null && end >= start ? end - start + 1 : 0;
+    const pr = s(C.paid).toUpperCase(), p0 = catOf(txt), target = s(C.target);
+    rows.push({ key: 'p' + i, status, order: s(C.order), adv, brand: s(C.brand), name: s(C.brand) ? `${adv} · ${s(C.brand)}` : adv, big, small, target, sec,
+      paid: pr === 'Y' ? '유가' : pr === 'N' ? '무가(보너스)' : (/보너스/.test(txt) ? '무가(보너스)' : '유가'),
+      amt, cpm, start, end, span, imps: span ? imps : 0, daily: span && imps ? imps / span : 0, dailyAmt: span ? amt / span : 0,
+      prod: p0 !== '기타' ? p0 : (big || '기타'), house: HOUSE.test(txt), cpd, issues, demo: demoOf(`${target} ${small}`) });
+  }
+  return rows;
+}
+function passPlan(r, skip) {
+  const f = V.f;
+  if (f.house && r.house) return false;
+  if (skip !== 'prod' && f.prod && r.prod !== f.prod) return false;
+  if (f.sec && r.sec !== f.sec) return false;
+  if (f.paid && r.paid !== f.paid) return false;
+  if (f.q) { const q = f.q.toLowerCase(); if (!`${r.adv} ${r.brand} ${r.small} ${r.target} ${r.order}`.toLowerCase().includes(q)) return false; }
+  return true;
+}
+const planOn = (r, D) => r.start !== null && r.end !== null && D >= r.start && D <= r.end ? r.daily : 0;
+const planAmtOn = (r, D) => r.start !== null && r.end !== null && D >= r.start && D <= r.end ? r.dailyAmt : 0;
+
+// ── 상태 ──
+const V = {
+  now: null, t: null, asOfH: 0, asOfLabel: '', loaded: false,
+  campRaw: null, campUpdated: '', camps: [], dateKeys: [],
+  hist: null, curve: {}, curveNote: '', histErr: '', campErr: '',
+  view: 'home', f: { prod: '', sec: '', paid: '', q: '', house: true },
+  actSeg: 'red', campSeg: 'live', campSort: { k: 'need', d: -1 }, actSort: null,
+  cbA: 'prod', cbB: 'sec', cbOpen: {}, trProd: '', charts: {}, checks: [],
+  plan: null, planErr: '', planUpdated: '', spend: null, dcamp: {}, dprod: {}, chist: [],
+  plRange: 'p30', plGrp: 'prod', plSeg: 'live', plDate: null, plSort: { k: 'daily', d: -1 },
+  dmBasis: 'tas', dmMode: 'actual', dmCell: null, trUnit: 'imps', sim: null,
+};
+try { const s = JSON.parse(localStorage.getItem(LS) || '{}'); ['view', 'campSeg', 'actSeg', 'cbA', 'cbB', 'trProd', 'plRange', 'plGrp', 'plSeg', 'dmBasis', 'dmMode', 'trUnit'].forEach(k => { if (s[k]) V[k] = s[k]; }); if (s.f) Object.assign(V.f, s.f); } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
+function save() { try { localStorage.setItem(LS, JSON.stringify({ view: V.view, campSeg: V.campSeg, actSeg: V.actSeg, cbA: V.cbA, cbB: V.cbB, trProd: V.trProd, plRange: V.plRange, plGrp: V.plGrp, plSeg: V.plSeg, dmBasis: V.dmBasis, dmMode: V.dmMode, trUnit: V.trUnit, f: V.f })); } catch (e) { /* 무시 */ } }
+
+function setNow() {
+  V.now = window.V2_NOW ? new Date(window.V2_NOW) : new Date();
+  const n = V.now; V.t = dnOf(n.getFullYear(), n.getMonth() + 1, n.getDate());
+  const as = new Date(n.getTime() - LAG_MIN * 60000);
+  const asDn = dnOf(as.getFullYear(), as.getMonth() + 1, as.getDate());
+  V.asOfH = asDn < V.t ? 0 : as.getHours() + as.getMinutes() / 60;
+  V.asOfLabel = asDn < V.t ? '0시' : `${as.getHours()}:${pad(as.getMinutes())}`;
+}
+
+// ── 시간대 비율 (상품별 '몇 시까지 하루치의 몇 %') ──
+const DEF_W = [3.2, 1.9, 1.2, .8, .6, .6, .9, 1.6, 2.4, 3.1, 3.6, 4, 4.3, 4.4, 4.4, 4.5, 4.6, 4.8, 5.2, 5.9, 6.6, 7.1, 7.2, 5.6];
+const DEF_WE = [3.6, 2.4, 1.6, 1, .7, .6, .7, 1.1, 1.9, 2.9, 3.8, 4.4, 4.8, 5, 5.1, 5.1, 5.1, 5.2, 5.4, 5.8, 6.2, 6.4, 6.3, 5.1];
+const cum = w => { const s = sum(w); let a = 0; return w.map(x => (a += x) / s); };
+V.curve._all = { wd: cum(DEF_W), we: cum(DEF_WE) };
+function applyHourTab(v) {
+  if (!v || v.length < 5) return;
+  const hi = v.findIndex(r => String(r[0] || '').trim() === '상품'); if (hi < 0) return;
+  const per = v.find(r => String(r[0] || '').trim() === '기간');
+  const tmp = {};
+  v.slice(hi + 1).forEach(r => {
+    const p = String(r[0] || '').trim(), dt = String(r[1] || '').trim(), k = dt === '주말' ? 'we' : dt === '평일' ? 'wd' : '';
+    const a = r.slice(3, 27).map(Number);
+    if (!p || !k || a.length !== 24 || a.some(x => !isFinite(x)) || Math.abs(a[23] - 1) > 0.01) return;
+    (tmp[p] = tmp[p] || {})[k] = a;
+  });
+  Object.keys(tmp).forEach(p => { if (tmp[p].wd && tmp[p].we) V.curve[p] = tmp[p]; });
+  if (per) V.curveNote = `${String(per[1] || '').slice(0, 10)}~${String(per[3] || '').slice(0, 10)}`;
+}
+function fracAt(prod, day, h) {
+  const c = V.curve[prod] || V.curve._all, wk = wdOf(day), a = (wk === 0 || wk === 6) ? c.we : c.wd;
+  if (h <= 0) return 0;
+  const i = Math.min(23, Math.floor(h)), prev = i > 0 ? a[i - 1] : 0;
+  return prev + (a[i] - prev) * (h - i);
+}
+
+// ── 상품_일별 이력 ──
+function parseHist(v) {
+  if (!v || v.length < 2) return null;
+  const H = v[0].map(x => String(x || '').trim());
+  const cols = H.map((h, i) => ({ h, i })).filter(x => x.i > 0 && x.h && !/수집|시각|갱신/.test(x.h));
+  const by = {}; cols.forEach(c => { by[c.h] = {}; });
+  let max = null, min = null;
+  v.slice(1).forEach(r => {
+    const d = parseDn(r[0]); if (d === null) return;
+    cols.forEach(c => { const n = toN(r[c.i]); if (n) by[c.h][d] = n; });
+    if (max === null || d > max) max = d; if (min === null || d < min) min = d;
+  });
+  return { by, prods: cols.map(c => c.h), max, min };
+}
+const histVal = (p, d, H) => {
+  H = H || V.hist; if (!H) return null;
+  if (p === '') return sumVideo(d, H);
+  if (p === '*') return sumAll(d, H);
+  const v = H.by[p] && H.by[p][d]; return v > 0 ? v : null;
+};
+function sumVideo(d, H) { H = H || V.hist; if (!H) return null; let s = 0; H.prods.forEach(p => { if (!NONVIDEO.test(p) && p !== '하우스(내부)') s += H.by[p][d] || 0; }); return s > 0 ? s : null; }
+function sumAll(d, H) { H = H || V.hist; if (!H) return null; let s = 0; H.prods.forEach(p => { if (!(V.f.house && p === '하우스(내부)')) s += H.by[p][d] || 0; }); return s > 0 ? s : null; }
+// 상품의 최근 14일 실제 CPM (금액 ÷ 노출 × 1,000) — 노출을 금액으로 바꿀 때 써요
+function cpmRecent(p) {
+  if (!V.spend || !V.hist) return null;
+  let a = 0, b = 0; for (let x = V.t - 14; x < V.t; x++) { const w = histVal(p, x, V.spend), n = histVal(p, x); if (w && n) { a += w; b += n; } }
+  return b ? a / b * 1000 : null;
+}
+// 계절 배율: 작년 같은 때(앞뒤 3일 평균) ÷ 작년 기준 때 — 먼 날짜의 '나갈 수 있는 양'에 곱해요 (0.7~1.6)
+function lyMean7(p, D) { let s = 0, n = 0; for (let i = -3; i <= 3; i++) { const v = histVal(p, lyDay(D + i)); if (v) { s += v; n++; } } return n >= 4 ? s / n : null; }
+function seasonX(p, D, base) { const a = lyMean7(p, D), b = lyMean7(p, base); return a && b ? Math.max(0.7, Math.min(1.6, a / b)) : 1; }
+// 날짜 D에 이 상품이 나갈 수 있는 양: 최근 4주 같은 요일 × 보정 × (4주 넘게 먼 날은 작년 흐름 배율)
+function capOn(p, D) {
+  const t = V.t, w = wdAvg(p, t + ((wdOf(D) - wdOf(t) + 7) % 7), t);
+  if (w === null) return null;
+  return w * biasOf(p, t) * (D - t >= 7 ? seasonX(p, D, t + ((wdOf(D) - wdOf(t) + 7) % 7)) : 1);
+}
+const lyDay = D => FIXED_HOLI.includes(isoOf(D).slice(5)) ? dnIso((+isoOf(D).slice(0, 4) - 1) + isoOf(D).slice(4)) : D - 364;
+// 같은 요일 최근 4주 가중 평균 (before 이전 날짜만)
+function wdAvg(p, D, before) {
+  let s = 0, w = 0, k = 0;
+  for (let x = D - 7; x >= before - 35 && k < 4; x -= 7) { if (x >= before) continue; const v = histVal(p, x); if (v) { s += v * WK_W[k]; w += WK_W[k]; } k++; }
+  return w ? s / w : null;
+}
+// 최근 14일 '하루 전 예측 ÷ 실제' 보정 (중앙값, 0.9~1.2)
+function biasOf(p, t) {
+  const rs = [];
+  for (let x = t - 14; x < t; x++) { const a = histVal(p, x), f = wdAvg(p, x, x); if (a && f) rs.push(a / f); }
+  if (rs.length < 7) return 1;
+  rs.sort((a, b) => a - b); return Math.max(0.9, Math.min(1.2, rs[Math.floor(rs.length / 2)]));
+}
+
+// ── 캠페인 만들기 ──
+function buildCamps(rows) {
+  const t = V.t;
+  const keys = rows.length ? Object.keys(rows[0]) : [];
+  V.dateKeys = keys.filter(isDateKey);
+  const g = (r, ...ks) => { for (const k of ks) if (r[k] !== undefined && r[k] !== '') return r[k]; return ''; };
+  const out = [];
+  V.ydayProd = {};   // 어제 상품별 노출 (이미 끝난 캠페인 포함 · 데이터 점검용)
+  rows.forEach(r => {
+    const camp = String(g(r, '캠페인명', 'campaign') || '').trim(); if (!camp) return;
+    const id = String(g(r, '캠페인 ID') || ''), statusRaw = String(g(r, '상태') || '').trim().toUpperCase();
+    const tmpl = String(g(r, '상품 템플릿', '상품템플릿') || ''), adv = String(g(r, '청약명') || '');
+    const start = parseDn(g(r, '시작일')), end = parseDn(g(r, '종료일'));
+    const cpm = toN(g(r, '과금단가')), budget = toN(g(r, '총예산'));
+    const T = budget && cpm ? budget / cpm * 1000 : null;
+    const spendBy = {}, impsBy = {};
+    V.dateKeys.forEach(k => { const v = toN(r[k]); const d = parseDn(k); if (v !== null && d !== null) { spendBy[d] = v; if (cpm) impsBy[d] = v / cpm * 1000; } });
+    const spend = toN(g(r, '집행예산'));
+    let delivered = toN(g(r, '집행 노출수', '집행노출수'));
+    if (delivered === null && cpm && spend !== null) delivered = spend / cpm * 1000;
+    const prod = catOf(tmpl) !== '기타' ? catOf(tmpl) : catOf(camp);
+    const bonus = /보너스/.test(tmpl + ' ' + camp);
+    const c = {
+      id, camp, name: adv || camp, adv, tmpl, statusRaw, active: statusRaw === 'ACTIVE', start, end, cpm, budget, T,
+      prod, sec: secOf(tmpl || camp), paid: bonus ? '무가(보너스)' : '유가', bonus, target: String(g(r, '타겟명') || '').trim() || '타겟 없음',
+      house: HOUSE.test(`${camp} ${tmpl}`), priority: toN(g(r, '우선순위')), dailyBudget: toN(g(r, '일예산')),
+      sheetImpRate: toR(g(r, '노출 소진율', '노출소진율')), sheetPeriodRate: toR(g(r, '기간 달성율', '기간달성율')),
+      spend, delivered: delivered || 0, spendBy, impsBy, issues: [],
+      demo: demoOf(demoCode(g(r, 'age_group 타겟 리스트'), g(r, 'gender 타겟 리스트')) || `${tmpl} ${camp} ${g(r, '타겟명')}`),
+    };
+    if (start === null || end === null) c.issues.push('시작일·종료일 없음');
+    if (!cpm) c.issues.push('과금단가(CPM) 없음');
+    if (!budget) c.issues.push('총예산 없음');
+    if (start !== null && end !== null && start > end) c.issues.push('시작일이 종료일보다 늦음');
+    V.ydayProd[prod] = (V.ydayProd[prod] || 0) + (impsBy[t - 1] || 0);
+    if (end !== null && end < t) return;   // 이미 끝난 캠페인은 빼요
+    out.push(calcCamp(c));
+  });
+  return out;
+}
+function calcCamp(c) {
+  const t = V.t;
+  c.phase = c.start === null || c.end === null ? 'bad' : !c.active ? 'paused' : c.start > t ? 'soon' : 'live';
+  c.todayImps = c.impsBy[t] || 0;
+  c.before = c.start !== null && c.start <= t ? Math.max(0, c.delivered - c.todayImps) : 0;
+  const first = c.start !== null ? Math.max(c.start, t) : t;
+  c.daysLeft = c.end !== null ? c.end - first + 1 : null;
+  c.totalDays = c.start !== null && c.end !== null ? c.end - c.start + 1 : null;
+  c.remain = c.T ? Math.max(0, c.T - c.before) : null;
+  c.budImps = c.cpm && c.dailyBudget > 0 ? c.dailyBudget / c.cpm * 1000 : null;
+  if (!c.T || !c.daysLeft) { c.need = null; c.sig = 'gray'; c.sigText = c.phase === 'paused' ? '멈춤' : '계산 불가'; return c; }
+  const avgNeed = c.remain / c.daysLeft;
+  c.useBud = !c.bonus && c.phase === 'live' && c.budImps !== null;
+  c.need = c.useBud ? Math.min(c.budImps, c.remain) : avgNeed;
+  c.needLater = c.daysLeft > 1 ? Math.max(0, c.remain - c.need) / (c.daysLeft - 1) : 0;
+  c.needAvg = avgNeed;
+  // 최근 실적: 어제까지 최근 3일 평균 · 최근 7일 소진 비율(필요 대비)
+  const past = []; for (let x = t - 1; x >= t - 7 && c.start !== null && x >= c.start; x--) past.push(c.impsBy[x] || 0);
+  c.recent3 = past.length ? sum(past.slice(0, 3)) / Math.min(3, past.length) : null;
+  c.fr7 = past.length >= 2 && c.need > 0 ? Math.max(0, Math.min(1.1, sum(past) / past.length / c.need)) : null;
+  c.yday = c.start !== null && c.start <= t - 1 ? (c.impsBy[t - 1] || 0) : null;
+  c.elapsed = c.totalDays ? Math.max(0, Math.min(1, (t - c.start + (c.phase === 'live' ? V.asOfH / 24 : 0)) / c.totalDays)) : null;
+  c.impRate = c.T ? c.delivered / c.T : null;
+  if (c.phase !== 'live') {
+    c.todayExp = null; c.todayRate = null; c.periodExp = null; c.periodRate = null;
+    c.sig = 'gray'; c.sigText = c.phase === 'soon' ? `${mdw(c.start)} 시작` : c.phase === 'paused' ? '멈춤' : '확인 필요';
+    return c;
+  }
+  // 오늘 예상
+  const frac = fracAt(c.prod, t, V.asOfH);
+  c.early = frac < EARLY_FRAC;
+  let exp = c.early ? c.need * (c.fr7 ?? 1) : c.todayImps / frac;
+  const cap = (c.budImps || c.need) * 1.02;
+  c.todayExp = Math.max(c.todayImps, Math.min(exp, cap));
+  c.todayRate = c.need > 0 ? c.todayExp / c.need : 1;
+  c.todayShort = Math.max(0, c.need - c.todayExp);
+  // 기간 예상: 남은 날은 '최근에 실제로 하루 나간 양'과 '앞으로 필요' 중 작은 쪽
+  const pace = Math.max(c.recent3 ?? c.todayExp, c.todayExp);
+  const later = c.daysLeft - 1;
+  c.periodExp = c.before + c.todayExp + later * Math.min(c.needLater, pace);
+  c.periodRate = Math.min(1.5, c.periodExp / c.T);
+  c.periodShort = Math.max(0, c.T - c.periodExp);
+  c.paceGap = c.impRate !== null && c.elapsed !== null ? c.impRate - c.elapsed : null;
+  // 신호
+  if (c.periodRate < RED_PERIOD && !c.bonus) {
+    c.sig = 'red'; c.sigText = '기간 미소진';
+    c.why = `지금 속도면 끝날 때 목표의 ${fP(c.periodRate)}만 나가요 (${fN(c.periodShort)} 남음)`;
+    c.todo = later > 0
+      ? `남은 ${c.daysLeft}일 동안 하루 ${fN(c.remain / c.daysLeft)} 필요한데 최근엔 하루 ${fN(c.recent3 ?? c.todayExp)} 나가요 → 우선순위 올리기 · 타겟 넓히기 · 기간 연장을 검토하세요`
+      : `오늘이 마지막 날이에요 → 미소진분 처리(연장·보상)를 광고주 담당과 확인하세요`;
+    c.short = c.periodShort;
+  } else if (c.todayRate < ORANGE_TODAY) {
+    c.sig = 'orange'; c.sigText = c.bonus && c.periodRate < RED_PERIOD ? '무가 미소진' : '오늘 미소진';
+    c.why = `오늘 ${fN(c.need)} 필요한데 ${fN(c.todayExp)}(${fP(c.todayRate)})쯤 나갈 것 같아요`;
+    c.todo = c.bonus ? '무가(보너스)라 유가 캠페인이 먼저예요 → 유가가 다 채워진 뒤에도 남으면 우선순위를 확인하세요'
+      : `오늘 ${fN(c.todayShort)} 모자랄 것 같아요 → 모자란 양은 내일 일예산에 더해져요. 이틀 넘게 이어지면 우선순위를 확인하세요`;
+    c.short = c.bonus ? c.periodShort : c.todayShort;
+  } else if (!c.bonus && c.paceGap !== null && c.paceGap > FAST_PP) {
+    c.sig = 'yellow'; c.sigText = '너무 빠름';
+    c.why = `기간은 ${fP(c.elapsed)} 지났는데 노출은 ${fP(c.impRate)} 나갔어요`;
+    c.todo = '일예산이 크게 잡혔는지 확인하세요 → 일찍 끝나면 남은 기간에 노출이 비어요';
+    c.short = (c.impRate - c.elapsed) * c.T;
+  } else {
+    c.sig = 'green'; c.sigText = '정상'; c.why = '오늘·기간 목표 모두 채울 것 같아요'; c.todo = ''; c.short = 0;
+  }
+  return c;
+}
+
+// ── 필터 ──
+function passF(c, skip) {
+  const f = V.f;
+  if (f.house && c.house) return false;
+  if (skip !== 'prod' && f.prod && c.prod !== f.prod) return false;
+  if (f.sec && c.sec !== f.sec) return false;
+  if (f.paid && c.paid !== f.paid) return false;
+  if (f.q) { const q = f.q.toLowerCase(); if (!`${c.camp} ${c.adv} ${c.tmpl} ${c.target} ${c.id}`.toLowerCase().includes(q)) return false; }
+  return true;
+}
+const fc = () => V.camps.filter(c => passF(c));
+const live = list => list.filter(c => c.phase === 'live' && c.need !== null);
+const SIG_ORD = { red: 0, orange: 1, yellow: 2, green: 3, gray: 4 };
+const SIG_LAB = { red: '🔴 기간 미소진', orange: '🟠 오늘 미소진', yellow: '🟡 너무 빠름', green: '🟢 정상', gray: '⚪ 시작 전·멈춤' };
+const sigHtml = c => `<span class="sig ${c.sig}">${{ red: '🔴', orange: '🟠', yellow: '🟡', green: '🟢', gray: '⚪' }[c.sig]} ${esc(c.sigText)}</span>`;
+
+// ── 상품 단위 앞으로 7일 ──
+function needOn(c, D) {
+  if (c.need === null || c.start === null || c.end === null || D < c.start || D > c.end || c.phase === 'paused' || c.phase === 'bad') return 0;
+  if (c.phase === 'live') return D === V.t ? c.need : c.needLater;
+  return c.T / c.totalDays;   // 시작 전: 고르게
+}
+function prodOutlook(p, list) {
+  const t = V.t, b = biasOf(p, t), days = [];
+  for (let i = 0; i < 7; i++) {
+    const D = t + i, need = sum(list, c => needOn(c, D));
+    let can;
+    if (i === 0) can = sum(live(list), c => c.todayExp || 0);
+    else { const w = wdAvg(p, D, t); can = w !== null ? w * b : null; }
+    const exp = can === null ? null : Math.min(need, can);
+    days.push({ D, need, can, exp, short: exp === null ? null : Math.max(0, need - exp), ly: histVal(p, lyDay(D)) });
+  }
+  return { p, days, bias: b };
+}
+
+// ── 데이터 점검 ──
+function runChecks() {
+  const t = V.t, L = [], camps = V.camps;
+  const add = (lv, ttl, msg, res, detail) => L.push({ lv, ttl, msg, res, detail: detail || '' });
+  // 1. 캠페인 데이터 갱신
+  const up = V.campUpdated.match(/(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})/);
+  if (!V.campRaw) add('bad', '캠페인 데이터', V.campErr || '캠페인 데이터를 불러오지 못했어요', '실패');
+  else if (up) {
+    const at = new Date(`${up[1]}T${pad(up[2])}:${up[3]}:00`), h = (V.now - at) / 3600000;
+    add(h > 4 ? 'bad' : h > 2.5 ? 'warn' : 'ok', '캠페인 데이터 갱신', `${up[1].slice(5)} ${pad(up[2])}:${up[3]} 갱신 · ${h < 1 ? Math.round(h * 60) + '분' : h.toFixed(1) + '시간'} 전 (2시간마다 갱신돼요)`, h > 4 ? '오래됨' : h > 2.5 ? '조금 늦음' : '정상');
+  } else add('warn', '캠페인 데이터 갱신', '갱신 시각을 읽지 못했어요', '확인 필요');
+  // 2. 오늘 실적 반영
+  const todayN = camps.filter(c => c.phase === 'live' && c.todayImps > 0).length, liveN = camps.filter(c => c.phase === 'live').length;
+  add(liveN && todayN / liveN < 0.3 && V.asOfH > 3 ? 'warn' : 'ok', '오늘 실적 반영', `TAS는 약 ${LAG_MIN}분 늦게 반영돼요 → 지금 보이는 오늘 실적은 ${V.asOfLabel}까지예요. 진행 중 ${liveN}개 중 ${todayN}개에 오늘 실적이 들어왔어요.`, `${V.asOfLabel}까지`);
+  // 3. 실적 이력
+  if (!V.hist) add('bad', '상품별 실적 이력 (TAS 성연령 실적 시트)', V.histErr || '이력을 불러오지 못해서 추이·예측을 쓸 수 없어요', '없음');
+  else {
+    const late = t - 1 - V.hist.max;
+    add(late > 1 ? 'bad' : late === 1 ? 'warn' : 'ok', '상품별 실적 이력', `${isoOf(V.hist.min)} ~ ${isoOf(V.hist.max)} · 상품 ${V.hist.prods.length}개 (매일 오전 7시대 갱신)`, late <= 0 ? '어제까지 있음' : `${late}일 비어 있음`);
+    // 4. 어제 합계 대조
+    const y = t - 1, rows = [];
+    const prods = new Set(Object.keys(V.ydayProd || {}));
+    prods.forEach(p => {
+      const a = (V.ydayProd || {})[p] || 0, b = V.hist.by[p] ? (V.hist.by[p][y] || 0) : 0;
+      if (a < 1000 && b < 1000) return;
+      rows.push({ p, a, b, r: b ? a / b - 1 : null });
+    });
+    const off = rows.filter(r => r.r === null || Math.abs(r.r) > 0.08);
+    add(V.hist.max < y ? 'warn' : off.length ? 'warn' : 'ok', '어제 노출 맞춰 보기 (캠페인 합 vs 상품 이력)',
+      V.hist.max < y ? '이력에 어제가 아직 없어서 비교를 못 했어요' : off.length ? `${off.length}개 상품이 8% 넘게 달라요. 캠페인 시트와 실적 이력 중 한쪽이 덜 갱신됐거나, 상품 분류가 달라졌을 수 있어요.` : '상품마다 8% 안에서 맞아요',
+      V.hist.max < y ? '보류' : off.length ? `${off.length}개 차이` : '일치',
+      `<table class="wk"><tr><th>상품</th><th>캠페인 합</th><th>상품 이력</th><th>차이</th></tr>${rows.sort((a, b) => b.b - a.b).map(r => `<tr><td>${esc(r.p)}</td><td>${fN(r.a)}</td><td>${fN(r.b)}</td><td>${r.r === null ? '—' : `<span class="${Math.abs(r.r) > 0.08 ? 'neg' : ''}">${r.r > 0 ? '+' : ''}${Math.round(r.r * 100)}%</span>`}</td></tr>`).join('')}</table>`);
+  }
+  // 5~8. 캠페인 정보
+  const listHtml = arr => `<table class="wk"><tr><th>캠페인</th><th>내용</th></tr>${arr.slice(0, 60).map(x => `<tr><td>${esc(x.c.name)}<div class="mut" style="font-size:12px">${esc(x.c.tmpl)}</div></td><td>${esc(x.m)}</td></tr>`).join('')}</table>${arr.length > 60 ? `<p class="note-line">외 ${arr.length - 60}개</p>` : ''}`;
+  const act = camps.filter(c => c.active && !c.house);
+  const noCalc = act.filter(c => c.issues.length).map(c => ({ c, m: c.issues.join(' · ') }));
+  add(noCalc.length ? 'warn' : 'ok', '계산할 수 없는 캠페인', noCalc.length ? `과금단가·총예산·기간이 비어서 목표 노출을 못 구한 캠페인이에요. 이 캠페인들은 합계에서 빠져요.` : '모든 진행 캠페인의 목표 노출을 계산했어요', noCalc.length ? `${noCalc.length}개` : '없음', noCalc.length ? listHtml(noCalc) : '');
+  const noBud = camps.filter(c => c.phase === 'live' && !c.house && !c.bonus && !(c.dailyBudget > 0)).map(c => ({ c, m: '일예산 없음 → 남은 목표 ÷ 남은 날로 계산' }));
+  add(noBud.length ? 'warn' : 'ok', '일예산이 없는 진행 캠페인', noBud.length ? 'TAS 일예산이 0이거나 비어 있어요. 오늘 필요를 남은 목표 ÷ 남은 날로 대신 계산했어요.' : '진행 중인 유가 캠페인 모두 일예산이 있어요', noBud.length ? `${noBud.length}개` : '없음', noBud.length ? listHtml(noBud) : '');
+  const etc = camps.filter(c => c.prod === '기타' && !c.house).map(c => ({ c, m: '상품 분류 규칙에 안 맞아요' }));
+  add(etc.length ? 'warn' : 'ok', '상품을 알 수 없는 캠페인', etc.length ? "템플릿 이름으로 상품을 못 정해서 '기타'로 묶었어요." : '모든 캠페인의 상품을 정했어요', etc.length ? `${etc.length}개` : '없음', etc.length ? listHtml(etc) : '');
+  const diff = camps.filter(c => c.phase === 'live' && c.sheetImpRate !== null && c.impRate !== null && Math.abs(c.sheetImpRate - c.impRate) > 0.02)
+    .map(c => ({ c, m: `시트 ${fP(c.sheetImpRate)} · 계산 ${fP(c.impRate)}` }));
+  add(diff.length ? 'warn' : 'ok', '노출 소진율 맞춰 보기 (시트 vs 계산)', diff.length ? '시트의 노출 소진율과 (집행 노출 ÷ 목표 노출) 계산값이 2%p 넘게 달라요. CPM이나 총예산이 바뀌었는지 확인하세요.' : '시트 값과 계산 값이 맞아요', diff.length ? `${diff.length}개` : '일치', diff.length ? listHtml(diff) : '');
+  const ids = {}, dup = []; camps.forEach(c => { if (c.id) { if (ids[c.id]) dup.push({ c, m: `캠페인 ID ${c.id} 중복` }); ids[c.id] = 1; } });
+  add(dup.length ? 'bad' : 'ok', '중복 캠페인', dup.length ? '같은 캠페인 ID가 두 번 나와서 합계가 커질 수 있어요.' : '중복 없어요', dup.length ? `${dup.length}개` : '없음', dup.length ? listHtml(dup) : '');
+  if (!V.plan) add('warn', '청약 데이터 (운영마스터파일)', V.planErr || '불러오지 못했어요', '없음');
+  else {
+    const bad = V.plan.filter(r => r.issues.length && r.end !== null && r.end >= t).map(r => ({ c: { name: r.name, tmpl: `${r.big} · ${r.small}` }, m: r.issues.join(' · ') }));
+    add(bad.length ? 'warn' : 'ok', '청약 데이터 (운영마스터파일)', `${V.planSheet ? V.planSheet + ' 시트 · ' : ''}청약 ${V.plan.length}건${bad.length ? ` · 진행·예정 중 ${bad.length}건은 CPM·기간이 비어서 노출 계획에서 빠져요` : ''}`, bad.length ? `${bad.length}건 확인` : '정상', bad.length ? listHtml(bad) : '');
+  }
+  if (!Object.keys(V.dcamp).length) add('warn', '성연령 실적', "'캠페인_성연령' 탭이 비어 있어서 성연령은 타겟 칸에 고르게 나눠서 봐요", '없음');
+  add('info', '가용 인벤토리(공급) 데이터', '빈 슬롯 기준 공급은 실제 미소진보다 여유 있게 잡혀서 이 화면의 예측에는 쓰지 않아요. 예측은 모두 실제로 나간 노출을 기준으로 해요.', '예측에 안 씀');
+  V.checks = L;
+}
+
+// ════════════════════ 그리기 ════════════════════
+const TITLES = { home: '오늘 한눈에', action: '조치 필요', camps: '캠페인 현황', plan: '청약·인벤토리 계획', sim: '소진 가능 여부', trend: '추이·연말', combo: '묶어 보기', demo: '성연령 분포', check: '데이터 점검', help: '읽는 법' };
+function go(view) {
+  if (!TITLES[view]) view = 'home';
+  V.view = view; save();
+  document.querySelectorAll('#v2-nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  document.querySelectorAll('.v2-view').forEach(s => s.classList.toggle('on', s.id === 'view-' + view));
+  $('v2-title').textContent = TITLES[view];
+  $('v2-filter').style.display = view === 'help' || view === 'check' || view === 'sim' ? 'none' : '';
+  if (V.loaded) renderView();
+  window.scrollTo(0, 0);
+}
+function renderAll() {
+  renderNav(); renderHealth(); renderFilterOpts(); renderView();
+}
+function renderView() {
+  const v = V.view;
+  ({ home: renderHome, action: renderAction, camps: renderCamps, plan: renderPlan, sim: renderSim, combo: renderCombo, demo: renderDemo, trend: renderTrend, check: renderCheck, help: () => {} })[v]();
+  const n = fc().length, all = V.camps.filter(c => !(V.f.house && c.house)).length;
+  $('f-count').textContent = n < all ? `필터 적용: ${n}/${all}개 캠페인` : '';
+}
+function renderNav() {
+  const L = fc();
+  $('nav-act').textContent = L.filter(c => c.sig === 'red' || c.sig === 'orange').length;
+  $('nav-camps').textContent = live(L).length;
+}
+function renderHealth() {
+  const bad = V.checks.filter(x => x.lv === 'bad').length, warn = V.checks.filter(x => x.lv === 'warn').length;
+  const lv = bad ? 'bad' : warn ? 'warn' : 'ok';
+  $('v2-health').innerHTML = `<span class="dot ${lv}"></span><span>${bad ? `데이터 문제 ${bad}건` : warn ? `데이터 확인 ${warn}건` : '데이터 정상'}</span>`;
+  const n = $('nav-chk'); n.textContent = bad + warn || '✓'; n.className = 'num' + (bad ? ' red' : '');
+  $('v2-asof').textContent = `${mdw(V.t)} · 오늘 실적 ${V.asOfLabel}까지 반영`;
+  $('v2-foot').innerHTML = `캠페인 ${esc(V.campUpdated || '—')}<br>이력 ${V.hist ? isoOf(V.hist.max) + '까지' : '—'}`;
+}
+function renderFilterOpts() {
+  const base = V.camps.filter(c => !(V.f.house && c.house));
+  const opt = (id, vals, cur) => { const el = $(id); el.innerHTML = '<option value="">전체</option>' + vals.map(v => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join(''); };
+  const cnt = k => { const m = {}; base.forEach(c => { m[c[k]] = (m[c[k]] || 0) + (c.need || 0); }); return Object.keys(m).sort((a, b) => m[b] - m[a]); };
+  opt('f-prod', cnt('prod'), V.f.prod);
+  opt('f-sec', ['15초', '30초', '스킵', '비영상', '초수 미기재'].filter(s => base.some(c => c.sec === s)).concat(cnt('sec').filter(s => !['15초', '30초', '스킵', '비영상', '초수 미기재'].includes(s))), V.f.sec);
+  $('f-paid').value = V.f.paid; $('f-q').value = V.f.q; $('f-house').checked = V.f.house;
+}
+
+// ── 1. 오늘 한눈에 ──
+function renderHome() {
+  const L = live(fc()), t = V.t;
+  const need = sum(L, c => c.need), done = sum(L, c => c.todayImps), exp = sum(L, c => c.todayExp);
+  const paid = L.filter(c => !c.bonus), pNeed = sum(paid, c => c.need), pExp = sum(paid, c => c.todayExp);
+  const red = L.filter(c => c.sig === 'red'), org = L.filter(c => c.sig === 'orange');
+  const rate = need ? exp / need : 1, prate = pNeed ? pExp / pNeed : 1;
+  const timeFrac = fracAt('', t, V.asOfH);
+  const lv = red.length || prate < 0.9 ? 'bad' : org.length || prate < 0.97 ? 'warn' : 'ok';
+  $('home-head').className = 'headline ' + lv;
+  $('home-head').innerHTML = `<div class="big">오늘 필요한 노출 <b>${fN(need)}</b> 중 <b>${fN(exp)} (${fP(rate)})</b>가 나갈 것 같아요.
+    ${red.length + org.length ? `<span style="color:var(--red)">조치할 캠페인이 ${red.length + org.length}개</span> 있어요.` : '조치할 캠페인은 없어요.'}</div>
+    <div class="small">유가만 보면 ${fN(pNeed)} 중 ${fN(pExp)} (${fP(prate)}) · 오늘 실적은 ${V.asOfLabel}까지 반영 (평소 이 시각이면 하루치의 ${fP(timeFrac)}가 나가요)${V.plan ? ` · 청약 계획 기준 오늘 ${fN(sum(V.plan.filter(r => passPlan(r)), r => planOn(r, t)))} <a href="#" data-goto="plan">청약 계획 보기 →</a>` : ''}</div>`;
+  const progress = need ? done / need : 0;
+  $('home-kpis').innerHTML = [
+    kpi('오늘 필요', fN(need), `진행 중 ${L.length}개 캠페인`, '오늘 나가야 하는 노출이에요.\n= TAS 일예산 ÷ CPM × 1,000 (진행 중 캠페인 합)', 'camps'),
+    kpi('지금까지 나감', fN(done), `필요의 ${fP(progress)} · 평소 이 시각 ${fP(timeFrac)}`, `오늘 0시~${V.asOfLabel} 실제 노출이에요.\n'평소 이 시각'보다 많이 낮으면 오늘 속도가 느린 거예요.`),
+    kpi('오늘 예상', `${fN(exp)}<small>${fP(rate)}</small>`, `${fN(Math.max(0, need - exp))} 모자랄 것 같아요`, '오늘 밤 12시까지 나갈 것 같은 노출이에요.\n= 지금까지 ÷ 평소 이 시각까지 비율 (일예산보다 많이 나가지 않아요)'),
+    kpi('조치 필요', `${red.length + org.length}<small>개</small>`, `🔴 기간 ${red.length} · 🟠 오늘 ${org.length}`, '🔴 기간 안에 목표를 못 채울 캠페인\n🟠 오늘 목표를 못 채울 캠페인', 'action'),
+  ].join('');
+  // 조치 TOP
+  const acts = L.filter(c => c.sig === 'red' || c.sig === 'orange').sort((a, b) => SIG_ORD[a.sig] - SIG_ORD[b.sig] || b.short - a.short).slice(0, 6);
+  $('home-acts').innerHTML = acts.length ? acts.map(actRow).join('') : '<div class="empty">🎉 지금은 조치할 캠페인이 없어요</div>';
+  // 상품별
+  const by = {}; L.forEach(c => { const o = by[c.prod] || (by[c.prod] = { p: c.prod, need: 0, exp: 0, n: 0 }); o.need += c.need; o.exp += c.todayExp; o.n++; });
+  const ps = Object.values(by).sort((a, b) => b.need - a.need);
+  const mx = Math.max(1, ...ps.map(p => Math.max(p.need, p.exp)));
+  $('home-prods').innerHTML = ps.length ? ps.map(p => {
+    const r = p.need ? p.exp / p.need : 1, col = r < 0.9 ? 'var(--red)' : r < 0.97 ? 'var(--orange)' : 'var(--green)';
+    return `<div class="hb" data-prod="${esc(p.p)}" data-tip="${esc(`${p.p} · 캠페인 ${p.n}개\n오늘 필요 ${fN(p.need)}\n오늘 예상 ${fN(p.exp)} (${fP(r)})`)}">
+      <div class="nm">${esc(p.p)}</div>
+      <div class="track"><div class="need" style="width:${p.need / mx * 100}%"></div><div class="exp" style="width:${Math.min(p.exp, p.need * 1.5) / mx * 100}%;background:${col}"></div></div>
+      <div class="num"><b>${fP(r)}</b> <span class="mut">${fN(p.exp)}/${fN(p.need)}</span></div></div>`;
+  }).join('') : '<div class="empty">진행 중인 캠페인이 없어요</div>';
+  // 7일
+  $('home-week').innerHTML = weekShortTable();
+}
+function kpi(lab, val, note, t, goto) {
+  return `<div class="kpi${goto ? ' click' : ''}"${goto ? ` data-goto="${goto}"` : ''}><div class="lab">${lab} ${tip(t)}</div><div class="val">${val}</div><div class="note">${note}</div></div>`;
+}
+function actRow(c) {
+  return `<div class="act" data-camp="${esc(c.key)}">
+    <div>${sigHtml(c)}</div>
+    <div><div class="what">${esc(c.name)}</div><div class="why">${esc(c.prod)} · ${esc(c.sec)}${c.bonus ? ' · 무가' : ''} · ${esc(c.why)}</div>${c.todo ? `<div class="todo">👉 ${esc(c.todo)}</div>` : ''}</div>
+    <div class="amt">${fN(c.short)}<small>${c.sig === 'red' ? '기간 부족' : '오늘 부족'}</small></div></div>`;
+}
+function weekShortTable() {
+  const camps = fc(), prods = {};
+  camps.forEach(c => { if (c.need !== null) (prods[c.prod] = prods[c.prod] || []).push(c); });
+  const rows = Object.keys(prods).map(p => prodOutlook(p, prods[p])).map(o => {
+    const need = sum(o.days, d => d.need), exp = sum(o.days, d => d.exp ?? d.need), short = sum(o.days, d => d.short || 0);
+    const worst = o.days.filter(d => d.short > 0).sort((a, b) => b.short - a.short)[0];
+    return { ...o, need, exp, short, worst, rate: need ? exp / need : 1, noHist: o.days.slice(1).every(d => d.can === null) };
+  }).filter(r => r.need > 0).map(r => r.noHist ? { ...r, exp: null, short: 0, worst: null, rate: null } : r).sort((a, b) => (a.noHist - b.noHist) || b.short - a.short);
+  const shortRows = rows.filter(r => r.short > r.need * 0.01);
+  if (!rows.length) return '<div class="empty">계산할 캠페인이 없어요</div>';
+  const show = shortRows.length ? shortRows : rows.slice(0, 5);
+  return `${shortRows.length ? '' : '<div class="empty" style="padding:12px">✅ 앞으로 7일 동안 크게 모자랄 상품은 없어 보여요. 필요가 큰 상품만 보여 드려요.</div>'}
+  <table class="t"><thead><tr><th class="l">상품</th><th>7일 필요</th><th>7일 예상</th><th>달성 예상</th><th>모자란 양</th><th class="l">가장 모자란 날</th></tr></thead><tbody>
+  ${show.map(r => `<tr class="click" data-trprod="${esc(r.p)}"><td class="l"><b>${esc(r.p)}</b>${r.noHist ? '<span class="sub">실적 이력 없음 → 필요만 표시</span>' : ''}</td><td>${fN(r.need)}</td><td>${r.exp === null ? '<span class="mut">—</span>' : fN(r.exp)}</td>
+  <td>${r.rate === null ? '<span class="mut">—</span>' : pbar(r.rate)}</td><td class="${r.short > 0 ? 'neg' : ''}">${r.short > 0 ? fN(r.short) : '—'}</td><td class="l">${r.worst ? `${mdw(r.worst.D)} ${fN(r.worst.short)} 부족` : '<span class="mut">—</span>'}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+function pbar(r, mark) {
+  const col = r < 0.9 ? 'red' : r < 0.97 ? 'orange' : 'green';
+  return `<div class="pbar"><div class="bar"><i class="${col}" style="width:${Math.min(100, (r || 0) * 100)}%"></i>${mark !== undefined && mark !== null ? `<b style="left:${Math.min(100, mark * 100)}%"></b>` : ''}</div><span>${fP(r)}</span></div>`;
+}
+
+// ── 2. 조치 필요 ──
+function renderAction() {
+  const L = fc().filter(c => c.phase === 'live');
+  const g = { red: L.filter(c => c.sig === 'red'), orange: L.filter(c => c.sig === 'orange'), yellow: L.filter(c => c.sig === 'yellow') };
+  const tot = sum(g.red, c => c.short);
+  $('act-head').className = 'headline ' + (g.red.length ? 'bad' : g.orange.length ? 'warn' : 'ok');
+  $('act-head').innerHTML = `<div class="big">${g.red.length ? `🔴 <b>${g.red.length}개</b> 캠페인이 기간 안에 목표를 못 채울 것 같아요 (모두 합쳐 ${fN(tot)} 모자람).` : '🔴 기간 안에 목표를 못 채울 캠페인은 없어요.'}</div>
+    <div class="small">🟠 오늘 미소진 ${g.orange.length}개 · 🟡 너무 빠름 ${g.yellow.length}개 · 빨강부터, 모자란 양이 큰 순서로 처리하세요.</div>`;
+  if (!g[V.actSeg] || (!g[V.actSeg].length && g.red.length)) V.actSeg = g.red.length ? 'red' : g.orange.length ? 'orange' : 'yellow';
+  $('act-seg').innerHTML = [['red', '🔴 기간 미소진'], ['orange', '🟠 오늘 미소진'], ['yellow', '🟡 너무 빠름']].map(([k, l]) => `<button data-actseg="${k}" class="${V.actSeg === k ? 'on' : ''}">${l}<span class="c">${g[k].length}</span></button>`).join('');
+  const rows = g[V.actSeg].slice().sort((a, b) => b.short - a.short);
+  if (!rows.length) { $('act-tbl').innerHTML = '<div class="empty">해당하는 캠페인이 없어요 🎉</div>'; return; }
+  const sh = { red: '기간 부족', orange: '오늘 부족', yellow: '앞선 양' }[V.actSeg];
+  $('act-tbl').innerHTML = `<table class="t"><thead><tr><th class="l">캠페인</th><th class="l">무엇이 문제인가요</th><th>${sh} ${tip(V.actSeg === 'red' ? '총 목표 − 기간 예상' : V.actSeg === 'orange' ? '오늘 필요 − 오늘 예상' : '(노출 진행 − 기간 진행) × 총 목표')}</th><th>남은 일</th><th class="l">할 일</th></tr></thead><tbody>
+    ${rows.map(c => `<tr class="click" data-camp="${esc(c.key)}"><td class="l name"><span class="nm">${esc(c.name)}</span><span class="sub">${tagsHtml(c)}</span></td>
+      <td class="l" style="min-width:260px">${esc(c.why)}</td><td class="neg">${fN(c.short)}<span class="sub">${c.cpm ? fW(c.short * c.cpm / 1000) : ''}</span></td>
+      <td>${c.daysLeft}일<span class="sub">~${md(c.end)}</span></td><td class="l" style="min-width:300px;color:var(--brand)">${esc(c.todo)}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+const tagsHtml = c => `<span class="tag">${esc(c.prod)}</span><span class="tag">${esc(c.sec)}</span>${c.bonus ? '<span class="tag free">무가</span>' : ''}${c.target && c.target !== '타겟 없음' ? `<span class="tag">${esc(c.target.slice(0, 24))}</span>` : ''}`;
+
+// ── 3. 캠페인 현황 ──
+const CAMP_SEGS = [
+  ['live', '진행 중', c => c.phase === 'live' && c.need !== null],
+  ['new', '오늘 시작', c => c.phase === 'live' && c.need !== null && c.start === V.t],
+  ['ending', '3일 안에 끝남', c => c.phase === 'live' && c.need !== null && c.end - V.t <= 2],
+  ['soon', '시작 전', c => c.phase === 'soon'],
+  ['paused', '멈춤·확인 필요', c => c.phase === 'paused' || c.phase === 'bad' || (c.phase === 'live' && c.need === null)],
+];
+const CAMP_COLS = [
+  { k: 'sig', l: '신호', cls: 'l', v: c => SIG_ORD[c.sig], h: c => sigHtml(c) },
+  { k: 'name', l: '캠페인', cls: 'l name', v: c => c.name, h: c => `<span class="nm" title="${esc(c.camp)}">${esc(c.name)}</span><span class="sub">${tagsHtml(c)}</span>` },
+  { k: 'need', l: '오늘 필요', tip: '오늘 나가야 하는 노출\n= TAS 일예산 ÷ CPM × 1,000', v: c => c.need ?? -1, h: c => `<b>${fN(c.need)}</b><span class="sub">${c.cpm && c.need ? fW(c.need * c.cpm / 1000) : ''}</span>` },
+  { k: 'todayImps', l: '지금까지', tip: () => `오늘 0시~${V.asOfLabel} 실제 노출`, v: c => c.todayImps, h: c => c.phase === 'live' ? fN(c.todayImps) : '<span class="mut">—</span>' },
+  { k: 'todayRate', l: '오늘 예상', tip: '오늘 밤 12시까지 나갈 것 같은 양과 달성률\n(아침 일찍은 최근 7일 소진율로 계산)', v: c => c.todayRate ?? 9, h: c => c.todayRate === null ? '<span class="mut">—</span>' : `${pbar(c.todayRate)}<span class="sub">${fN(c.todayExp)}${c.early ? ' · 이른 시각 추정' : ''}</span>` },
+  { k: 'periodRate', l: '기간 예상 달성', tip: '캠페인이 끝날 때 목표의 몇 %까지 나갈지\n= (어제까지 + 오늘 예상 + 남은 날 × 최근 하루 평균) ÷ 총 목표', v: c => c.periodRate ?? 9, h: c => c.periodRate === null ? '<span class="mut">—</span>' : pbar(c.periodRate) },
+  { k: 'impRate', l: '노출 진행', tip: '막대 = 총 목표 중 지금까지 나간 비율\n검은 선 = 기간이 지난 비율\n막대가 선보다 짧으면 뒤처진 거예요', v: c => c.paceGap ?? 0, h: c => c.impRate === null ? '<span class="mut">—</span>' : `<div class="pbar"><div class="bar"><i style="width:${Math.min(100, c.impRate * 100)}%;background:#475569"></i>${c.elapsed !== null ? `<b style="left:${c.elapsed * 100}%"></b>` : ''}</div><span>${fP(c.impRate)}</span></div><span class="sub">기간 ${fP(c.elapsed)} 지남</span>` },
+  { k: 'daysLeft', l: '남은 일', v: c => c.daysLeft ?? 999, h: c => c.daysLeft === null ? '—' : `${c.daysLeft}일<span class="sub">${md(c.start)}~${md(c.end)}</span>` },
+  { k: 'T', l: '총 목표', tip: '총예산 ÷ CPM × 1,000\n아래 작은 글씨 = 총예산 · CPM', v: c => c.T ?? 0, h: c => `${fN(c.T)}<span class="sub">${fW(c.budget)} · CPM ${c.cpm ? c.cpm.toLocaleString('ko-KR') : '—'}</span>` },
+];
+function renderCamps() {
+  const base = fc(), seg = CAMP_SEGS.find(s => s[0] === V.campSeg) || CAMP_SEGS[0];
+  $('camp-seg').innerHTML = CAMP_SEGS.map(([k, l, f]) => `<button data-campseg="${k}" class="${V.campSeg === k ? 'on' : ''}">${l}<span class="c">${base.filter(f).length}</span></button>`).join('');
+  const L = live(base);
+  const need = sum(L, c => c.need), exp = sum(L, c => c.todayExp);
+  const top = L.slice().sort((a, b) => b.need - a.need)[0];
+  const ending = L.filter(c => c.end - V.t <= 2);
+  $('camp-kpis').innerHTML = [
+    kpi('진행 중 캠페인', `${L.length}<small>개</small>`, `시작 전 ${base.filter(c => c.phase === 'soon').length}개 · 멈춤 ${base.filter(c => c.phase === 'paused').length}개`, '오늘 날짜가 기간 안에 있고 TAS 상태가 ACTIVE인 캠페인'),
+    kpi('오늘 필요 합계', fN(need), `오늘 예상 ${fN(exp)} (${fP(need ? exp / need : 1)})`, '진행 중 캠페인의 오늘 필요 합'),
+    kpi('오늘 필요가 가장 큰 캠페인', top ? fN(top.need) : '—', top ? esc(top.name).slice(0, 34) : '—', '일 필요 노출이 가장 큰 캠페인이에요'),
+    kpi('3일 안에 끝나는 캠페인', `${ending.length}<small>개</small>`, ending.length ? `그중 미소진 위험 ${ending.filter(c => c.sig === 'red').length}개` : '없음', '끝나기 전에 미소진을 막아야 해요'),
+  ].join('');
+  const rows = base.filter(seg[2]);
+  const s = V.campSort, col = CAMP_COLS.find(c => c.k === s.k) || CAMP_COLS[2];
+  rows.sort((a, b) => { const x = col.v(a), y = col.v(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * s.d; });
+  if (!rows.length) { $('camp-tbl').innerHTML = '<div class="empty">해당하는 캠페인이 없어요</div>'; return; }
+  const tNeed = sum(rows, c => c.need || 0), tDone = sum(rows, c => c.todayImps || 0), tExp = sum(rows, c => c.todayExp || 0), tT = sum(rows, c => c.T || 0);
+  $('camp-tbl').innerHTML = `<table class="t"><thead><tr>${CAMP_COLS.map(c => `<th class="sortable ${c.cls && c.cls.includes('l') ? 'l' : ''}" data-sort="${c.k}">${c.l}${c.tip ? ' ' + tip(typeof c.tip === 'function' ? c.tip() : c.tip) : ''}${s.k === c.k ? `<span class="arr">${s.d < 0 ? '▼' : '▲'}</span>` : ''}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(c => `<tr class="click" data-camp="${esc(c.key)}">${CAMP_COLS.map(k => `<td class="${k.cls || ''}">${k.h(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td class="l">합계</td><td class="l">${rows.length}개</td><td>${fN(tNeed)}</td><td>${fN(tDone)}</td><td>${tNeed ? pbar(tExp / tNeed) : ''}</td><td></td><td></td><td></td><td>${fN(tT)}</td></tr></tfoot></table>`;
+}
+function campCSV() {
+  const seg = CAMP_SEGS.find(s => s[0] === V.campSeg) || CAMP_SEGS[0];
+  const rows = fc().filter(seg[2]);
+  const H = ['신호', '캠페인 ID', '청약명', '캠페인명', '상품', '초수', '유가/무가', '타겟', '시작일', '종료일', '남은 일', 'CPM', '총예산', '총 목표 노출', '어제까지 노출', '오늘 필요', '지금까지', '오늘 예상', '오늘 예상 달성률', '기간 예상 달성률', '노출 진행', '기간 진행', '문제', '할 일'];
+  const q = v => { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const r2 = n => n === null || n === undefined ? '' : Math.round(n);
+  const pc = n => n === null || n === undefined ? '' : (n * 100).toFixed(1) + '%';
+  const lines = [H.join(',')].concat(rows.map(c => [c.sigText, c.id, c.adv, c.camp, c.prod, c.sec, c.paid, c.target, c.start !== null ? isoOf(c.start) : '', c.end !== null ? isoOf(c.end) : '', c.daysLeft, c.cpm, c.budget, r2(c.T), r2(c.before), r2(c.need), r2(c.todayImps), r2(c.todayExp), pc(c.todayRate), pc(c.periodRate), pc(c.impRate), pc(c.elapsed), c.why || '', c.todo || ''].map(q).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `캠페인현황_${isoOf(V.t)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ── 4. 묶어 보기 ──
+const DIMS = { prod: ['상품', c => c.prod], sec: ['초수', c => c.sec], paid: ['유가·무가', c => c.paid], target: ['타겟', c => c.target], sig: ['신호', c => SIG_LAB[c.sig]], none: ['(없음)', () => ''] };
+function renderCombo() {
+  const opts = (cur, noneOk) => Object.keys(DIMS).filter(k => noneOk || k !== 'none').map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${DIMS[k][0]}</option>`).join('');
+  $('cb-a').innerHTML = opts(V.cbA, false); $('cb-b').innerHTML = opts(V.cbB, true);
+  const L = live(fc()), A = DIMS[V.cbA][1], B = V.cbB === 'none' || V.cbB === V.cbA ? null : DIMS[V.cbB][1];
+  const agg = list => {
+    const need = sum(list, c => c.need), exp = sum(list, c => c.todayExp), T = sum(list, c => c.T), pExp = sum(list, c => c.periodExp);
+    return { n: list.length, need, done: sum(list, c => c.todayImps), exp, rate: need ? exp / need : null, prate: T ? pExp / T : null, red: list.filter(c => c.sig === 'red').length, org: list.filter(c => c.sig === 'orange').length, remain: sum(list, c => c.remain), list };
+  };
+  const group = (list, f) => { const m = {}; list.forEach(c => { (m[f(c)] = m[f(c)] || []).push(c); }); return Object.keys(m).map(k => ({ k, ...agg(m[k]) })).sort((a, b) => b.need - a.need); };
+  const cells = (o, name, lvl, key, open, hasKids) => `<tr class="${lvl === 0 ? 'grp' : lvl === 1 ? '' : 'child'}${hasKids ? ' click' : ''}" ${hasKids ? `data-cbkey="${esc(key)}"` : ''}>
+    <td class="l name" style="padding-left:${10 + lvl * 20}px">${hasKids ? `<b style="display:inline-block;width:14px">${open ? '▾' : '▸'}</b>` : ''}${name}</td>
+    <td>${o.n}</td><td><b>${fN(o.need)}</b></td><td>${fN(o.done)}</td><td>${fN(o.exp)}</td><td>${o.rate === null ? '—' : pbar(o.rate)}</td><td>${o.prate === null ? '—' : pbar(o.prate)}</td>
+    <td>${o.red ? `<span class="sig red">🔴 ${o.red}</span>` : ''} ${o.org ? `<span class="sig orange">🟠 ${o.org}</span>` : ''}${!o.red && !o.org ? '<span class="mut">—</span>' : ''}</td><td>${fN(o.remain)}</td></tr>`;
+  const campRow = (c, lvl) => `<tr class="child click" data-camp="${esc(c.key)}"><td class="l name" style="padding-left:${24 + lvl * 20}px"><span class="nm">${esc(c.name)}</span><span class="sub">${sigHtml(c)} ${tagsHtml(c)}</span></td>
+    <td></td><td>${fN(c.need)}</td><td>${fN(c.todayImps)}</td><td>${fN(c.todayExp)}</td><td>${pbar(c.todayRate)}</td><td>${pbar(c.periodRate)}</td><td></td><td>${fN(c.remain)}</td></tr>`;
+  let html = '';
+  group(L, A).forEach(g1 => {
+    const k1 = V.cbA + ':' + g1.k, o1 = !!V.cbOpen[k1];
+    html += cells(g1, `<b>${esc(g1.k)}</b>`, 0, k1, o1, true);
+    if (!o1) return;
+    if (B) group(g1.list, B).forEach(g2 => {
+      const k2 = k1 + '|' + V.cbB + ':' + g2.k, o2 = !!V.cbOpen[k2];
+      html += cells(g2, esc(g2.k), 1, k2, o2, true);
+      if (o2) g2.list.sort((a, b) => b.need - a.need).forEach(c => { html += campRow(c, 2); });
+    });
+    else g1.list.sort((a, b) => b.need - a.need).forEach(c => { html += campRow(c, 1); });
+  });
+  const T = agg(L);
+  $('cb-tbl').innerHTML = L.length ? `<table class="t"><thead><tr><th class="l">${esc(DIMS[V.cbA][0])}${B ? ' → ' + esc(DIMS[V.cbB][0]) : ''}</th><th>캠페인</th><th>오늘 필요</th><th>지금까지</th><th>오늘 예상</th><th>오늘 달성 ${tip('오늘 예상 ÷ 오늘 필요')}</th><th>기간 예상 달성 ${tip('묶음 안 캠페인들이 끝날 때 목표의 몇 %까지 나갈지')}</th><th>조치 필요</th><th>남은 목표 ${tip('총 목표 − 어제까지 나간 노출')}</th></tr></thead>
+    <tbody>${html}</tbody><tfoot>${cells(T, '합계', -1, '', false, false).replace(/^<tr[^>]*>/, '<tr>')}</tfoot></table>` : '<div class="empty">진행 중인 캠페인이 없어요</div>';
+}
+
+// ── 5. 추이·예측 ──
+function renderTrend() {
+  const camps = fc(), prodsWithNeed = {};
+  camps.forEach(c => { if (c.need !== null) (prodsWithNeed[c.prod] = prodsWithNeed[c.prod] || []).push(c); });
+  const histProds = V.hist ? V.hist.prods : [];
+  const all = Array.from(new Set(Object.keys(prodsWithNeed).concat(histProds))).filter(p => p !== '하우스(내부)' || !V.f.house);
+  const ord = all.sort((a, b) => sum(prodsWithNeed[b] || [], c => c.need || 0) - sum(prodsWithNeed[a] || [], c => c.need || 0));
+  if (V.f.prod) V.trProd = V.f.prod;
+  if (V.trProd !== '' && !ord.includes(V.trProd)) V.trProd = '';
+  $('tr-prod').innerHTML = `<option value="">영상 상품 전체</option>` + ord.map(p => `<option${p === V.trProd ? ' selected' : ''}>${esc(p)}</option>`).join('');
+  const p = V.trProd, list = p === '' ? camps.filter(c => c.need !== null && !NONVIDEO.test(c.prod)) : (prodsWithNeed[p] || []);
+  const t = V.t, o = prodOutlook(p, list);
+  const won = V.trUnit === 'won' && V.spend, cp = won ? (cpmRecent(p) || 0) / 1000 : 1, fU = won ? fW : fN;
+  const HV = (q, D) => won ? histVal(q, D, V.spend) : histVal(q, D);
+  $('tr-unit').innerHTML = `<button data-trunit="imps" class="${!won ? 'on' : ''}">노출</button><button data-trunit="won" class="${won ? 'on' : ''}"${V.spend ? '' : ' disabled title="금액 이력(상품_일별금액)이 없어요"'}>금액</button>`;
+  if (!V.hist) { $('tr-head').className = 'headline warn'; $('tr-head').innerHTML = `<div class="big">상품별 실적 이력을 못 불러와서 추이를 그릴 수 없어요.</div><div class="small">${esc(V.histErr || '')}</div>`; }
+  // 요약 문장
+  const need7 = sum(o.days, d => d.need), exp7 = sum(o.days, d => d.exp ?? d.need), short7 = sum(o.days, d => d.short || 0);
+  const yd = histVal(p, t - 1), lw = histVal(p, t - 8), ly = histVal(p, lyDay(t - 1));
+  if (V.hist) {
+    $('tr-head').className = 'headline ' + (short7 > need7 * 0.05 ? 'bad' : short7 > 0 ? 'warn' : 'ok');
+    $('tr-head').innerHTML = `<div class="big">${esc(p || '영상 상품 전체')}: 앞으로 7일 필요 <b>${fN(need7)}</b> 중 <b>${fN(exp7)} (${fP(need7 ? exp7 / need7 : 1)})</b>가 나갈 것 같아요.${short7 > 0 ? ` <span style="color:var(--red)">${fN(short7)} 모자람</span>` : ''}</div>
+      <div class="small">어제 ${fN(yd)} 나갔어요 · 지난주 같은 요일 대비 ${fChg(yd, lw)} · 작년 같은 시기 대비 ${fChg(yd, ly)} · 예측 보정 ${o.bias.toFixed(2)}배</div>`;
+  }
+  // 그래프: 지난 21일 + 앞으로 7일
+  const xs = []; for (let D = t - 21; D <= t + 6; D++) xs.push(D);
+  const mul = v => v === null || v === undefined ? null : v * cp;
+  const act = xs.map(D => D < t ? HV(p, D) : null);
+  const expS = xs.map(D => { if (D === t - 1) return HV(p, D); const d = o.days.find(x => x.D === D); return d ? mul(d.exp ?? null) : null; });
+  const needS = xs.map(D => { const d = o.days.find(x => x.D === D); return d ? mul(d.need) : null; });
+  const canS = xs.map(D => { if (D <= t) return null; const d = o.days.find(x => x.D === D); return d ? mul(d.can) : null; });
+  const lyS = xs.map(D => HV(p, lyDay(D)));
+  drawChart('tr-chart', {
+    type: 'line',
+    data: {
+      labels: xs.map(D => (D === t ? '오늘 ' : '') + mdw(D)),
+      datasets: [
+        { label: '실제 나간 양', data: act, borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', borderWidth: 2.5, pointRadius: 2, tension: .2, spanGaps: false },
+        { label: '예상 소진', data: expS, borderColor: '#60a5fa', backgroundColor: '#60a5fa', borderDash: [6, 4], borderWidth: 2.5, pointRadius: 2, tension: .2 },
+        { label: '나갈 수 있는 양', data: canS, borderColor: '#0f766e', backgroundColor: '#0f766e', borderDash: [2, 3], borderWidth: 2, pointRadius: 2, tension: .2 },
+        { label: '필요한 양', data: needS, borderColor: '#94a3b8', backgroundColor: 'rgba(148,163,184,.15)', borderWidth: 2, pointRadius: 0, stepped: 'middle', fill: true },
+        { label: '작년 같은 시기', data: lyS, borderColor: '#c2410c', backgroundColor: '#c2410c', borderWidth: 1.5, pointRadius: 0, tension: .2 },
+      ],
+    },
+    options: chartOpts({ todayIdx: xs.indexOf(t), fmt: fU }),
+  });
+  renderXmas(p, won); renderMax(p);
+  $('tr-note').textContent = `초록 점선(나갈 수 있는 양) = 최근 4주 같은 요일 실적 × 보정 ${o.bias.toFixed(2)}배 · 회색(필요) = 지금 계약된 캠페인의 하루 필요 · 파란 점선(예상 소진) = 둘 중 작은 값 · 주황 = 작년 같은 요일. 아직 들어오지 않은 캠페인은 필요에 없어서, 날짜가 멀수록 필요가 작게 보여요.`;
+  // 7일 단위 비교 (모두 실제 · 어제까지)
+  const wk = s0 => { let a = 0, n = 0; for (let D = s0; D < s0 + 7; D++) { const v = HV(p, D); if (v) { a += v; n++; } } return { a, n }; };
+  const lwk = s0 => { let a = 0, n = 0; for (let D = s0; D < s0 + 7; D++) { const v = HV(p, lyDay(D)); if (v) { a += v; n++; } } return { a, n }; };
+  const W0 = wk(t - 7), W1 = wk(t - 14), W2 = wk(t - 21), WL = lwk(t - 7);
+  const avg = w => w.n ? w.a / w.n : null;
+  const wrow = (lab, sub, w, base) => `<tr><td><b>${lab}</b><div class="mut" style="font-size:12px">${sub}</div></td><td>${w.n ? fU(w.a) : '—'}</td><td>${w.n ? fU(avg(w)) : '—'}</td><td>${base ? fChg(avg(W0), avg(w)) : '<span class="mut">기준</span>'}</td></tr>`;
+  $('tr-weeks').innerHTML = `<table class="wk"><tr><th>기간 (7일)</th><th>합계</th><th>하루 평균</th><th>최근 7일은 ${tip('최근 7일 하루 평균이 그 기간보다 몇 % 많거나 적은지예요.\n+면 최근이 더 많이 나가고 있어요.')}</th></tr>
+    ${wrow('최근 7일', `${md(t - 7)}~${md(t - 1)}`, W0, false)}${wrow('그 전 7일', `${md(t - 14)}~${md(t - 8)}`, W1, true)}${wrow('2주 전 7일', `${md(t - 21)}~${md(t - 15)}`, W2, true)}${wrow('작년 같은 7일', `${md(lyDay(t - 7))}~${md(lyDay(t - 1))} (작년)`, WL, true)}</table>`;
+  $('tr-next').innerHTML = `<table class="wk"><tr><th>날짜</th><th>필요</th><th>나갈 수 있는 양 ${tip('최근 4주 같은 요일 실적 × 보정\n(오늘은 진행 캠페인 예상 합)')}</th><th>모자람</th><th>작년</th></tr>
+    ${o.days.map(d => `<tr><td>${d.D === t ? '<b>오늘</b> ' : ''}${mdw(d.D)}</td><td>${fN(d.need)}</td><td>${d.can === null ? '<span class="mut">이력 없음</span>' : fN(d.can)}</td><td class="${d.short > 0 ? 'neg' : ''}">${d.short > 0 ? fN(d.short) : '—'}</td><td class="mut">${fN(d.ly)}</td></tr>`).join('')}</table>`;
+  // 상품별 비교
+  const rows = ord.map(q => {
+    const L2 = prodsWithNeed[q] || [], oo = prodOutlook(q, L2);
+    const n7 = sum(oo.days, d => d.need), e7 = sum(oo.days, d => d.exp ?? d.need);
+    return { q, y: histVal(q, t - 1), lw: histVal(q, t - 8), ly: histVal(q, lyDay(t - 1)), n7, e7, s7: sum(oo.days, d => d.short || 0) };
+  }).filter(r => r.n7 > 0 || r.y);
+  $('tr-prods').innerHTML = `<table class="t"><thead><tr><th class="l">상품</th><th>어제 실제</th><th>지난주 같은 요일 대비</th><th>작년 같은 날 대비</th><th>7일 필요</th><th>7일 예상</th><th>7일 달성 예상</th><th>7일 모자람</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="click" data-trprod="${esc(r.q)}"${r.q === p ? ' style="outline:2px solid var(--brand);outline-offset:-2px"' : ''}><td class="l"><b>${esc(r.q)}</b></td><td>${fN(r.y)}</td><td>${fChg(r.y, r.lw)}</td><td>${fChg(r.y, r.ly)}</td><td>${fN(r.n7)}</td><td>${fN(r.e7)}</td><td>${r.n7 ? pbar(r.e7 / r.n7) : '—'}</td><td class="${r.s7 > 0 ? 'neg' : ''}">${r.s7 > 0 ? fN(r.s7) : '—'}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+function chartOpts(x) {
+  return {
+    responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${((x && x.fmt) || fN)(c.parsed.y)}` } } },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => ((x && x.fmt) || fN)(v) }, grid: { color: '#eef1f5' } }, x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 14 } } },
+    ...(x || {}),
+  };
+}
+const todayLine = { id: 'todayLine', afterDraw(ch) { const i = ch.options.todayIdx; if (i === undefined || i < 0) return; const xS = ch.scales.x, yS = ch.scales.y, X = xS.getPixelForValue(i), c = ch.ctx; c.save(); c.strokeStyle = '#111827'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X, yS.top); c.lineTo(X, yS.bottom); c.stroke(); c.setLineDash([]); c.fillStyle = '#111827'; c.font = '600 11px sans-serif'; c.fillText('오늘', X + 4, yS.top + 10); c.restore(); } };
+function drawChart(id, cfg) {
+  if (!window.Chart) return;
+  Chart.defaults.animation.duration = 300;
+  if (V.charts[id]) V.charts[id].destroy();
+  cfg.plugins = [todayLine];
+  V.charts[id] = new Chart($(id), cfg);
+}
+
+// ── 추이: 연말 흐름 ──
+function renderXmas(p, won) {
+  const t = V.t, d0 = new Date(t * DAY), y = d0.getUTCMonth() >= 2 ? d0.getUTCFullYear() : d0.getUTCFullYear() - 1;   // 올해 연말이 들어 있는 해
+  const ly = y - 1, from = dnOf(ly, 12, 1), to = dnOf(ly + 1, 1, 10);
+  const HV = D => won ? histVal(p, D, V.spend) : histVal(p, D), fU = won ? fW : fN;
+  const nov = (yy) => { let s = 0, n = 0; for (let D = dnOf(yy, 11, 1); D <= dnOf(yy, 11, 30); D++) { const v = HV(D); if (v) { s += v; n++; } } return n >= 10 ? s / n : null; };
+  const lyBase = nov(ly), tyBase = nov(y) || (() => { let s = 0, n = 0; for (let D = t - 28; D < t; D++) { const v = HV(D); if (v) { s += v; n++; } } return n ? s / n : null; })();
+  $('tr-xmas-desc').textContent = `${esc(p || '영상 상품 전체')} · 작년 ${ly}.12.1 ~ ${ly + 1}.1.10 · 기준 = 작년 11월 하루 평균 ${fU(lyBase)}`;
+  if (!V.hist || !lyBase) { $('tr-xmas-tbl').innerHTML = '<div class="empty">작년 이력이 없어서 볼 수 없어요</div>'; if (V.charts['tr-xmas']) V.charts['tr-xmas'].destroy(); return; }
+  const xs = []; for (let D = from; D <= to; D++) xs.push(D);
+  const marks = { '12-24': '이브', '12-25': '성탄', '12-31': '12/31', '01-01': '1/1' };
+  drawChart('tr-xmas', { type: 'line', data: { labels: xs.map(D => { const k = isoOf(D).slice(5); return marks[k] ? `${md(D)} ${marks[k]}` : mdw(D); }),
+    datasets: [{ label: '작년 실제', data: xs.map(HV), borderColor: '#c2410c', backgroundColor: '#c2410c', borderWidth: 2, tension: .2,
+      pointRadius: xs.map(D => marks[isoOf(D).slice(5)] ? 5 : 1.5), pointBackgroundColor: xs.map(D => marks[isoOf(D).slice(5)] ? '#111827' : '#c2410c') },
+      { label: '작년 11월 평균', data: xs.map(() => lyBase), borderColor: '#94a3b8', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 }] },
+    options: chartOpts({ fmt: fU }) });
+  const avgOf = f => { let s = 0, n = 0; xs.forEach(D => { if (f(D)) { const v = HV(D); if (v) { s += v; n++; } } }); return n ? s / n : null; };
+  const inDec = D => isoOf(D).slice(5, 7) === '12';
+  const rows = [
+    ['12월 평일 평균', avgOf(D => inDec(D) && wdOf(D) > 0 && wdOf(D) < 6)], ['12월 주말 평균', avgOf(D => inDec(D) && (wdOf(D) === 0 || wdOf(D) === 6))],
+    ['12월 하순(21~31일) 평균', avgOf(D => inDec(D) && +isoOf(D).slice(8) >= 21)],
+    ['12/24 (이브)', HV(dnOf(ly, 12, 24))], ['12/25 (성탄)', HV(dnOf(ly, 12, 25))], ['12/31', HV(dnOf(ly, 12, 31))], ['1/1', HV(dnOf(ly + 1, 1, 1))],
+  ];
+  $('tr-xmas-tbl').innerHTML = `<table class="wk"><tr><th>작년</th><th>하루 노출</th><th>평소 대비 ${tip('작년 그날 ÷ 작년 11월 하루 평균')}</th><th>올해 예상 ${tip(`올해 11월 하루 평균(${fU(tyBase)}) × 평소 대비`)}</th></tr>
+    ${rows.map(([l, v]) => { const x = v && lyBase ? v / lyBase : null; return `<tr><td>${l}</td><td>${fU(v)}</td><td class="${x > 1.05 ? 'pos' : x < 0.95 ? 'neg' : ''}">${x ? x.toFixed(2) + '배' : '—'}</td><td>${x && tyBase ? fU(tyBase * x) : '—'}</td></tr>`; }).join('')}</table>`;
+}
+// ── 추이: 최대 실적 ──
+function renderMax(p) {
+  const t = V.t;
+  if (!V.hist) { $('tr-max').innerHTML = '<div class="empty">실적 이력이 없어요</div>'; $('tr-camps').innerHTML = ''; return; }
+  const prods = V.hist.prods.filter(q => !(V.f.house && q === '하우스(내부)'));
+  const rows = prods.map(q => {
+    let mx = 0, md0 = null, mx30 = 0, s7 = 0, n7 = 0;
+    for (let D = V.hist.min; D < t; D++) { const v = histVal(q, D); if (!v) continue; if (v > mx) { mx = v; md0 = D; } if (D >= t - 30 && v > mx30) mx30 = v; if (D >= t - 7) { s7 += v; n7++; } }
+    return { q, mx, md0, mx30, a7: n7 ? s7 / n7 : 0 };
+  }).filter(r => r.mx > 0).sort((a, b) => b.mx - a.mx);
+  $('tr-max').innerHTML = `<table class="t"><thead><tr><th class="l">상품</th><th>역대 최대 하루 ${tip(`이력 시작(${isoOf(V.hist.min)}) 이후 가장 많이 나간 날`)}</th><th>최근 30일 최대</th><th>최근 7일 평균</th><th>최대 ÷ 평균 ${tip('지금 평소보다 최대 몇 배까지 나가 봤는지예요. 1.3배 이하면 더 늘리기 어려운 상품일 수 있어요.')}</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="click" data-trprod="${esc(r.q)}"${r.q === p ? ' style="outline:2px solid var(--brand);outline-offset:-2px"' : ''}><td class="l"><b>${esc(r.q)}</b></td><td>${fN(r.mx)}<span class="sub">${r.md0 !== null ? isoOf(r.md0) : ''}</span></td><td>${fN(r.mx30)}</td><td>${fN(r.a7)}</td><td>${r.a7 ? (r.mx / r.a7).toFixed(2) + '배' : '—'}</td></tr>`).join('')}</tbody></table>`;
+  const ch = V.chist.filter(c => (!p || c.prod === p || (p === '' && !NONVIDEO.test(c.prod))) && c.max > 0).sort((a, b) => b.max - a.max).slice(0, 12);
+  $('tr-camps').innerHTML = ch.length ? `<table class="t"><thead><tr><th class="l">가장 많이 태운 캠페인 (${esc(p || '영상 전체')})</th><th>최대 하루</th><th>하루 평균</th><th>총 노출 · 금액</th></tr></thead><tbody>
+    ${ch.map(c => `<tr><td class="l name"><span class="nm" title="${esc(c.name)}">${esc(c.name)}</span><span class="sub">${esc(c.prod)} · ${esc(c.first)}~${esc(c.last)} (${c.days}일)</span></td><td><b>${fN(c.max)}</b></td><td>${fN(c.avg)}</td><td>${fN(c.imps)}<span class="sub">${fW(c.spend)}</span></td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">캠페인 이력(캠페인_이력 탭)이 없어요</div>';
+}
+
+// ── 청약·인벤토리 계획 ──
+const PL_RANGES = [['p30', '지난 2주 + 앞으로 30일'], ['month', '이번 달'], ['next', '다음 달'], ['p60', '앞으로 60일']];
+const PL_GRPS = { prod: ['상품', r => r.prod], sec: ['초수', r => r.sec], paid: ['유가·무가', r => r.paid], status: ['진행현황', r => r.status || '미기재'] };
+const PL_SEGS = [
+  ['live', '진행 중', r => r.start !== null && r.start <= V.t && r.end >= V.t],
+  ['soon', '시작 전', r => r.start !== null && r.start > V.t],
+  ['pre', '청약 등록 전', r => /등록\s?전|^1\./.test(r.status) && (r.end === null || r.end >= V.t)],
+  ['issue', '확인 필요', r => r.issues.length > 0 && (r.end === null || r.end >= V.t)],
+  ['all', '전체', () => true],
+];
+function plRange() {
+  const t = V.t, d = new Date(t * DAY), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+  if (V.plRange === 'month') return [dnOf(y, m, 1), dnOf(y, m + 1, 1) - 1];
+  if (V.plRange === 'next') return [dnOf(y, m + 1, 1), dnOf(y, m + 2, 1) - 1];
+  if (V.plRange === 'p60') return [t, t + 59];
+  return [t - 14, t + 30];
+}
+const PAL = ['#1d4ed8', '#0f766e', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#64748b'];
+function renderPlan() {
+  const t = V.t;
+  if (!V.plan) {
+    $('pl-head').className = 'headline warn'; $('pl-head').innerHTML = `<div class="big">청약 데이터(운영마스터파일)를 불러오지 못했어요.</div><div class="small">${esc(V.planErr)}</div>`;
+    ['pl-kpis', 'pl-day', 'pl-sum', 'pl-tbl'].forEach(id => { $(id).innerHTML = ''; }); return;
+  }
+  const R = V.plan.filter(r => passPlan(r)), camps = live(fc());
+  const [a, b] = plRange(), fut = Math.max(a, t);
+  // 요약
+  const days = []; for (let D = fut; D <= b; D++) days.push({ D, v: sum(R, r => planOn(r, D)), cap: capOn(V.f.prod || '*', D) });
+  const avg = days.length ? sum(days, d => d.v) / days.length : 0, peak = days.slice().sort((x, y) => y.v - x.v)[0];
+  const over = days.filter(d => d.cap && d.v > d.cap);
+  const todayPlan = sum(R, r => planOn(r, t)), todayTas = sum(camps, c => c.need);
+  $('pl-head').className = 'headline ' + (over.length > days.length * 0.3 ? 'bad' : over.length ? 'warn' : 'ok');
+  $('pl-head').innerHTML = `<div class="big">${md(fut)}~${md(b)} 청약 계획은 하루 평균 <b>${fN(avg)}</b>, 가장 많은 날은 <b>${peak ? mdw(peak.D) + ' ' + fN(peak.v) : '—'}</b>이에요.
+    ${over.length ? `<span style="color:var(--red)">${over.length}일은 최근 실제로 나간 양보다 계획이 많아요.</span>` : '모든 날이 최근 실제로 나간 양 안에 있어요.'}</div>
+    <div class="small">오늘 청약 계획 ${fN(todayPlan)} vs TAS 오늘 필요 ${fN(todayTas)} ${tip('청약 계획 = 총 예상 노출 ÷ 기간 일수 (날마다 고르게)\nTAS 오늘 필요 = 일예산 기준 (밀린 소진이 더해져요)\nTAS 필요가 훨씬 크면 그동안 덜 나가서 밀린 양이 쌓인 거예요.')} · 운영마스터파일 ${esc(V.planSheet || '')} ${esc(V.planUpdated ? '· ' + V.planUpdated.replace('T', ' ').slice(0, 16) : '')}</div>`;
+  const d0 = new Date(t * DAY), mFrom = dnOf(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1), mTo = dnOf(d0.getUTCFullYear(), d0.getUTCMonth() + 2, 1) - 1;
+  const inM = R.filter(r => r.start !== null && r.start <= mTo && r.end >= mFrom);
+  let mImps = 0, mAmt = 0; inM.forEach(r => { for (let D = Math.max(r.start, mFrom); D <= Math.min(r.end, mTo); D++) { mImps += r.daily; mAmt += r.dailyAmt; } });
+  const pre = R.filter(PL_SEGS[2][2]), iss = R.filter(PL_SEGS[3][2]);
+  $('pl-kpis').innerHTML = [
+    kpi('오늘 청약 계획', fN(todayPlan), `TAS 오늘 필요 ${fN(todayTas)} (${todayPlan ? fP(todayTas / todayPlan) : '—'})`, '운영마스터파일 청약의 오늘 몫 합계\n= 총 예상 노출 ÷ 기간 일수'),
+    kpi('이번 달 청약', fN(mImps), `${fW(mAmt)} · ${inM.length}건`, '이번 달 날짜에 걸친 청약의 이번 달 몫 (노출 · 금액)'),
+    kpi('청약 등록 전', `${pre.length}<small>건</small>`, `하루 ${fN(sum(pre, r => r.daily))} · TAS에 아직 없을 수 있어요`, "진행현황이 '청약 등록전'인 청약이에요. 곧 들어올 수요예요.", null),
+    kpi('확인 필요 청약', `${iss.length}<small>건</small>`, 'CPM·기간이 비어서 계획에서 빠져요', 'CPM 없음 · 시작일/종료일 없음 등\n아래 목록의 ‘확인 필요’에서 볼 수 있어요'),
+  ].join('');
+  // 날짜 조회
+  if (V.plDate === null) V.plDate = t;
+  $('pl-date').value = isoOf(V.plDate);
+  $('pl-dq').innerHTML = [['오늘', t], ['내일', t + 1], ['12/24', dnOf(new Date(t * DAY).getUTCFullYear(), 12, 24)], ['12/31', dnOf(new Date(t * DAY).getUTCFullYear(), 12, 31)]].map(([l, D]) => `<button data-pldate="${D}" class="${V.plDate === D ? 'on' : ''}">${l}</button>`).join('');
+  renderPlanDay();
+  // 그래프
+  $('pl-grp').innerHTML = Object.keys(PL_GRPS).map(k => `<option value="${k}"${k === V.plGrp ? ' selected' : ''}>${PL_GRPS[k][0]}</option>`).join('');
+  $('pl-range').innerHTML = PL_RANGES.map(([k, l]) => `<button data-plrange="${k}" class="${V.plRange === k ? 'on' : ''}">${l}</button>`).join('');
+  const G = PL_GRPS[V.plGrp][1], tot = {}; R.forEach(r => { tot[G(r)] = (tot[G(r)] || 0) + r.daily; });
+  const keys = Object.keys(tot).sort((x, y) => tot[y] - tot[x]), top = keys.slice(0, 7), rest = keys.slice(7);
+  const xs = []; for (let D = a; D <= b; D++) xs.push(D);
+  const ds = top.map((k, i) => ({ type: 'bar', label: k, data: xs.map(D => sum(R.filter(r => G(r) === k), r => planOn(r, D))), backgroundColor: PAL[i % PAL.length], stack: 'p' }));
+  if (rest.length) ds.push({ type: 'bar', label: '그 외', data: xs.map(D => sum(R.filter(r => rest.includes(G(r))), r => planOn(r, D))), backgroundColor: '#cbd5e1', stack: 'p' });
+  const canFilter = !V.f.sec && !V.f.paid && !V.f.q, P0 = V.f.prod || '*';
+  if (canFilter && V.hist) {
+    ds.push({ type: 'line', label: '실제 나간 양', data: xs.map(D => D < t ? histVal(P0, D) : null), borderColor: '#111827', backgroundColor: '#111827', borderWidth: 2.5, pointRadius: 1.5, tension: .2 });
+    ds.push({ type: 'line', label: '나갈 수 있는 양', data: xs.map(D => D >= t ? capOn(P0, D) : null), borderColor: '#111827', borderDash: [5, 4], borderWidth: 2, pointRadius: 0, tension: .2 });
+  }
+  drawChart('pl-chart', { data: { labels: xs.map(D => (D === t ? '오늘 ' : '') + mdw(D)), datasets: ds },
+    options: { ...chartOpts({ todayIdx: xs.indexOf(t) }), plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 12, font: { size: 12 } } }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fN(c.parsed.y)}` } } },
+      scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 16 } }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => fN(v) }, grid: { color: '#eef1f5' } } } } });
+  $('pl-note').textContent = canFilter ? '검은 실선 = 실제 나간 양(어제까지) · 검은 점선 = 나갈 수 있는 양(최근 4주 같은 요일 실적 × 보정, 4주 넘게 먼 날은 작년 흐름 반영). 막대가 점선 위로 올라가면 그날은 청약이 실제 소진 능력보다 많아요.'
+    : '초수·유가·검색 필터는 실제 이력에 없는 구분이라 실제 선은 숨겼어요. 막대(청약 계획)만 필터가 적용돼요.';
+  // 묶음별
+  const lastWk = []; for (let D = t - 7; D < t; D++) lastWk.push(D);
+  const next7 = []; for (let D = t; D < t + 7; D++) next7.push(D);
+  $('pl-sum-desc').textContent = `${PL_GRPS[V.plGrp][0]}별 · 앞으로 7일 하루 평균 기준`;
+  const grpRows = keys.map(k => {
+    const L = R.filter(r => G(r) === k), cs = V.plGrp === 'status' ? null : camps.filter(c => (V.plGrp === 'prod' ? c.prod : V.plGrp === 'sec' ? c.sec : c.paid) === k);
+    const p7 = sum(next7, D => sum(L, r => planOn(r, D))) / 7;
+    const act = V.plGrp === 'prod' && V.hist ? sum(lastWk, D => histVal(k, D) || 0) / 7 : null;
+    const cap = V.plGrp === 'prod' && V.hist ? sum(next7, D => capOn(k, D) || 0) / 7 : null;
+    let inR = 0; L.forEach(r => { for (let D = Math.max(r.start ?? 1e9, a); D <= Math.min(r.end ?? -1, b); D++) inR += r.daily; });
+    return { k, n: L.length, today: sum(L, r => planOn(r, t)), tas: cs ? sum(cs, c => c.need) : null, p7, act, cap, inR };
+  });
+  $('pl-sum').innerHTML = `<table class="t"><thead><tr><th class="l">${PL_GRPS[V.plGrp][0]}</th><th>청약</th><th>오늘 계획</th><th>TAS 오늘 필요 ${tip('밀린 소진이 더해진 오늘 필요 (진행 중 캠페인)')}</th><th>앞으로 7일 계획 (하루)</th><th>최근 7일 실제 (하루)</th><th>나갈 수 있는 양 (하루) ${tip('최근 4주 같은 요일 실적 × 보정')}</th><th>여유·부족 ${tip('나갈 수 있는 양 − 앞으로 7일 계획')}</th><th>고른 기간 계획 합</th></tr></thead><tbody>
+    ${grpRows.map(r => { const gap = r.cap !== null && r.cap ? r.cap - r.p7 : null; return `<tr><td class="l"><b>${esc(r.k)}</b></td><td>${r.n}건</td><td>${fN(r.today)}</td><td>${r.tas === null ? '<span class="mut">—</span>' : fN(r.tas)}</td><td><b>${fN(r.p7)}</b></td><td>${r.act === null ? '<span class="mut">—</span>' : fN(r.act)}</td><td>${r.cap === null || !r.cap ? '<span class="mut">—</span>' : fN(r.cap)}</td><td class="${gap === null ? '' : gap < 0 ? 'neg' : 'pos'}">${gap === null ? '<span class="mut">—</span>' : (gap < 0 ? '부족 ' : '여유 ') + fN(Math.abs(gap))}</td><td>${fN(r.inR)}</td></tr>`; }).join('')}
+  </tbody><tfoot><tr><td class="l">합계</td><td>${R.length}건</td><td>${fN(sum(grpRows, r => r.today))}</td><td>${fN(todayTas)}</td><td>${fN(sum(grpRows, r => r.p7))}</td><td></td><td></td><td></td><td>${fN(sum(grpRows, r => r.inR))}</td></tr></tfoot></table>`;
+  // 청약 목록
+  $('pl-seg').innerHTML = PL_SEGS.map(([k, l, f]) => `<button data-plseg="${k}" class="${V.plSeg === k ? 'on' : ''}">${l}<span class="c">${R.filter(f).length}</span></button>`).join('');
+  const seg = PL_SEGS.find(x => x[0] === V.plSeg) || PL_SEGS[0], L = R.filter(seg[2]);
+  const COLS = [
+    { k: 'status', l: '진행현황', c: 'l', v: r => r.status, h: r => `<span class="tag">${esc(r.status || '미기재')}</span>` },
+    { k: 'name', l: '광고주 · 브랜드', c: 'l name', v: r => r.name, h: r => `<span class="nm" title="${esc(r.small)}">${esc(r.name)}</span><span class="sub"><span class="tag">${esc(r.prod)}</span><span class="tag">${esc(r.sec)}</span>${r.paid !== '유가' ? '<span class="tag free">무가</span>' : ''}${esc(r.small)}</span>` },
+    { k: 'target', l: '타겟', c: 'l', v: r => r.target, h: r => esc(r.target || '—') },
+    { k: 'start', l: '기간', v: r => r.start ?? 1e9, h: r => r.start === null ? '—' : `${md(r.start)}~${md(r.end)}<span class="sub">${r.span}일</span>` },
+    { k: 'daily', l: '하루 노출', v: r => r.daily, h: r => `<b>${fN(r.daily)}</b><span class="sub">${fW(r.dailyAmt)}</span>` },
+    { k: 'imps', l: '총 노출', v: r => r.imps, h: r => fN(r.imps) },
+    { k: 'amt', l: '청약 금액', v: r => r.amt, h: r => fW(r.amt) },
+    { k: 'cpm', l: 'CPM', v: r => r.cpm || 0, h: r => r.cpm ? r.cpm.toLocaleString('ko-KR') : (r.cpd ? 'CPD' : '—') },
+    { k: 'issue', l: '확인', c: 'l', v: r => r.issues.length, h: r => r.issues.length ? `<span class="neg">${esc(r.issues.join(' · '))}</span>` : '' },
+  ];
+  const st = V.plSort, col = COLS.find(c => c.k === st.k) || COLS[4];
+  L.sort((x, y) => { const p1 = col.v(x), p2 = col.v(y); return (typeof p1 === 'string' ? p1.localeCompare(p2) : p1 - p2) * st.d; });
+  $('pl-tbl').innerHTML = L.length ? `<table class="t"><thead><tr>${COLS.map(c => `<th class="sortable ${c.c && c.c.includes('l') ? 'l' : ''}" data-plsort="${c.k}">${c.l}${st.k === c.k ? `<span class="arr">${st.d < 0 ? '▼' : '▲'}</span>` : ''}</th>`).join('')}</tr></thead>
+    <tbody>${L.slice(0, 400).map(r => `<tr>${COLS.map(c => `<td class="${c.c || ''}">${c.h(r)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td class="l">합계</td><td class="l">${L.length}건</td><td></td><td></td><td>${fN(sum(L, r => r.daily))}</td><td>${fN(sum(L, r => r.imps))}</td><td>${fW(sum(L, r => r.amt))}</td><td></td><td></td></tr></tfoot></table>${L.length > 400 ? '<p class="note-line" style="padding:0 14px 10px">앞 400건만 보여요. 필터로 좁혀 보세요.</p>' : ''}` : '<div class="empty">해당하는 청약이 없어요</div>';
+}
+function renderPlanDay() {
+  const t = V.t, D = V.plDate, R = V.plan.filter(r => passPlan(r, 'prod')), camps = V.camps.filter(c => passF(c, 'prod'));
+  const prods = Array.from(new Set(R.filter(r => planOn(r, D) > 0).map(r => r.prod).concat(camps.filter(c => needOn(c, D) > 0).map(c => c.prod)))).filter(p => !V.f.prod || p === V.f.prod);
+  const rows = prods.map(p => {
+    const L = R.filter(r => r.prod === p && planOn(r, D) > 0), cs = camps.filter(c => c.prod === p);
+    const plan = sum(L, r => planOn(r, D)), amt = sum(L, r => planAmtOn(r, D));
+    const tas = D >= t ? sum(cs, c => needOn(c, D)) : null, act = D < t ? histVal(p, D) : null, cap = D >= t ? (D === t ? sum(live(cs), c => c.todayExp || 0) : capOn(p, D)) : null;
+    const top = L.slice().sort((x, y) => planOn(y, D) - planOn(x, D))[0];
+    return { p, n: L.length, plan, amt, tas, act, cap, top };
+  }).sort((x, y) => Math.max(y.plan, y.tas || 0) - Math.max(x.plan, x.tas || 0));
+  const past = D < t;
+  $('pl-day').innerHTML = rows.length ? `<table class="t"><thead><tr><th class="l">${mdw(D)} · 상품</th><th>청약</th><th>청약 기준 필요 ${tip('그날 걸친 청약의 하루 몫 합')}</th><th>${past ? '실제 나간 양' : 'TAS 기준 필요'} ${tip(past ? 'TAS 실적 (상품_일별)' : '진행·예정 캠페인의 그날 필요 (밀린 소진 포함)')}</th><th>${past ? '' : '나갈 수 있는 양'}</th><th class="l">가장 큰 청약</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="l"><b>${esc(r.p)}</b></td><td>${r.n}건</td><td><b>${fN(r.plan)}</b><span class="sub">${fW(r.amt)}</span></td><td>${past ? fN(r.act) : fN(r.tas)}</td><td>${past ? '' : r.cap ? `${fN(r.cap)}${Math.max(r.plan, r.tas || 0) > r.cap ? ' <span class="neg">부족</span>' : ''}` : '<span class="mut">—</span>'}</td><td class="l">${r.top ? `${esc(r.top.name)} <span class="mut">${fN(planOn(r.top, D))}</span>` : ''}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td class="l">합계</td><td>${sum(rows, r => r.n)}건</td><td>${fN(sum(rows, r => r.plan))}<span class="sub">${fW(sum(rows, r => r.amt))}</span></td><td>${past ? fN(sum(rows, r => r.act || 0)) : fN(sum(rows, r => r.tas || 0))}</td><td></td><td></td></tr></tfoot></table>`
+    : `<div class="empty">${mdw(D)}에 걸친 청약·캠페인이 없어요</div>`;
+}
+
+// ── 소진 가능 여부 ──
+function renderSim() {
+  const t = V.t, prods = Array.from(new Set(V.camps.map(c => c.prod).concat(V.hist ? V.hist.prods : []))).filter(p => p !== '하우스(내부)' && p !== '기타');
+  prods.sort((a, b) => (NONVIDEO.test(a) - NONVIDEO.test(b)) || (histVal(b, t - 1) || 0) - (histVal(a, t - 1) || 0));
+  if (!V.sim) V.sim = { prod: prods.includes('TOP20') ? 'TOP20' : prods[0], from: t + 7, to: t + 37, amt: 100000000, cpm: null, tgt: '' };
+  const S = V.sim;
+  $('sm-prod').innerHTML = prods.map(p => `<option${p === S.prod ? ' selected' : ''}>${esc(p)}</option>`).join('');
+  $('sm-from').value = isoOf(S.from); $('sm-to').value = isoOf(S.to);
+  $('sm-amt').value = S.amt ? S.amt.toLocaleString('ko-KR') : ''; $('sm-cpm').value = S.cpm ? S.cpm.toLocaleString('ko-KR') : ''; $('sm-tgt').value = S.tgt;
+  simRun();
+}
+function simRead() {
+  const n = id => toN($(id).value);
+  V.sim = { prod: $('sm-prod').value, from: dnIso($('sm-from').value) ?? V.t, to: dnIso($('sm-to').value) ?? V.t, amt: n('sm-amt') || 0, cpm: n('sm-cpm') || null, tgt: $('sm-tgt').value.trim() };
+}
+function simRun() {
+  const S = V.sim, t = V.t, p = S.prod;
+  if (S.to < S.from) { $('sm-out').innerHTML = '<div class="err">종료일이 시작일보다 빨라요.</div>'; return; }
+  const cpms = V.camps.filter(c => c.prod === p && c.cpm && !c.bonus).map(c => c.cpm).sort((a, b) => a - b);
+  const cpm = S.cpm || (cpms.length ? cpms[Math.floor(cpms.length / 2)] : null);
+  if (!cpm) { $('sm-out').innerHTML = '<div class="err">이 상품의 CPM을 알 수 없어요. CPM을 직접 넣어 주세요.</div>'; return; }
+  const days = S.to - S.from + 1, total = S.amt / cpm * 1000, need = total / days;
+  const dm = demoOf(S.tgt), pr = V.dprod[p] && V.dprod[p].tot ? V.dprod[p] : V.dprod['전체(영상)'];
+  const share = dm && pr && pr.tot ? Math.max(0.02, sum(dm.cells, k => pr.cells[k] || 0) / pr.tot) : 1;
+  const camps = V.camps.filter(c => c.prod === p), plan = V.plan ? V.plan.filter(r => r.prod === p) : [];
+  const rows = []; for (let D = S.from; D <= S.to; D++) {
+    const cap = D === t ? null : capOn(p, D);
+    const tas = sum(camps, c => needOn(c, D)), pl = sum(plan, r => planOn(r, D)), dem = Math.max(tas, pl);
+    const room = cap === null ? null : Math.max(0, cap - dem);
+    rows.push({ D, cap, tas, pl, dem, room, use: room === null ? null : room * share });
+  }
+  const ok = rows.filter(r => r.use !== null);
+  if (!ok.length) { $('sm-out').innerHTML = '<div class="err">이 상품은 실적 이력이 없어서 판정할 수 없어요.</div>'; return; }
+  const useAvg = sum(ok, r => r.use) / ok.length;
+  const shortDays = ok.filter(r => r.use < need).length, fullDays = ok.filter(r => r.cap !== null && r.dem >= r.cap).length;
+  const cover = sum(ok, r => Math.min(need, r.use)) / (need * ok.length);   // 날마다 여유 안에서 채울 수 있는 비율
+  const expAmt = S.amt * cover;
+  const maxAmt = sum(ok, r => r.use) * cpm / 1000 * (days / ok.length);
+  let mx = 0, mxD = null; if (V.hist) for (let D = V.hist.min; D < t; D++) { const v = histVal(p, D); if (v > mx) { mx = v; mxD = D; } }
+  const peakTotal = Math.max(...rows.map(r => r.dem)) + need;
+  const best = V.chist.filter(c => c.prod === p).sort((a, b) => b.max - a.max)[0];
+  const lv = cover >= 0.97 && shortDays <= Math.ceil(ok.length * 0.1) ? 'green' : cover >= 0.85 ? 'orange' : 'red';
+  const head = { green: '✅ 가능해요', orange: '⚠️ 빠듯해요', red: '❌ 어려워요' }[lv];
+  const why = `하루 ${fN(need)}이 필요해요. 기존 캠페인을 빼고 남는 여유로는 목표의 <b>${fP(cover)}</b>(약 ${fW(expAmt)})까지 나갈 것 같아요. `
+    + (shortDays ? `${ok.length}일 중 <b>${shortDays}일</b>은 여유가 하루 필요보다 작아요.` : '모든 날 여유가 충분해요.')
+    + (fullDays ? ` 그중 ${fullDays}일은 기존 캠페인만으로도 이미 나갈 수 있는 양을 넘었어요.` : '');
+  $('sm-out').innerHTML = `<div class="verdict ${lv}"><div class="v1">${head} — ${esc(p)} ${md(S.from)}~${md(S.to)} (${days}일) · ${fW(S.amt)}</div>
+    <div class="v2">${why}</div>
+    <div class="v2">👉 이 기간에 이 상품${dm ? `(${esc(dm.code)})` : ''}으로 넣을 수 있는 금액은 <b>최대 약 ${fW(maxAmt)}</b>이에요${lv === 'red' ? ' → 기간을 늘리거나, 타겟을 넓히거나, 다른 상품으로 나누는 걸 검토하세요' : ''}.</div></div>
+  <div class="kpis">
+    ${kpi('총 노출 · 하루 필요', fN(total), `하루 ${fN(need)} · CPM ${cpm.toLocaleString('ko-KR')}원${S.cpm ? '' : ' (진행 캠페인 중간값)'}`, '금액 ÷ CPM × 1,000 = 총 노출\n÷ 기간 일수 = 하루 필요')}
+    ${kpi('예상 소진', `${fP(cover)}<small>${fW(expAmt)}</small>`, `하루 평균 여유 ${fN(useAvg)}${dm ? ` · 타겟 ${esc(dm.code)} 비중 ${fP(share)}` : ''}`, '날마다 min(하루 필요, 여유)를 더한 값 ÷ 총 노출\n여유 = 나갈 수 있는 양 − 기존 수요 (TAS 필요와 청약 계획 중 큰 값)\n타겟이 있으면 그 성연령이 실제로 나간 비중만큼만 써요\n판정: 97% 이상(모자란 날 10% 이하) 가능 · 85% 이상 빠듯 · 그 아래 어려움')}
+    ${kpi('모자라는 날', `${shortDays}<small>일 / ${ok.length}일</small>`, shortDays ? '아래 표의 빨간 날' : '모자라는 날 없음', '하루 여유가 하루 필요보다 작은 날')}
+    ${kpi('역대 최대 하루', fN(mx), mxD !== null ? `${isoOf(mxD)} · 이 기간 최대 수요+신규 ${fN(peakTotal)} (${mx ? fP(peakTotal / mx) : '—'})` : '', '이 상품이 지금까지 하루에 가장 많이 나간 날이에요.\n기존 수요 + 신규가 이걸 넘으면 실제로 나가 본 적 없는 양이에요.')}
+  </div>
+  ${best ? `<p class="note-line" style="margin:-6px 0 12px">참고: 이 상품에서 가장 많이 태운 캠페인은 <b>${esc(best.name)}</b> — 하루 최대 ${fN(best.max)}, 하루 평균 ${fN(best.avg)}, 총 ${fW(best.spend)} (${esc(best.first)}~${esc(best.last)})</p>` : ''}
+  <div class="card"><div class="card-h"><h3>날짜별 여유</h3><span class="sp"></span><div class="legend"><span><i style="background:#cbd5e1"></i>기존 수요</span><span><i style="background:#1d4ed8"></i>신규 필요</span><span><i class="dline" style="border-color:#111827"></i>나갈 수 있는 양</span></div></div>
+    <div class="card-b"><div class="chartbox sm"><canvas id="sm-chart"></canvas></div></div>
+    <div class="card-b flush"><div class="tbl-wrap" style="max-height:360px"><table class="t"><thead><tr><th class="l">날짜</th><th>나갈 수 있는 양</th><th>TAS 필요</th><th>청약 계획</th><th>여유${dm ? ' (타겟 비중 반영)' : ''}</th><th>신규 하루 필요</th><th>판정</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="l">${mdw(r.D)}</td><td>${r.cap === null ? '<span class="mut">오늘</span>' : fN(r.cap)}</td><td>${fN(r.tas)}</td><td>${fN(r.pl)}</td><td>${r.use === null ? '—' : fN(r.use)}</td><td>${fN(need)}</td><td>${r.use === null ? '' : r.use >= need ? '<span class="pos">충분</span>' : `<span class="neg">${fN(need - r.use)} 부족</span>`}</td></tr>`).join('')}
+    </tbody></table></div></div></div>
+  <p class="note-line">나갈 수 있는 양 = 최근 4주 같은 요일 실적 × 최근 14일 보정 (4주 넘게 먼 날은 작년 같은 때 흐름을 곱해요). 빈 슬롯 기준 가용 인벤토리는 실제보다 크게 잡혀서 쓰지 않아요.</p>`;
+  drawChart('sm-chart', { data: { labels: rows.map(r => mdw(r.D)), datasets: [
+    { type: 'bar', label: '기존 수요', data: rows.map(r => r.dem), backgroundColor: '#cbd5e1', stack: 's' },
+    { type: 'bar', label: '신규 필요', data: rows.map(() => need), backgroundColor: '#1d4ed8', stack: 's' },
+    { type: 'line', label: '나갈 수 있는 양', data: rows.map(r => r.cap), borderColor: '#111827', borderDash: [5, 4], borderWidth: 2, pointRadius: 0 }] },
+    options: { ...chartOpts(), scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => fN(v) }, grid: { color: '#eef1f5' } } } } });
+}
+
+// ── 성연령 분포 ──
+function renderDemo() {
+  const t = V.t, mode = V.dmMode, basis = V.plan ? V.dmBasis : 'tas';
+  $('dm-basis').innerHTML = [['tas', '오늘 필요 (TAS)'], ['plan', '앞으로 7일 청약 계획']].map(([k, l]) => `<button data-dmbasis="${k}" class="${basis === k ? 'on' : ''}"${k === 'plan' && !V.plan ? ' disabled' : ''}>${l}</button>`).join('');
+  $('dm-mode').innerHTML = [['actual', '실제 나간 비율로 나누기'], ['even', '타겟 칸에 고르게']].map(([k, l]) => `<button data-dmmode="${k}" class="${mode === k ? 'on' : ''}" data-tip="${k === 'actual' ? '캠페인이 지금까지 실제로 나간 성연령 비율대로 나눠요.\n실적이 적으면(3만 미만) 같은 상품의 비율을 타겟 칸 안에서 써요.' : '하루 필요를 노리는 칸 수로 똑같이 나눠요.\n예) MF2039(8칸)가 하루 80이면 칸마다 10'}">${l}</button>`).join('');
+  // 항목: 영상만 (비영상은 성연령 타겟과 관계가 적어요)
+  const items = basis === 'tas'
+    ? live(fc()).filter(c => c.sec !== '비영상').map(c => ({ v: c.need, demo: c.demo, prod: c.prod, id: c.id, label: c.name, sub: `${c.prod} · ${c.sec}${c.demo ? ' · ' + c.demo.code : ''}`, key: c.key }))
+    : V.plan.filter(r => passPlan(r) && r.sec !== '비영상').map(r => { let n = 0; for (let D = t; D < t + 7; D++) n += planOn(r, D); return { v: n / 7, demo: r.demo, prod: r.prod, id: null, label: r.name, sub: `${r.prod} · ${r.sec}${r.demo ? ' · ' + r.demo.code : ''}` }; }).filter(x => x.v > 0);
+  const cell = {}, out = { v: 0 }, by = {}; CELLS.forEach(k => { cell[k] = 0; by[k] = []; });
+  items.forEach(it => { const s0 = splitDemo(it.v, it.demo, it.prod, it.id, mode); out.v += s0.out; Object.keys(s0.cells).forEach(k => { cell[k] += s0.cells[k]; by[k].push({ ...it, part: s0.cells[k] }); }); });
+  const totIn = sum(CELLS, k => cell[k]);
+  const pr = V.dprod[V.f.prod] && V.dprod[V.f.prod].tot ? V.dprod[V.f.prod] : V.dprod['전체(영상)'];
+  const prIn = pr ? sum(CELLS, k => pr.cells[k] || 0) : 0;
+  const shareN = k => totIn ? cell[k] / totIn : 0, shareA = k => prIn ? (pr.cells[k] || 0) / prIn : null;
+  const crowd = k => { const a = shareA(k); return a ? shareN(k) / a : null; };
+  const mxV = Math.max(1, ...CELLS.map(k => cell[k]));
+  const cand = CELLS.filter(k => shareN(k) >= 0.03 && crowd(k) !== null).sort((a, b) => crowd(b) - crowd(a));
+  const w = cand[0];
+  $('dm-head').className = 'headline ' + (w && crowd(w) >= 1.5 ? 'bad' : w && crowd(w) >= 1.2 ? 'warn' : 'ok');
+  $('dm-head').innerHTML = w ? `<div class="big">가장 몰린 칸은 <b>${cellLab(w)}세</b>예요: 필요 비중 ${fP(shareN(w))} vs 실제로 나가는 비중 ${fP(shareA(w))} → <b>${crowd(w).toFixed(1)}배</b> 몰려 있어요.</div>
+    <div class="small">${basis === 'tas' ? '진행 중 영상 캠페인의 오늘 필요' : '앞으로 7일 청약 계획(하루 평균)'} ${fN(totIn + out.v)}을 성별×연령으로 나눴어요 · 1.2배 넘으면 그 칸은 경쟁이 심해서 미소진이 나기 쉬워요.</div>`
+    : '<div class="big">성연령으로 나눌 캠페인이 없어요.</div>';
+  const bg = (v, mx) => `background:rgba(29,78,216,${(0.06 + 0.6 * v / mx).toFixed(2)});color:${v / mx > 0.55 ? '#fff' : 'var(--text)'}`;
+  const cBg = x => x === null ? '' : x >= 1.5 ? 'background:var(--red-bg);color:var(--red)' : x >= 1.2 ? 'background:var(--orange-bg);color:var(--orange)' : x <= 0.8 ? 'background:var(--green-bg);color:var(--green)' : 'background:var(--gray-bg)';
+  const head = `<tr><th></th>${BANDS.map(b => `<th>${b}-${b + 4}</th>`).join('')}</tr>`;
+  $('dm-grid').innerHTML = `<div class="dm-cap">하루 필요 노출 (칸 안 숫자 = 노출 · 비중)</div>
+    <table class="dm-grid">${head}${['F', 'M'].map(g => `<tr><th>${g === 'F' ? '여' : '남'}</th>${BANDS.map(b => { const k = g + b; return `<td data-dmcell="${k}" class="${V.dmCell === k ? 'on' : ''}" style="${bg(cell[k], mxV)}"><b>${fN(cell[k])}</b><small>${fP(shareN(k))}</small></td>`; }).join('')}</tr>`).join('')}</table>
+    <div class="dm-cap">몰림 정도 = 필요 비중 ÷ 실제로 나가는 비중 ${tip(`실제로 나가는 비중 = ${V.f.prod && V.dprod[V.f.prod] ? V.f.prod : '영상 전체'} 최근 실적의 성연령 비율 (상품_성연령 탭)\n1.5배 이상 빨강 · 1.2배 이상 주황 · 0.8배 이하 초록(여유)`)}</div>
+    <table class="dm-grid">${head}${['F', 'M'].map(g => `<tr><th>${g === 'F' ? '여' : '남'}</th>${BANDS.map(b => { const k = g + b, x = crowd(k); return `<td data-dmcell="${k}" class="${V.dmCell === k ? 'on' : ''}" style="${cBg(x)}"><b>${x === null ? '—' : x.toFixed(2) + '배'}</b><small>실제 ${fP(shareA(k))}</small></td>`; }).join('')}</tr>`).join('')}</table>`;
+  $('dm-note').textContent = `${mode === 'actual' ? '실제 나간 비율로 나눴어요' : '타겟 칸에 고르게 나눴어요'} · 20~59세 밖이나 성연령 미상으로 나가는 몫 ${fN(out.v)}은 칸에서 빠져요 · 비영상(배너·일시정지 등)은 빼고 봐요.`;
+  if (V.dmCell && by[V.dmCell]) {
+    const L = by[V.dmCell].sort((a, b) => b.part - a.part);
+    $('dm-list-h').textContent = `${cellLab(V.dmCell)}세 칸을 노리는 ${basis === 'tas' ? '캠페인' : '청약'} ${L.length}개 (이 칸 몫이 큰 순서)`;
+    $('dm-list').innerHTML = `<table class="t"><thead><tr><th class="l">${basis === 'tas' ? '캠페인' : '청약'}</th><th>이 칸 몫 (하루)</th><th>전체 하루 필요</th><th>이 칸 비중</th></tr></thead><tbody>
+      ${L.slice(0, 80).map(x => `<tr${x.key ? ` class="click" data-camp="${esc(x.key)}"` : ''}><td class="l name"><span class="nm">${esc(x.label)}</span><span class="sub">${esc(x.sub)}</span></td><td><b>${fN(x.part)}</b></td><td>${fN(x.v)}</td><td>${fP(x.part / x.v)}</td></tr>`).join('')}</tbody></table>`;
+  } else { $('dm-list-h').textContent = '위 표에서 칸을 누르면 그 칸을 노리는 캠페인이 나와요'; $('dm-list').innerHTML = ''; }
+}
+
+// ── 6. 데이터 점검 ──
+function renderCheck() {
+  const L = V.checks, bad = L.filter(x => x.lv === 'bad'), warn = L.filter(x => x.lv === 'warn');
+  $('chk-head').className = 'headline ' + (bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
+  $('chk-head').innerHTML = `<div class="big">${bad.length ? `❗ 숫자를 그대로 믿기 어려운 문제가 ${bad.length}건 있어요.` : warn.length ? `확인하면 좋은 항목이 ${warn.length}건 있어요. 나머지는 정상이에요.` : '✅ 모든 점검을 통과했어요. 숫자를 믿고 써도 돼요.'}</div>
+    <div class="small">빨강은 숫자가 틀릴 수 있는 문제, 주황은 일부 캠페인만 영향을 받는 항목이에요.</div>`;
+  const icon = { ok: '<span class="dot ok"></span>', warn: '<span class="dot warn"></span>', bad: '<span class="dot bad"></span>', info: '<span class="dot off"></span>' };
+  const ord = { bad: 0, warn: 1, info: 2, ok: 3 };
+  $('chk-list').innerHTML = L.slice().sort((a, b) => ord[a.lv] - ord[b.lv]).map((x, i) => `<div class="chk-item" data-chk="${i}">
+    <div class="chk-row"><div style="padding-top:6px">${icon[x.lv]}</div><div><div class="ttl">${esc(x.ttl)}</div><div class="msg">${esc(x.msg)}</div></div>
+    <div class="res" style="color:${x.lv === 'bad' ? 'var(--red)' : x.lv === 'warn' ? 'var(--orange)' : x.lv === 'ok' ? 'var(--green)' : 'var(--muted)'}">${esc(x.res)}${x.detail ? ' ▾' : ''}</div></div>
+    ${x.detail ? `<div class="chk-detail">${x.detail}</div>` : ''}</div>`).join('');
+}
+
+// ── 캠페인 상세 (서랍) ──
+function openCamp(key) {
+  const c = V.camps.find(x => x.key === key); if (!c) return;
+  const t = V.t;
+  $('dr-sig').innerHTML = sigHtml(c);
+  $('dr-title').textContent = c.name;
+  $('dr-sub').innerHTML = `${tagsHtml(c)}<div style="margin-top:4px;font-size:12px">${esc(c.camp)} · ID ${esc(c.id)}</div>`;
+  const box = c.sig === 'gray' ? '' : `<div class="box ${c.sig}"><div class="t1">${esc(c.why || '')}</div>${c.todo ? `<div class="t2">👉 ${esc(c.todo)}</div>` : ''}</div>`;
+  const f = (lab, val, sub) => `<div class="fact"><div class="lab">${lab}</div><div class="val">${val}<small>${sub || ''}</small></div></div>`;
+  const facts = `<div class="facts">
+    ${f('오늘 필요', fN(c.need), c.useBud ? 'TAS 일예산 기준' : '남은 목표 ÷ 남은 날')}
+    ${f(`지금까지 (${V.asOfLabel})`, c.phase === 'live' ? fN(c.todayImps) : '—', c.cpm && c.todayImps ? fW(c.todayImps * c.cpm / 1000) : '')}
+    ${f('오늘 예상', c.todayExp !== null ? `${fN(c.todayExp)} · ${fP(c.todayRate)}` : '—', c.early ? '이른 시각 · 최근 소진율로 추정' : '')}
+    ${f('어제', c.yday !== null ? fN(c.yday) : '—', c.yday !== null && c.need ? `오늘 필요의 ${fP(c.yday / c.need)}` : '')}
+    ${f('최근 3일 하루 평균', fN(c.recent3), c.fr7 !== null ? `최근 7일 소진율 ${fP(c.fr7)}` : '')}
+    ${f('기간 예상 달성', fP(c.periodRate), c.periodShort ? `${fN(c.periodShort)} 모자람` : '')}
+    ${f('총 목표', fN(c.T), fW(c.budget))}
+    ${f('지금까지 누적', fN(c.delivered), `노출 진행 ${fP(c.impRate)} · 기간 ${fP(c.elapsed)}`)}
+    ${f('기간', c.start !== null ? `${md(c.start)}~${md(c.end)}` : '—', c.daysLeft !== null ? `남은 ${c.daysLeft}일 (오늘 포함)` : '')}
+    ${f('CPM', c.cpm ? c.cpm.toLocaleString('ko-KR') + '원' : '—', c.dailyBudget ? `일예산 ${fW(c.dailyBudget)}` : '일예산 없음')}
+    ${f('우선순위', c.priority ?? '—', '')}
+    ${f('타겟', esc(c.target), '')}
+  </div>`;
+  $('dr-body').innerHTML = box + facts + `<div class="card"><div class="card-h"><h3>최근 14일 + 남은 기간</h3><span class="sp"></span>
+    <div class="legend"><span><i style="background:#1d4ed8"></i>실제</span><span><i style="background:#93c5fd"></i>오늘 예상</span><span><i class="line" style="background:#111827"></i>필요</span></div></div>
+    <div class="card-b"><div class="chartbox sm"><canvas id="dr-chart"></canvas></div><p class="note-line">막대가 검은 선에 못 미치는 날이 미소진이 난 날이에요.</p></div></div>
+    ${demoBox(c)}
+    ${c.issues.length ? `<div class="box orange"><div class="t1">데이터 확인 필요</div><div class="t2">${esc(c.issues.join(' · '))}</div></div>` : ''}`;
+  $('drawer').classList.add('on'); $('dr-bg').classList.add('on'); $('drawer').setAttribute('aria-hidden', 'false');
+  const from = Math.max(c.start ?? t, t - 14), to = Math.min(c.end ?? t, t + 7), xs = [];
+  for (let D = from; D <= to; D++) xs.push(D);
+  drawChart('dr-chart', {
+    data: {
+      labels: xs.map(D => (D === t ? '오늘 ' : '') + mdw(D)),
+      datasets: [
+        { type: 'bar', label: '실제', data: xs.map(D => D <= t ? (c.impsBy[D] || 0) : null), backgroundColor: xs.map(D => D === t ? '#1d4ed8' : '#1d4ed8'), stack: 's' },
+        { type: 'bar', label: '오늘 남은 예상', data: xs.map(D => D === t && c.todayExp ? Math.max(0, c.todayExp - c.todayImps) : null), backgroundColor: '#93c5fd', stack: 's' },
+        { type: 'line', label: '필요', data: xs.map(D => D < t ? null : D === t ? c.need : D <= c.end ? c.needLater : null), borderColor: '#111827', borderWidth: 2, pointRadius: 2, stepped: 'middle' },
+      ],
+    },
+    options: { ...chartOpts({ todayIdx: xs.indexOf(t) }), scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => fN(v) }, grid: { color: '#eef1f5' } } } },
+  });
+}
+function demoBox(c) {
+  const a = V.dcamp[c.id];
+  if (!a || !a.tot) return `<div class="box"><div class="t1">성연령 실적</div><div class="t2 mut">아직 성연령 실적이 없어요${c.demo ? ` · 타겟 ${esc(c.demo.code)}` : ''}</div></div>`;
+  const mx = Math.max(1, ...CELLS.map(k => a.cells[k] || 0)), inT = k => !c.demo || c.demo.cells.includes(k);
+  const inShare = c.demo ? sum(c.demo.cells, k => a.cells[k] || 0) / a.tot : null;
+  return `<div class="card"><div class="card-h"><h3>성연령별 실제 노출</h3><span class="desc">${c.demo ? `타겟 ${esc(c.demo.code)} · 타겟 안 ${fP(inShare)}` : '타겟 없음'} · 총 ${fN(a.tot)}</span></div><div class="card-b">
+    <table class="dm-grid"><tr><th></th>${BANDS.map(b => `<th>${b}</th>`).join('')}</tr>${['F', 'M'].map(g => `<tr><th>${g === 'F' ? '여' : '남'}</th>${BANDS.map(b => { const k = g + b, v = a.cells[k] || 0; return `<td style="cursor:default;background:rgba(29,78,216,${(0.05 + 0.6 * v / mx).toFixed(2)});color:${v / mx > 0.55 ? '#fff' : 'var(--text)'};${inT(k) ? 'border-color:#f59e0b' : ''}"><b style="font-size:12px">${fP(v / a.tot)}</b></td>`; }).join('')}</tr>`).join('')}</table>
+    <p class="note-line">노란 테두리 = 타겟 칸 · 숫자 = 전체 노출 중 비중</p></div></div>`;
+}
+function closeDrawer() { $('drawer').classList.remove('on'); $('dr-bg').classList.remove('on'); $('drawer').setAttribute('aria-hidden', 'true'); }
+
+// ════════════════════ 불러오기 ════════════════════
+const hasGs = () => !!(window.google && google.script && google.script.run);
+const gs = (fn, ...a) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a));
+async function load() {
+  setNow();
+  $('v2-err').innerHTML = '';
+  $('v2-loading').style.display = V.loaded ? 'none' : '';
+  if (!hasGs()) { $('v2-loading').innerHTML = '이 화면은 Apps Script 웹앱 주소에서 열어야 데이터가 보여요.'; return; }
+  const [d1, d2, d3] = await Promise.allSettled([gs('getDashboardData'), gs('getDemoActuals'), gs('getInventoryData')]);
+  if (d1.status === 'fulfilled' && d1.value && d1.value.rows && d1.value.rows.length) {
+    V.campRaw = d1.value.rows; V.campUpdated = String(d1.value.lastUpdated || '').replace(/^Last updated:\s*/i, ''); V.campErr = '';
+  } else { V.campErr = d1.status === 'rejected' ? '캠페인 데이터를 불러오지 못했어요: ' + ((d1.reason && d1.reason.message) || d1.reason) : '캠페인 시트가 비어 있어요'; }
+  if (d2.status === 'fulfilled' && d2.value) {
+    V.hist = parseHist(d2.value.prodDaily); V.histErr = V.hist ? '' : "'상품_일별' 탭이 비어 있어요";
+    V.spend = parseHist(d2.value.prodSpend);
+    V.dcamp = parseDemo(d2.value.campaign); V.dprod = parseDemo(d2.value.product);
+    V.chist = parseRowsObj(d2.value.history).map(x => ({ id: String(x['캠페인 ID'] || ''), name: String(x['캠페인명'] || ''), tmpl: String(x['템플릿'] || ''), prod: String(x['상품'] || ''),
+      first: String(x['첫 집행일'] || ''), last: String(x['마지막 집행일'] || ''), days: toN(x['집행일수']) || 0, imps: toN(x['총 노출']) || 0, spend: toN(x['총 집행금액']) || 0,
+      avg: toN(x['하루 평균 노출']) || 0, max: toN(x['최대 하루 노출']) || 0 }));
+    applyHourTab(d2.value.hourCurve);
+  } else V.histErr = '실적 이력을 불러오지 못했어요: ' + ((d2.reason && d2.reason.message) || d2.reason);
+  if (d3.status === 'fulfilled' && d3.value && d3.value.values) {
+    try { V.plan = parsePlan(d3.value.values); V.planErr = ''; V.planUpdated = String(d3.value.lastUpdated || d3.value.fetchedAt || ''); V.planSheet = d3.value.sheetName || ''; }
+    catch (e) { V.plan = null; V.planErr = e.message; }
+  } else V.planErr = '운영마스터파일(청약)을 불러오지 못했어요' + (d3.status === 'rejected' ? ': ' + ((d3.reason && d3.reason.message) || d3.reason) : '');
+  if (V.campErr) $('v2-err').innerHTML = `<div class="err">${esc(V.campErr)}</div>`;
+  V.camps = buildCamps(V.campRaw || []);
+  V.camps.forEach((c, i) => { c.key = c.id ? c.id + '#' + i : 'r' + i; });
+  runChecks();
+  V.loaded = true; $('v2-loading').style.display = 'none';
+  renderAll();
+}
+
+// ════════════════════ 이벤트 ════════════════════
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-view],[data-goto],[data-camp],[data-prod],[data-trprod],[data-actseg],[data-campseg],[data-sort],[data-cbkey],[data-chk],[data-plrange],[data-plseg],[data-plsort],[data-pldate],[data-dmbasis],[data-dmmode],[data-dmcell],[data-trunit]');
+  if (!el) return;
+  const ds = el.dataset;
+  if (ds.view) go(ds.view);
+  else if (ds.goto) { e.preventDefault(); go(ds.goto); }
+  else if (ds.plrange) { V.plRange = ds.plrange; save(); renderPlan(); }
+  else if (ds.plseg) { V.plSeg = ds.plseg; save(); renderPlan(); }
+  else if (ds.plsort) { const s0 = V.plSort; if (s0.k === ds.plsort) s0.d = -s0.d; else { s0.k = ds.plsort; s0.d = ['name', 'status', 'target', 'start'].includes(ds.plsort) ? 1 : -1; } renderPlan(); }
+  else if (ds.pldate) { V.plDate = +ds.pldate; renderPlan(); }
+  else if (ds.dmbasis) { V.dmBasis = ds.dmbasis; V.dmCell = null; save(); renderDemo(); }
+  else if (ds.dmmode) { V.dmMode = ds.dmmode; save(); renderDemo(); }
+  else if (ds.dmcell) { V.dmCell = V.dmCell === ds.dmcell ? null : ds.dmcell; renderDemo(); }
+  else if (ds.trunit) { V.trUnit = ds.trunit; save(); renderTrend(); }
+  else if (ds.camp) openCamp(ds.camp);
+  else if (ds.prod !== undefined) { V.f.prod = ds.prod; save(); renderFilterOpts(); V.campSeg = 'live'; go('camps'); }
+  else if (ds.trprod !== undefined) { V.trProd = ds.trprod; if (V.f.prod && V.f.prod !== ds.trprod) V.f.prod = ''; save(); renderFilterOpts(); if (V.view !== 'trend') go('trend'); else renderTrend(); }
+  else if (ds.actseg) { V.actSeg = ds.actseg; save(); renderAction(); }
+  else if (ds.campseg) { V.campSeg = ds.campseg; save(); renderCamps(); }
+  else if (ds.sort) { const s = V.campSort; if (s.k === ds.sort) s.d = -s.d; else { s.k = ds.sort; s.d = ['name', 'daysLeft', 'sig', 'todayRate', 'periodRate', 'impRate'].includes(ds.sort) ? 1 : -1; } renderCamps(); }
+  else if (ds.cbkey) { V.cbOpen[ds.cbkey] = !V.cbOpen[ds.cbkey]; renderCombo(); }
+  else if (ds.chk !== undefined) el.classList.toggle('open');
+});
+$('dr-x').onclick = closeDrawer; $('dr-bg').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+const onF = () => { V.f.prod = $('f-prod').value; V.f.sec = $('f-sec').value; V.f.paid = $('f-paid').value; V.f.house = $('f-house').checked; save(); renderNav(); renderView(); };
+['f-prod', 'f-sec', 'f-paid', 'f-house'].forEach(id => $(id).addEventListener('change', () => { if (id === 'f-house') { onF(); renderFilterOpts(); } else onF(); }));
+let qT; $('f-q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { V.f.q = $('f-q').value.trim(); save(); renderNav(); renderView(); }, 200); });
+$('f-reset').onclick = () => { V.f = { prod: '', sec: '', paid: '', q: '', house: true }; save(); renderFilterOpts(); renderNav(); renderView(); };
+$('cb-a').onchange = () => { V.cbA = $('cb-a').value; V.cbOpen = {}; save(); renderCombo(); };
+$('cb-b').onchange = () => { V.cbB = $('cb-b').value; V.cbOpen = {}; save(); renderCombo(); };
+$('tr-prod').onchange = () => { V.trProd = $('tr-prod').value; if (V.f.prod && V.f.prod !== V.trProd) { V.f.prod = ''; renderFilterOpts(); } save(); renderTrend(); };
+$('camp-csv').onclick = campCSV;
+$('v2-old').onclick = e => { e.preventDefault(); try { localStorage.setItem('inv_v2_old', '1'); } catch (x) { /* 무시 */ } const top = (window.TAS_URL || '').split('?')[0]; if (top) window.open(top + '?page=inventory', '_top'); else location.reload(); };
+$('pl-grp').onchange = () => { V.plGrp = $('pl-grp').value; save(); renderPlan(); };
+$('pl-date').onchange = () => { const d = dnIso($('pl-date').value); if (d !== null) { V.plDate = d; renderPlan(); } };
+$('sm-run').onclick = () => { simRead(); simRun(); };
+['sm-prod', 'sm-from', 'sm-to'].forEach(id => $(id).addEventListener('change', () => { simRead(); simRun(); }));
+['sm-amt', 'sm-cpm', 'sm-tgt'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { simRead(); simRun(); } }));
+$('sm-amt').addEventListener('blur', () => { const n = toN($('sm-amt').value); if (n) $('sm-amt').value = n.toLocaleString('ko-KR'); });
+$('v2-reload').onclick = async () => { const b = $('v2-reload'); b.disabled = true; b.textContent = '⏳ 불러오는 중'; try { await load(); } finally { b.disabled = false; b.textContent = '↻ 새로고침'; } };
+// 툴팁
+const tt = $('v2-tt');
+document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (!el) { tt.style.display = 'none'; return; } tt.textContent = el.dataset.tip.replace(/\\n/g, '\n'); tt.style.display = 'block'; });
+document.addEventListener('mousemove', e => { if (tt.style.display !== 'block') return; const w = tt.offsetWidth, h = tt.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 10; if (y + h > innerHeight - 8) y = e.clientY - h - 10; tt.style.left = x + 'px'; tt.style.top = y + 'px'; });
+// 10분마다 자동 새로고침 (보는 중일 때만)
+setInterval(() => { if (!document.hidden && V.loaded) load(); }, 10 * 60 * 1000);
+
+go(V.view);
+load();
+window.V2 = V;   // 점검용
+})();
+</script>
+</body>
+</html>
