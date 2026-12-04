@@ -555,7 +555,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
               <dt><span class="sig yellow">🟡 너무 빠름</span></dt><dd>기간이 지난 비율보다 <b>노출이 10%p 넘게 앞서 나가요.</b> 일예산이 너무 크게 잡혔는지 확인해요. 무가(보너스)는 빼고 봐요.</dd>
               <dt><span class="sig green">🟢 정상</span></dt><dd>오늘 목표와 기간 목표 모두 채울 것 같아요.</dd>
               <dt>✅ 문제 없음</dt><dd>조치 필요 표 맨 앞 칸을 체크하면 <b>조치 목록과 숫자에서 빠져요</b> (예: 광고주와 이미 조정한 캠페인). 누가 언제 체크했는지 남고, 신호가 더 나빠지면(🟠→🔴) 다시 나타나요. ‘✅ 문제 없음’ 버튼에서 모아 보고 체크를 풀 수 있어요.</dd>
-              <dt><span class="sig gray">⚪ 시작 전·멈춤</span></dt><dd>아직 시작하지 않았거나 TAS에서 일시정지된 캠페인이에요.</dd>
+              <dt><span class="sig gray">⚪ 시작 전·멈춤·오늘 시작</span></dt><dd>아직 시작하지 않았거나 TAS에서 일시정지된 캠페인이에요. <b>오늘 시작한 캠페인</b>도 세팅 시간 때문에 처음엔 덜 나가서 평가하지 않아요. 다만 저녁(실적 18시 이후)에도 오늘 예상 달성이 60% 미만이면 ‘🟠 오늘 시작 · 소진 느림’으로 알려요. 시작 다음 날에도 첫날 실적은 ‘최근 하루 평균’과 ‘이틀 연속 미소진’ 판단에서 빼요.</dd>
             </dl>
           </div>
         </div>
@@ -569,7 +569,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
               <dt>지금까지 밀린 양</dt><dd>어제까지 나갔어야 할 양 − 어제까지 실제로 나간 양이에요. 나갔어야 할 양은 총 목표를 기간에 고르게 나눠서 계산해요.<span class="eg">예) 총 300만 · 30일 캠페인의 11일째: 어제까지 계획 100만, 실제 80만 → 20만 밀림</span></dd>
               <dt>모자란 양 (예상)</dt><dd>🔴은 <b>이 속도로 끝날 때 모자랄 양</b>, 🟠은 <b>오늘 모자랄 양</b>이에요. 둘 다 앞으로의 예상이고, ‘지금까지 밀린 양’은 이미 생긴 차이예요.</dd>
               <dt>달성률</dt><dd>오늘 예상 ÷ 오늘 필요예요. 100%면 오늘 목표를 다 채워요.</dd>
-              <dt>기간 예상 달성</dt><dd>캠페인이 끝날 때 목표의 몇 %까지 나갈지 예상한 값이에요. (어제까지 나간 양 + 오늘 예상 + 남은 날 × 최근 하루 평균) ÷ 총 목표 노출로 계산해요.</dd>
+              <dt>기간 예상 달성</dt><dd>캠페인이 끝날 때 목표의 몇 %까지 나갈지 예상한 값이에요. (어제까지 나간 양 + 오늘 예상 + 남은 날에 나갈 양) ÷ 총 목표 노출로 계산해요. 남은 날에 나갈 양은 <b>‘오늘 끝나고 남는 양’과 ‘최근 하루 평균 × 남은 날’ 중 작은 값</b>이에요. 오늘 덜 나간 만큼은 TAS가 남은 날 일예산에 더해 주기 때문이에요.<span class="eg">예) 남은 104만 · 남은 2일 · 최근 하루 63만 → 2일이면 다 나가요 (100%)</span></dd>
               <dt>노출 진행 vs 기간 진행</dt><dd>노출 진행은 총 목표 중 지금까지 나간 비율이에요. 기간 진행은 전체 기간 중 지난 날짜의 비율이에요. <b>막대가 검은 선보다 짧으면 뒤처진 거예요.</b></dd>
               <dt>나갈 것 같은 양 (상품)</dt><dd>최근 4주 같은 요일에 실제로 나간 노출의 가중 평균이에요(최근 주일수록 크게: 40·30·20·10%). 최근 14일 예측 오차로 0.9~1.2배 보정해요. <b>가용 인벤토리(공급) 숫자는 실제보다 크게 잡혀서 쓰지 않아요.</b></dd>
               <dt>⚡ 새 캠페인 영향</dt><dd>날마다 상품별로 ‘나갈 수 있는 양’과 ‘기존 캠페인 예상 소진 + 새 캠페인 수요’를 비교해요. 모자라는 날은 <b>Moloco 노출 순서</b>대로 채워요: ① 우선순위 높은 순(TAS 숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순. 새 캠페인이 있을 때와 없을 때를 비교해서, 기존 캠페인이 덜 나가게 되는 양과 기간 예상 달성이 얼마나 떨어지는지 보여 줘요.<span class="eg">운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 같은 유가/무가인 라이브 캠페인 우선순위의 중간값으로 봐요.</span></dd>
@@ -944,10 +944,12 @@ function calcCamp(c) {
   c.needLater = c.daysLeft > 1 ? Math.max(0, c.remain - c.need) / (c.daysLeft - 1) : 0;
   c.needAvg = avgNeed;
   // 최근 실적: 어제까지 최근 3일 평균 · 최근 7일 소진 비율(필요 대비)
-  const past = []; for (let x = t - 1; x >= t - 7 && c.start !== null && x >= c.start; x--) past.push(c.impsBy[x] || 0);
+  const past = []; for (let x = t - 1; x >= t - 7 && c.start !== null && x > c.start; x--) past.push(c.impsBy[x] || 0);   // 시작일은 빼요 (세팅 시간 때문에 덜 나간 날)
   c.recent3 = past.length ? sum(past.slice(0, 3)) / Math.min(3, past.length) : null;
   c.fr7 = past.length >= 2 && c.need > 0 ? Math.max(0, Math.min(1.1, sum(past) / past.length / c.need)) : null;
   c.yday = c.start !== null && c.start <= t - 1 ? (c.impsBy[t - 1] || 0) : null;
+  c.ydayIsStart = c.start === t - 1;
+  c.newStart = c.start === t;   // 오늘 시작
   c.elapsed = c.totalDays ? Math.max(0, Math.min(1, (t - c.start + (c.phase === 'live' ? V.asOfH / 24 : 0)) / c.totalDays)) : null;
   c.impRate = c.T ? c.delivered / c.T : null;
   if (c.phase !== 'live') {
@@ -964,9 +966,12 @@ function calcCamp(c) {
   c.todayRate = c.need > 0 ? c.todayExp / c.need : 1;
   c.todayShort = Math.max(0, c.need - c.todayExp);
   // 기간 예상: 남은 날은 '최근에 실제로 하루 나간 양'과 '앞으로 필요' 중 작은 쪽
-  const pace = Math.max(c.recent3 ?? c.todayExp, c.todayExp);
+  // 최근 실적이 아직 없으면(오늘 · 어제 시작) 앞으로는 필요한 만큼 나간다고 봐요
+  const pace = c.recent3 === null ? Math.max(c.needLater, c.todayExp) : Math.max(c.recent3, c.todayExp);
   const later = c.daysLeft - 1;
-  c.periodExp = c.before + c.todayExp + later * Math.min(c.needLater, pace);
+  // 오늘 덜 나간 만큼은 TAS가 남은 날 일예산에 더해요 → 남은 날은 '오늘 끝나고 남는 양 전부'와 '최근 속도 × 남은 날' 중 작은 값
+  const afterToday = Math.max(0, c.T - c.before - c.todayExp);
+  c.periodExp = c.before + c.todayExp + Math.min(afterToday, later * pace);
   c.periodRate = Math.min(1.5, c.periodExp / c.T);
   c.periodShort = Math.max(0, c.T - c.periodExp);
   c.paceGap = c.impRate !== null && c.elapsed !== null ? c.impRate - c.elapsed : null;
@@ -974,7 +979,17 @@ function calcCamp(c) {
   c.planToY = c.totalDays ? c.T * Math.max(0, Math.min(c.totalDays, t - c.start)) / c.totalDays : 0;
   c.behind = c.planToY - c.before;
   // 신호
-  if (c.periodRate < RED_PERIOD && !c.bonus) {
+  if (c.newStart) {
+    // 오늘 시작한 캠페인은 평가하지 않아요. 저녁(실적 18시 이후)에도 오늘 예상이 60% 미만일 때만 알려요
+    if (V.asOfH >= 18 && c.todayRate < 0.6 && !c.bonus) {
+      c.sig = 'orange'; c.sigText = '오늘 시작 · 소진 느림';
+      c.why = `오늘 시작했는데 ${V.asOfLabel}까지 ${fN(c.todayImps)} 노출밖에 안 나갔어요 (오늘 예상 ${fP(c.todayRate)})`;
+      c.todo = 'TAS 세팅(타겟 · 소재 · 일예산 · 기간)이 맞는지 확인하세요';
+      c.short = c.todayShort;
+    } else {
+      c.sig = 'gray'; c.sigText = '오늘 시작'; c.why = '오늘 시작한 캠페인이라 내일부터 평가해요 (저녁에도 많이 느리면 알려 드려요)'; c.todo = ''; c.short = 0;
+    }
+  } else if (c.periodRate < RED_PERIOD && !c.bonus) {
     c.sig = 'red'; c.sigText = '기간 미소진';
     c.why = `지금 속도면 끝날 때 목표의 ${fP(c.periodRate)}만 나가요 (${fN(c.periodShort)} 남음)`;
     c.todo = later > 0
@@ -1002,12 +1017,12 @@ function calcCamp(c) {
 //   지금 조치 = 🔴 기간 미소진(유가) · 이틀 연속 🟠 오늘 미소진(유가) / 지켜보기 = 오늘만 부족 · 무가
 function prioOf(c) {
   c.shortWon = c.cpm ? (c.short || 0) * c.cpm / 1000 : 0;
-  c.repeat = c.sig === 'orange' && c.yday !== null && c.need > 0 && c.yday < c.need * 0.9;
-  c.tier = c.sig === 'red' && !c.bonus ? 'now' : c.sig === 'orange' && c.repeat && !c.bonus ? 'now' : c.sig === 'orange' ? 'watch' : c.sig === 'yellow' ? 'fast' : '';
+  c.repeat = c.sig === 'orange' && !c.newStart && !c.ydayIsStart && c.yday !== null && c.need > 0 && c.yday < c.need * 0.9;
+  c.tier = c.sig === 'red' && !c.bonus ? 'now' : c.sig === 'orange' && (c.repeat || c.newStart) && !c.bonus ? 'now' : c.sig === 'orange' ? 'watch' : c.sig === 'yellow' ? 'fast' : '';
   const d = c.daysLeft ?? 99, urg = d <= 1 ? 3 : d <= 3 ? 2 : d <= 7 ? 1.5 : 1;
   c.prio = c.shortWon * urg * (c.sig === 'red' ? 1.5 : 1) * (c.bonus ? 0.2 : 1);
   c.todoShort = c.sig === 'red' ? (d <= 1 ? '오늘 종료 → 미소진분 보상·연장을 광고주 담당과 협의' : d <= 5 ? `${d}일 뒤 종료 → 우선순위 올리기 + 타겟 넓히기` : '우선순위 올리기 · 타겟 넓히기 검토')
-    : c.sig === 'orange' ? (c.bonus ? '무가 → 유가가 채워진 뒤 남으면 확인' : c.repeat ? '어제도 부족 → 우선순위·타겟 확인' : '오늘만 부족 → 내일 다시 보기')
+    : c.sig === 'orange' ? (c.newStart ? '오늘 시작 → TAS 세팅(타겟 · 소재 · 일예산) 확인' : c.bonus ? '무가 → 유가가 채워진 뒤 남으면 확인' : c.repeat ? '어제도 부족 → 우선순위·타겟 확인' : '오늘만 부족 → 내일 다시 보기')
     : c.sig === 'yellow' ? '일예산이 큰지 확인 → 줄이기 검토' : '';
 }
 const dday = c => c.daysLeft === null ? '' : c.daysLeft <= 1 ? '오늘 종료' : `D-${c.daysLeft - 1}`;
@@ -1316,7 +1331,7 @@ const CAMP_COLS = [
   { k: 'need', l: '오늘 필요', tip: '오늘 나가야 하는 노출\n= TAS 일예산 ÷ CPM × 1,000', v: c => c.need ?? -1, h: c => `<b>${fN(c.need)}</b><span class="sub">${c.cpm && c.need ? fW(c.need * c.cpm / 1000) : ''}</span>` },
   { k: 'todayImps', l: '지금까지', tip: () => `오늘 0시~${V.asOfLabel} 실제 노출`, v: c => c.todayImps, h: c => c.phase === 'live' ? fN(c.todayImps) : '<span class="mut">—</span>' },
   { k: 'todayRate', l: '오늘 예상', tip: '오늘 밤 12시까지 나갈 것 같은 양과 달성률\n(아침 일찍은 최근 7일 소진율로 계산)', v: c => c.todayRate ?? 9, h: c => c.todayRate === null ? '<span class="mut">—</span>' : `${pbar(c.todayRate)}<span class="sub">${fN(c.todayExp)}${c.early ? ' · 이른 시각 추정' : ''}</span>` },
-  { k: 'periodRate', l: '기간 예상 달성', tip: '캠페인이 끝날 때 목표의 몇 %까지 나갈지\n= (어제까지 + 오늘 예상 + 남은 날 × 최근 하루 평균) ÷ 총 목표', v: c => c.periodRate ?? 9, h: c => c.periodRate === null ? '<span class="mut">—</span>' : pbar(c.periodRate) },
+  { k: 'periodRate', l: '기간 예상 달성', tip: '캠페인이 끝날 때 목표의 몇 %까지 나갈지\n= (어제까지 + 오늘 예상 + 남은 날에 나갈 양) ÷ 총 목표\n남은 날에 나갈 양 = min(오늘 끝나고 남는 양, 최근 하루 평균 × 남은 날)', v: c => c.periodRate ?? 9, h: c => c.periodRate === null ? '<span class="mut">—</span>' : pbar(c.periodRate) },
   { k: 'impRate', l: '노출 진행', tip: '막대 = 총 목표 중 지금까지 나간 비율\n검은 선 = 기간이 지난 비율\n막대가 선보다 짧으면 뒤처진 거예요', v: c => c.paceGap ?? 0, h: c => c.impRate === null ? '<span class="mut">—</span>' : `<div class="pbar"><div class="bar"><i style="width:${Math.min(100, c.impRate * 100)}%;background:#475569"></i>${c.elapsed !== null ? `<b style="left:${c.elapsed * 100}%"></b>` : ''}</div><span>${fP(c.impRate)}</span></div><span class="sub">기간 ${fP(c.elapsed)} 지남</span>` },
   { k: 'daysLeft', l: '남은 일', v: c => c.daysLeft ?? 999, h: c => c.daysLeft === null ? '—' : `${c.daysLeft}일<span class="sub">${md(c.start)}~${md(c.end)}</span>` },
   { k: 'T', l: '총 목표', tip: '총예산 ÷ CPM × 1,000\n아래 작은 글씨 = 총예산 · CPM', v: c => c.T ?? 0, h: c => `${fN(c.T)}<span class="sub">${fW(c.budget)} · CPM ${c.cpm ? c.cpm.toLocaleString('ko-KR') : '—'}</span>` },
