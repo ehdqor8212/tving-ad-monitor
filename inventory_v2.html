@@ -195,6 +195,17 @@ table.t tr.child td.name{padding-left:28px}
 .wk th,.wk td{padding:7px 10px;border-bottom:1px solid #eef1f5;text-align:right}
 .wk th:first-child,.wk td:first-child{text-align:left}
 .wk th{color:var(--text2);font-weight:600;background:#f6f8fb}
+table.pv-heat{border-collapse:separate;border-spacing:2px;font-size:11.5px}
+table.pv-heat th{font-weight:600;color:var(--text2);padding:2px 3px;white-space:nowrap;text-align:center;line-height:1.2}
+table.pv-heat th span{font-weight:400;color:var(--muted)}
+table.pv-heat th.we{color:#b45309}
+table.pv-heat th.l{text-align:left;position:sticky;left:0;background:#fff;z-index:1;padding-right:8px;min-width:110px}
+table.pv-heat th.l .sub{display:block;font-size:11px;font-weight:600}
+table.pv-heat td{width:32px;min-width:32px;height:30px;text-align:center;border-radius:4px;cursor:pointer;font-variant-numeric:tabular-nums;border:2px solid transparent}
+table.pv-heat td:hover{border-color:#334155}
+table.pv-heat td.on{border-color:var(--brand)}
+.pvd{border-radius:5px;padding:4px 6px;font-size:12px;text-align:center;min-width:56px}
+.pvd b{display:block;font-size:11px;color:var(--text2)}
 .top5{display:flex;flex-direction:column}
 .t5{display:grid;grid-template-columns:44px minmax(0,1fr) 170px 74px;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #eef1f5;cursor:pointer}
 .t5:last-child{border-bottom:0}
@@ -240,6 +251,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
       <button data-view="camps"><span>📋</span><span>캠페인 현황</span><span class="num" id="nav-camps">0</span></button>
       <div class="sep"></div>
       <div class="grp">계획·예측</div>
+      <button data-view="prelive"><span>🛫</span><span>라이브 전 점검</span><span class="num" id="nav-pre">·</span></button>
       <button data-view="plan"><span>📦</span><span>청약·인벤토리 계획</span></button>
       <button data-view="sim"><span>🔮</span><span>소진 가능 여부</span></button>
       <button data-view="trend"><span>📈</span><span>추이·연말</span></button>
@@ -329,6 +341,22 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
             <button class="btn sm" id="camp-csv">⬇ 엑셀(CSV)</button>
           </div>
           <div class="card-b flush"><div class="tbl-wrap" id="camp-tbl"></div></div>
+        </div>
+      </section>
+
+      <!-- 라이브 전 점검: 운마파 청약이 차례로 라이브되면 소진할 수 있을까 -->
+      <section class="v2-view" id="view-prelive">
+        <div class="headline" id="pv-head"></div>
+        <div class="kpis" id="pv-kpis"></div>
+        <div class="card">
+          <div class="card-h"><h3>🛫 라이브 전 확인할 청약</h3><div class="seg" id="pv-h"></div><span class="sp"></span><span class="desc">달성이 어려운 청약부터 · 줄을 누르면 날짜별로 펼쳐져요</span></div>
+          <div class="card-b flush"><div class="tbl-wrap" id="pv-rows" style="max-height:460px"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>📅 상품 × 날짜 빠듯함</h3><span class="desc">칸 = (라이브 중 캠페인 + 새로 시작할 청약) ÷ 나갈 수 있는 양</span><span class="sp"></span>
+            <div class="legend"><span><i style="background:#dcfce7"></i>90% 미만 여유</span><span><i style="background:#ffedd5"></i>90~100% 빠듯</span><span><i style="background:#fecaca"></i>100% 넘음 부족</span></div></div>
+          <div class="card-b"><div style="overflow:auto" id="pv-heat"></div><div id="pv-cell"></div>
+            <p class="note-line">나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요.</p></div>
         </div>
       </section>
 
@@ -499,6 +527,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
               <tr><td>이 상품, 하루에 최대 얼마까지 나가 봤지?</td><td>📈 추이·연말 → 🏆 얼마나 태워 봤나요</td></tr>
               <tr><td>새 캠페인 1억 원, 다 나갈 수 있을까?</td><td>🔮 소진 가능 여부 → 상품·기간·금액 넣고 판정하기</td></tr>
               <tr><td>크리스마스·연말엔 얼마나 늘었지?</td><td>📈 추이·연말 → 🎄 연말 흐름</td></tr>
+              <tr><td>운마파에 들어온 청약이 라이브되면 다 나갈 수 있을까?</td><td>🛫 라이브 전 점검 → 청약마다 가능/빠듯/어려움 + 상품 × 날짜 빠듯함</td></tr>
               <tr><td>내일 시작하는 청약 때문에 기존 캠페인이 덜 나갈까?</td><td>📦 청약·인벤토리 계획 → ⚡ 곧 시작하는 청약의 영향 (내일 / 3일 / 7일 / 14일)</td></tr>
               <tr><td>어느 성별·연령에 몰려 있지?</td><td>👥 성연령 분포</td></tr>
               <tr><td>금액으로 보고 싶어요</td><td>표 숫자 아래 작은 글씨가 금액이에요 · 추이 그래프는 ‘금액’ 버튼</td></tr>
@@ -751,7 +780,7 @@ const V = {
   plan: null, planErr: '', planUpdated: '', spend: null, dcamp: {}, dprod: {}, chist: [],
   plRange: 'p30', plGrp: 'prod', plSeg: 'live', plDate: null, plSort: { k: 'daily', d: -1 },
   dmBasis: 'tas', dmMode: 'actual', dmCell: null, trUnit: 'imps', sim: null,
-  ack: {}, ackShared: null, imH: 7, imOff: {},   // ✅ '문제 없음' 확인 (공용 저장소 'ack' — 안 되면 이 브라우저에만)
+  ack: {}, ackShared: null, imH: 7, imOff: {}, pvH: 30, pvOpen: null, pvCell: null,   // ✅ '문제 없음' 확인 (공용 저장소 'ack' — 안 되면 이 브라우저에만)
 };
 try { const s = JSON.parse(localStorage.getItem(LS) || '{}'); ['view', 'campSeg', 'actSeg', 'cbA', 'cbB', 'trProd', 'plRange', 'plGrp', 'plSeg', 'dmBasis', 'dmMode', 'trUnit'].forEach(k => { if (s[k]) V[k] = s[k]; }); if (s.f) Object.assign(V.f, s.f); } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
 function save() { try { localStorage.setItem(LS, JSON.stringify({ view: V.view, campSeg: V.campSeg, actSeg: V.actSeg, cbA: V.cbA, cbB: V.cbB, trProd: V.trProd, plRange: V.plRange, plGrp: V.plGrp, plSeg: V.plSeg, dmBasis: V.dmBasis, dmMode: V.dmMode, trUnit: V.trUnit, f: V.f })); } catch (e) { /* 무시 */ } }
@@ -846,7 +875,12 @@ function wdAvg(p, D, before) {
   return w ? s / w : null;
 }
 // 최근 14일 '하루 전 예측 ÷ 실제' 보정 (중앙값, 0.9~1.2)
+const BIAS_C = {};
 function biasOf(p, t) {
+  const ck = p + '|' + t + '|' + (V.hist ? V.hist.max : ''); if (ck in BIAS_C) return BIAS_C[ck];
+  return (BIAS_C[ck] = biasOf0(p, t));
+}
+function biasOf0(p, t) {
   const rs = [];
   for (let x = t - 14; x < t; x++) { const a = histVal(p, x), f = wdAvg(p, x, x); if (a && f) rs.push(a / f); }
   if (rs.length < 7) return 1;
@@ -1112,7 +1146,7 @@ function runChecks() {
 }
 
 // ════════════════════ 그리기 ════════════════════
-const TITLES = { home: '오늘 한눈에', action: '조치 필요', camps: '캠페인 현황', plan: '청약·인벤토리 계획', sim: '소진 가능 여부', trend: '추이·연말', combo: '묶어 보기', demo: '성연령 분포', check: '데이터 점검', help: '읽는 법' };
+const TITLES = { prelive: '라이브 전 점검', home: '오늘 한눈에', action: '조치 필요', camps: '캠페인 현황', plan: '청약·인벤토리 계획', sim: '소진 가능 여부', trend: '추이·연말', combo: '묶어 보기', demo: '성연령 분포', check: '데이터 점검', help: '읽는 법' };
 function go(view) {
   if (!TITLES[view]) view = 'home';
   V.view = view; save();
@@ -1128,12 +1162,13 @@ function renderAll() {
 }
 function renderView() {
   const v = V.view;
-  ({ home: renderHome, action: renderAction, camps: renderCamps, plan: renderPlan, sim: renderSim, combo: renderCombo, demo: renderDemo, trend: renderTrend, check: renderCheck, help: () => {} })[v]();
+  ({ prelive: renderPrelive, home: renderHome, action: renderAction, camps: renderCamps, plan: renderPlan, sim: renderSim, combo: renderCombo, demo: renderDemo, trend: renderTrend, check: renderCheck, help: () => {} })[v]();
   const n = fc().length, all = V.camps.filter(c => !(V.f.house && c.house)).length;
   $('f-count').textContent = n < all ? `필터 적용: ${n}/${all}개 캠페인` : '';
 }
 function renderNav() {
   const L = fc();
+  try { if (V.plan) { const P = preliveCalc(V.pvH || 30), a = P.res.filter(x => x.lv === 'red').length, b = P.res.filter(x => x.lv === 'orange').length; const n = $('nav-pre'); n.textContent = a + b || '✓'; n.className = 'num' + (a ? ' red' : ''); } } catch (e) { /* 표시만 생략 */ }
   $('nav-act').textContent = L.filter(c => c.phase === 'live' && c.tier === 'now' && !isAcked(c)).length;
   $('nav-camps').textContent = live(L).length;
 }
@@ -1167,7 +1202,7 @@ function renderHome() {
   $('home-head').className = 'headline ' + lv;
   $('home-head').innerHTML = `<div class="big">오늘 필요한 노출 <b>${fN(need)}</b> 중 <b>${fN(exp)} (${fP(rate)})</b>가 나갈 것 같아요.
     ${nowA.length ? `<span style="color:var(--red)">지금 조치할 캠페인이 ${nowA.length}개</span> 있어요.` : '지금 조치할 캠페인은 없어요.'}</div>
-    <div class="small">유가만 보면 ${fN(pNeed)} 중 ${fN(pExp)} (${fP(prate)}) · 오늘 실적은 ${V.asOfLabel}까지 반영 (평소 이 시각이면 하루치의 ${fP(timeFrac)}가 나가요)${V.plan ? ` · 청약 계획 기준 오늘 ${fN(sum(V.plan.filter(r => passPlan(r)), r => planOn(r, t)))} <a href="#" data-goto="plan">청약 계획 보기 →</a>` : ''}</div>`;
+    <div class="small">유가만 보면 ${fN(pNeed)} 중 ${fN(pExp)} (${fP(prate)}) · 오늘 실적은 ${V.asOfLabel}까지 반영 (평소 이 시각이면 하루치의 ${fP(timeFrac)}가 나가요)${V.plan ? (() => { const P = preliveCalc(30), a = P.res.filter(x => x.lv === 'red').length, b = P.res.filter(x => x.lv === 'orange').length; return a + b ? ` · <a href="#" data-goto="prelive" style="color:var(--red);font-weight:700">🛫 30일 안에 라이브될 청약 중 ${a}건 어려움 · ${b}건 빠듯 →</a>` : ''; })() : ''}${V.plan ? ` · 청약 계획 기준 오늘 ${fN(sum(V.plan.filter(r => passPlan(r)), r => planOn(r, t)))} <a href="#" data-goto="plan">청약 계획 보기 →</a>` : ''}</div>`;
   const progress = need ? done / need : 0;
   $('home-kpis').innerHTML = [
     kpi('오늘 필요', fN(need), `진행 중 ${L.length}개 캠페인`, '오늘 나가야 하는 노출이에요.\n= TAS 일예산 ÷ CPM × 1,000 (진행 중 캠페인 합)', 'camps'),
@@ -1486,6 +1521,96 @@ function renderMax(p) {
   $('tr-camps').innerHTML = ch.length ? `<table class="t"><thead><tr><th class="l">가장 많이 태운 캠페인 (${esc(p || '영상 전체')})</th><th>최대 하루</th><th>하루 평균</th><th>총 노출 · 금액</th></tr></thead><tbody>
     ${ch.map(c => `<tr><td class="l name"><span class="nm" title="${esc(c.name)}">${esc(c.name)}</span><span class="sub">${esc(c.prod)} · ${esc(c.first)}~${esc(c.last)} (${c.days}일)</span></td><td><b>${fN(c.max)}</b></td><td>${fN(c.avg)}</td><td>${fN(c.imps)}<span class="sub">${fW(c.spend)}</span></td></tr>`).join('')}</tbody></table>`
     : '<div class="empty">캠페인 이력(캠페인_이력 탭)이 없어요</div>';
+}
+
+// ── 🛫 라이브 전 점검 ──
+//   날마다 상품별로: 라이브 중 캠페인이 실제로 나갈 양 + 그날 걸친 '아직 시작 전' 청약(운마파) 하루 노출 → 나갈 수 있는 양과 비교
+//   모자라면 그날 수요가 모두 같은 비율로 덜 나간다고 보고(= 나갈 수 있는 양 ÷ 합계) 청약마다 기간 달성 예상을 구해요.
+function preliveCalc(H) {
+  const t = V.t, from = t + 1, to = t + H;
+  const lv = V.camps.filter(c => c.phase === 'live' && c.need !== null && !c.house && passF(c));
+  const ups = V.plan ? V.plan.filter(r => passPlan(r) && !r.house && r.start !== null && r.start > t && r.start <= to && r.daily > 0) : [];
+  const R = {}; ups.forEach(r => { R[r.key] = { r, want: 0, got: 0, days: 0, short: [], worst: null }; });
+  const prods = Array.from(new Set(ups.map(r => r.prod).concat(lv.map(c => c.prod))));
+  const grid = {}, dates = []; for (let D = from; D <= to; D++) dates.push(D);
+  prods.forEach(p => {
+    grid[p] = {};
+    dates.forEach(D => {
+      const cap = capOn(p, D);
+      const ex = sum(lv.filter(c => c.prod === p && D <= c.end), c => { const nd = needOn(c, D); const pace = Math.max(c.recent3 || 0, c.todayExp || 0); return pace ? Math.min(nd, pace) : nd; });
+      const rows = ups.filter(r => r.prod === p && D >= r.start && D <= r.end), nw = sum(rows, r => r.daily);
+      if (!cap) { grid[p][D] = { cap: null, ex, nw, rows }; return; }
+      const tot = ex + nw, f = tot > cap ? cap / tot : 1;
+      grid[p][D] = { cap, ex, nw, rows, ratio: tot / cap, f };
+      rows.forEach(r => { const o = R[r.key]; o.want += r.daily; o.got += r.daily * f; o.days++; if (f < 0.97) o.short.push({ D, f, miss: r.daily * (1 - f) }); if (!o.worst || f < o.worst.f) o.worst = { D, f }; });
+    });
+  });
+  // 청약 기간 중 계산 범위(H일) 밖 날짜는 범위 안 평균 비율로 채워요
+  const res = Object.values(R).map(o => {
+    const r = o.r, fill = o.want ? o.got / o.want : null;
+    const lv2 = fill === null ? 'gray' : fill >= 0.97 && o.short.length <= Math.max(1, Math.round(o.days * 0.1)) ? 'green' : fill >= 0.85 ? 'orange' : 'red';
+    const miss = sum(o.short, x => x.miss) * (o.days ? r.span / o.days : 1);
+    const why = fill === null ? '이 상품은 실적 이력이 없어서 판정할 수 없어요'
+      : lv2 === 'green' ? '라이브돼도 다 나갈 것 같아요'
+      : `${o.short.length}일이 빠듯해요 (가장 빠듯한 날 ${mdw(o.worst.D)} · 그날 ${fP(o.worst.f)}만 나감)`;
+    const todo = lv2 === 'red' ? (o.short.length / Math.max(1, o.days) > 0.6 ? '기간 늘리기 · 다른 상품으로 나누기 검토' : `시작일 조정 검토 (${md(o.short[0].D)}~${md(o.short[o.short.length - 1].D)} 붐빔)`)
+      : lv2 === 'orange' ? '타겟 넓히기 · 우선순위 확인' : '';
+    return { ...o, fill, lv: lv2, miss, missWon: r.cpm ? miss * r.cpm / 1000 : (r.amt && r.imps ? miss / r.imps * r.amt : 0), why, todo };
+  }).sort((a, b) => ({ red: 0, orange: 1, gray: 2, green: 3 }[a.lv] - { red: 0, orange: 1, gray: 2, green: 3 }[b.lv]) || (b.missWon - a.missWon));
+  return { res, grid, prods, dates, ups, lv };
+}
+function renderPrelive() {
+  const t = V.t, H = V.pvH || 30;
+  if (!V.plan) {
+    $('pv-head').className = 'headline warn'; $('pv-head').innerHTML = `<div class="big">운영마스터파일(청약)을 불러오지 못해서 점검할 수 없어요.</div><div class="small">${esc(V.planErr || '')}</div>`;
+    ['pv-kpis', 'pv-rows', 'pv-heat', 'pv-cell'].forEach(id => { $(id).innerHTML = ''; }); return;
+  }
+  $('pv-h').innerHTML = [[7, '7일'], [14, '14일'], [30, '30일'], [60, '60일']].map(([k, l]) => `<button data-pvh="${k}" class="${H === k ? 'on' : ''}">앞으로 ${l}</button>`).join('');
+  const P = preliveCalc(H), red = P.res.filter(x => x.lv === 'red'), org = P.res.filter(x => x.lv === 'orange');
+  const shortDays = {}; P.prods.forEach(p => { shortDays[p] = P.dates.filter(D => P.grid[p][D].ratio > 1).length; });
+  const badP = P.prods.filter(p => shortDays[p] > 0).sort((a, b) => shortDays[b] - shortDays[a]);
+  $('pv-head').className = 'headline ' + (red.length ? 'bad' : org.length ? 'warn' : 'ok');
+  $('pv-head').innerHTML = `<div class="big">앞으로 ${H}일 안에 시작하는 청약 <b>${P.ups.length}건</b>이 차례로 라이브되면 —
+      ${red.length + org.length ? `<span style="color:var(--red)">${red.length}건은 달성이 어렵고 ${org.length}건은 빠듯해요.</span>` : '<span style="color:var(--green)">모두 다 나갈 것 같아요.</span>'}</div>
+    <div class="small">${badP.length ? `부족한 날이 있는 상품: ${badP.slice(0, 4).map(p => `<b>${esc(p)}</b> ${shortDays[p]}일`).join(' · ')}${badP.length > 4 ? ` 외 ${badP.length - 4}개` : ''} · ` : ''}라이브 중 캠페인 ${P.lv.length}개의 실제 속도에 새 청약을 더해 최근 실제 실적과 비교했어요 · <a href="#" data-goto="plan">기존 캠페인이 받는 영향 →</a></div>`;
+  const wantAll = sum(P.res, x => x.want), gotAll = sum(P.res, x => x.got);
+  $('pv-kpis').innerHTML = [
+    kpi('라이브 예정 청약', `${P.ups.length}<small>건</small>`, `하루 최대 ${fN(Math.max(0, ...P.dates.map(D => sum(P.prods, p => P.grid[p][D].nw))))} 노출이 새로 들어와요`, `시작일이 내일 ~ ${H}일 뒤인 운영마스터 청약 (필터 적용)`),
+    kpi('달성 어려움', `${red.length}<small>건</small>`, red.length ? `모자랄 금액 약 ${fW(sum(red, x => x.missWon))}` : '없음', '예상 달성 85% 미만 청약이에요'),
+    kpi('빠듯함', `${org.length}<small>건</small>`, org.length ? `모자랄 금액 약 ${fW(sum(org, x => x.missWon))}` : '없음', '예상 달성 85~97%이거나 빠듯한 날이 많은 청약이에요'),
+    kpi('새 청약 전체 예상 달성', wantAll ? fP(gotAll / wantAll) : '—', `${fN(gotAll)} / ${fN(wantAll)} (계산 범위 안)`, '새 청약들이 계산 범위 안 날짜에 나갈 것 같은 양 ÷ 필요한 양'),
+  ].join('');
+  // 청약 판정표
+  const sig = { red: '<span class="sig red">🔴 어려움</span>', orange: '<span class="sig orange">🟠 빠듯</span>', green: '<span class="sig green">🟢 가능</span>', gray: '<span class="sig gray">⚪ 판정 불가</span>' };
+  $('pv-rows').innerHTML = P.res.length ? `<table class="t"><thead><tr><th class="l">판정</th><th class="l">청약</th><th>시작 · 종료</th><th>하루 노출</th><th>예상 달성 ${tip('라이브되면 나갈 것 같은 양 ÷ 필요한 양 (계산 범위 안 날짜)')}</th><th>모자랄 금액 ${tip('모자랄 노출 × CPM ÷ 1,000 (청약 기간 전체로 늘려서 계산)')}</th><th class="l">무엇이 문제인가요</th><th class="l">할 일</th></tr></thead><tbody>
+    ${P.res.map(x => { const r = x.r, open = V.pvOpen === r.key;
+      return `<tr class="click" data-pvopen="${esc(r.key)}"><td class="l">${sig[x.lv]}</td>
+        <td class="l name"><span class="nm">${open ? '▾ ' : '▸ '}${esc(r.name)}</span><span class="sub"><span class="tag">${esc(r.status || '미기재')}</span><span class="tag">${esc(r.prod)}</span><span class="tag">${esc(r.sec)}</span>${r.paid !== '유가' ? '<span class="tag free">무가</span>' : ''}${r.demo ? `<span class="tag">${esc(r.demo.code)}</span>` : ''}</span></td>
+        <td>${mdw(r.start)}<span class="sub">~${md(r.end)} · ${r.span}일</span></td><td><b>${fN(r.daily)}</b><span class="sub">${fW(r.dailyAmt)}</span></td>
+        <td>${x.fill === null ? '<span class="mut">—</span>' : pbar(x.fill)}</td><td class="${x.missWon > 0 ? 'neg' : ''}">${x.missWon > 0 ? fW(x.missWon) : '—'}<span class="sub">${x.miss > 0 ? fN(x.miss) + ' 노출' : ''}</span></td>
+        <td class="l" style="min-width:220px">${esc(x.why)}</td><td class="l" style="min-width:180px;color:var(--brand);font-weight:600">${esc(x.todo)}</td></tr>
+        ${open ? `<tr class="child"><td colspan="8" style="text-align:left;background:#f9fafc">${pvDays(P, r)}</td></tr>` : ''}`; }).join('')}</tbody></table>`
+    : `<div class="empty">앞으로 ${H}일 안에 시작하는 청약이 없어요</div>`;
+  // 히트맵
+  const ps = P.prods.filter(p => P.dates.some(D => P.grid[p][D].nw > 0 || P.grid[p][D].ex > 0)).sort((a, b) => shortDays[b] - shortDays[a] || sum(P.dates, D => P.grid[b][D].nw) - sum(P.dates, D => P.grid[a][D].nw));
+  const col = x => x === undefined ? '#f1f3f6' : x > 1 ? '#fecaca' : x >= 0.9 ? '#ffedd5' : '#dcfce7';
+  $('pv-heat').innerHTML = ps.length ? `<table class="pv-heat"><thead><tr><th class="l">상품</th>${P.dates.map(D => `<th class="${wdOf(D) === 0 || wdOf(D) === 6 ? 'we' : ''}">${md(D)}<br><span>${WD[wdOf(D)]}</span></th>`).join('')}</tr></thead><tbody>
+    ${ps.map(p => `<tr><th class="l">${esc(p)}${shortDays[p] ? `<span class="sub neg">${shortDays[p]}일 부족</span>` : ''}</th>${P.dates.map(D => { const g = P.grid[p][D];
+      return `<td data-pvcell="${esc(p)}|${D}" class="${V.pvCell === p + '|' + D ? 'on' : ''}" style="background:${col(g.ratio)}" data-tip="${esc(`${p} · ${mdw(D)}\n나갈 수 있는 양 ${g.cap ? fN(g.cap) : '이력 없음'}\n라이브 중 캠페인 ${fN(g.ex)}\n새 청약 ${fN(g.nw)} (${g.rows.length}건)${g.ratio ? `\n→ ${fP(g.ratio)}` : ''}`)}">${g.ratio === undefined ? '' : Math.round(g.ratio * 100)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`
+    : '<div class="empty">표시할 상품이 없어요</div>';
+  // 칸 상세
+  const [cp, cd] = (V.pvCell || '').split('|'), g = cp && P.grid[cp] && P.grid[cp][+cd];
+  $('pv-cell').innerHTML = g ? `<div class="box ${g.ratio > 1 ? 'red' : g.ratio >= 0.9 ? 'orange' : 'green'}" style="margin-top:12px">
+      <div class="t1">${esc(cp)} · ${mdw(+cd)} — 나갈 수 있는 양 ${g.cap ? fN(g.cap) : '이력 없음'} vs 라이브 중 ${fN(g.ex)} + 새 청약 ${fN(g.nw)} = ${fN(g.ex + g.nw)} ${g.ratio ? `(${fP(g.ratio)})` : ''}</div>
+      <div class="t2">${g.rows.length ? `그날 걸친 새 청약: ${g.rows.sort((a, b) => b.daily - a.daily).map(r => `${esc(r.name)} <b>${fN(r.daily)}</b>`).join(' · ')}` : '그날 걸친 새 청약은 없어요 (라이브 중 캠페인만으로 이만큼 차요)'}</div></div>` : '';
+  const n = $('nav-pre'); n.textContent = red.length + org.length || '✓'; n.className = 'num' + (red.length ? ' red' : '');
+}
+function pvDays(P, r) {
+  const ds = P.dates.filter(D => D >= r.start && D <= r.end && P.grid[r.prod][D]);
+  if (!ds.length) return '<span class="mut">계산 범위 안 날짜가 없어요</span>';
+  return `<div style="display:flex;gap:4px;flex-wrap:wrap">${ds.map(D => { const g = P.grid[r.prod][D], f = g.f ?? null;
+    return `<div class="pvd" style="background:${f === null ? '#f1f3f6' : f < 0.9 ? '#fecaca' : f < 0.97 ? '#ffedd5' : '#dcfce7'}" data-tip="${esc(`${mdw(D)}\n나갈 수 있는 양 ${g.cap ? fN(g.cap) : '—'}\n라이브 중 ${fN(g.ex)} + 새 청약 ${fN(g.nw)}\n이 청약 ${f === null ? '—' : fN(r.daily * f) + ' / ' + fN(r.daily)}`)}"><b>${md(D)}</b>${f === null ? '—' : fP(f)}</div>`; }).join('')}</div>
+    <div class="note-line">칸 = 그날 이 청약이 나갈 것 같은 비율 (그날 상품 전체가 모자라면 모두 같은 비율로 덜 나간다고 봐요)</div>`;
 }
 
 // ── ⚡ 새 캠페인이 들어오면 기존 캠페인은? ──
@@ -1968,6 +2093,8 @@ async function load() {
 
 // ════════════════════ 이벤트 ════════════════════
 document.addEventListener('click', e => {
+  const pv = e.target.closest('[data-pvh],[data-pvopen],[data-pvcell]');
+  if (pv) { const d = pv.dataset; if (d.pvh) V.pvH = +d.pvh; else if (d.pvopen) V.pvOpen = V.pvOpen === d.pvopen ? null : d.pvopen; else V.pvCell = V.pvCell === d.pvcell ? null : d.pvcell; renderPrelive(); return; }
   const io = e.target.closest('[data-imoff]');
   if (io) { if (io.checked) delete V.imOff[io.dataset.imoff]; else V.imOff[io.dataset.imoff] = 1; renderImpact(); return; }
   const ih = e.target.closest('[data-imh]');
