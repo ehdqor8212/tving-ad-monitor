@@ -356,7 +356,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
           <div class="card-h"><h3>📅 상품 × 날짜 빠듯함</h3><span class="desc">칸 = (라이브 중 캠페인 + 새로 시작할 청약) ÷ 나갈 수 있는 양</span><span class="sp"></span>
             <div class="legend"><span><i style="background:#dcfce7"></i>90% 미만 여유</span><span><i style="background:#ffedd5"></i>90~100% 빠듯</span><span><i style="background:#fecaca"></i>100% 넘음 부족</span></div></div>
           <div class="card-b"><div style="overflow:auto" id="pv-heat"></div><div id="pv-cell"></div>
-            <p class="note-line">나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요.</p></div>
+            <p class="note-line">나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요. 모자라는 날은 Moloco 노출 순서대로 ① 우선순위 높은 순(숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순으로 먼저 채워요. 운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 유가/무가 라이브 캠페인의 중간값으로 봐요.</p></div>
         </div>
       </section>
 
@@ -572,7 +572,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
               <dt>기간 예상 달성</dt><dd>캠페인이 끝날 때 목표의 몇 %까지 나갈지 예상한 값이에요. (어제까지 나간 양 + 오늘 예상 + 남은 날 × 최근 하루 평균) ÷ 총 목표 노출로 계산해요.</dd>
               <dt>노출 진행 vs 기간 진행</dt><dd>노출 진행은 총 목표 중 지금까지 나간 비율이에요. 기간 진행은 전체 기간 중 지난 날짜의 비율이에요. <b>막대가 검은 선보다 짧으면 뒤처진 거예요.</b></dd>
               <dt>나갈 것 같은 양 (상품)</dt><dd>최근 4주 같은 요일에 실제로 나간 노출의 가중 평균이에요(최근 주일수록 크게: 40·30·20·10%). 최근 14일 예측 오차로 0.9~1.2배 보정해요. <b>가용 인벤토리(공급) 숫자는 실제보다 크게 잡혀서 쓰지 않아요.</b></dd>
-              <dt>⚡ 새 캠페인 영향</dt><dd>날마다 상품별로 ‘나갈 수 있는 양’과 ‘기존 캠페인 예상 소진 + 새 캠페인 수요’를 비교해요. 새 캠페인 때문에 <b>늘어난 부족분만</b> 같은 상품 · 성연령이 겹치는 기존 캠페인과 새 캠페인이 겹치는 만큼 나눠 가진다고 봐요. 그 결과로 기존 캠페인의 기간 예상 달성이 얼마나 떨어지는지 보여 줘요.<span class="eg">TAS 우선순위는 반영하지 않아요. 우선순위가 높은 캠페인은 실제로는 영향을 덜 받아요.</span></dd>
+              <dt>⚡ 새 캠페인 영향</dt><dd>날마다 상품별로 ‘나갈 수 있는 양’과 ‘기존 캠페인 예상 소진 + 새 캠페인 수요’를 비교해요. 모자라는 날은 <b>Moloco 노출 순서</b>대로 채워요: ① 우선순위 높은 순(TAS 숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순. 새 캠페인이 있을 때와 없을 때를 비교해서, 기존 캠페인이 덜 나가게 되는 양과 기간 예상 달성이 얼마나 떨어지는지 보여 줘요.<span class="eg">운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 같은 유가/무가인 라이브 캠페인 우선순위의 중간값으로 봐요.</span></dd>
               <dt>작년 같은 시기</dt><dd>364일 전, 같은 요일의 실제 노출이에요. 12/24·25·31, 1/1처럼 날짜가 정해진 휴일은 작년 같은 날짜와 비교해요.</dd>
               <dt>유가 / 무가(보너스)</dt><dd>템플릿이나 캠페인 이름에 ‘보너스’가 있으면 무가예요.</dd>
               <dt>초수</dt><dd>템플릿 이름의 ‘15초’·‘30초’를 읽어요. 이름에 초수가 없는 스킵 상품은 ‘스킵’, 배너·일시정지·스플래시는 ‘비영상’으로 묶어요.</dd>
@@ -1523,9 +1523,31 @@ function renderMax(p) {
     : '<div class="empty">캠페인 이력(캠페인_이력 탭)이 없어요</div>';
 }
 
+// ── 노출 순서 (Moloco 기준) ──
+//   나갈 수 있는 양이 모자라면 ① 우선순위 높은 순(TAS 우선순위 숫자가 작을수록 먼저) ② 잔여일 적은 순 ③ 잔여예산 많은 순으로 먼저 채워요.
+//   운마파 청약은 TAS 우선순위가 아직 없어서, 같은 상품 · 같은 유가/무가인 라이브 캠페인 우선순위의 중간값을 써요.
+const PRIO_NONE = 99;
+function planPrio(prod, paid) {
+  const M = V._pmed || (V._pmed = {}), k = prod + '|' + paid;
+  if (M[k] !== undefined) return M[k];
+  const pick = f => V.camps.filter(c => c.phase === 'live' && c.priority !== null && c.priority !== undefined && f(c)).map(c => c.priority).sort((a, b) => a - b);
+  let L = pick(c => c.prod === prod && c.paid === paid); if (!L.length) L = pick(c => c.paid === paid); if (!L.length) L = pick(() => true);
+  return (M[k] = L.length ? L[Math.floor(L.length / 2)] : PRIO_NONE);
+}
+// 그날 한 상품: items [{ id, e(그날 나가려는 양), prio, left(잔여일), bud(잔여예산 원) }] → 노출 순서대로 cap 만큼 채운 양 { id: got }
+function waterfall(items, cap) {
+  const L = items.slice().sort((a, b) => (a.prio - b.prio) || (a.left - b.left) || (b.bud - a.bud));
+  let rest = cap; const got = {}, rank = {};
+  L.forEach((x, i) => { const g = Math.max(0, Math.min(x.e, rest)); got[x.id] = g; rank[x.id] = i; rest -= g; });
+  return { got, rank };
+}
+const campItem = (c, D, e) => ({ id: c.key, e, prio: c.priority ?? PRIO_NONE, left: c.end - D + 1, bud: Math.max(0, (c.remain || 0) - (D - V.t) * (c.needLater || 0)) * (c.cpm || 0) / 1000 });
+const planItem = (r, D) => ({ id: r.key, e: r.daily, prio: r.prio ?? planPrio(r.prod, r.paid), left: r.end - D + 1, bud: (r.dailyAmt || 0) * (r.end - D + 1) });
+const campE = (c, D) => { const nd = needOn(c, D); const pace = Math.max(c.recent3 || 0, c.todayExp || 0); return pace ? Math.min(nd, pace) : nd; };
+
 // ── 🛫 라이브 전 점검 ──
 //   날마다 상품별로: 라이브 중 캠페인이 실제로 나갈 양 + 그날 걸친 '아직 시작 전' 청약(운마파) 하루 노출 → 나갈 수 있는 양과 비교
-//   모자라면 그날 수요가 모두 같은 비율로 덜 나간다고 보고(= 나갈 수 있는 양 ÷ 합계) 청약마다 기간 달성 예상을 구해요.
+//   모자라면 노출 순서(우선순위 → 잔여일 → 잔여예산)대로 먼저 채우고, 청약마다 기간 달성 예상을 구해요.
 function preliveCalc(H) {
   const t = V.t, from = t + 1, to = t + H;
   const lv = V.camps.filter(c => c.phase === 'live' && c.need !== null && !c.house && passF(c));
@@ -1537,12 +1559,12 @@ function preliveCalc(H) {
     grid[p] = {};
     dates.forEach(D => {
       const cap = capOn(p, D);
-      const ex = sum(lv.filter(c => c.prod === p && D <= c.end), c => { const nd = needOn(c, D); const pace = Math.max(c.recent3 || 0, c.todayExp || 0); return pace ? Math.min(nd, pace) : nd; });
+      const lc = lv.filter(c => c.prod === p && D <= c.end), ex = sum(lc, c => campE(c, D));
       const rows = ups.filter(r => r.prod === p && D >= r.start && D <= r.end), nw = sum(rows, r => r.daily);
-      if (!cap) { grid[p][D] = { cap: null, ex, nw, rows }; return; }
-      const tot = ex + nw, f = tot > cap ? cap / tot : 1;
-      grid[p][D] = { cap, ex, nw, rows, ratio: tot / cap, f };
-      rows.forEach(r => { const o = R[r.key]; o.want += r.daily; o.got += r.daily * f; o.days++; if (f < 0.97) o.short.push({ D, f, miss: r.daily * (1 - f) }); if (!o.worst || f < o.worst.f) o.worst = { D, f }; });
+      if (!cap) { grid[p][D] = { cap: null, ex, nw, rows, fr: {} }; return; }
+      const W = waterfall(lc.map(c => campItem(c, D, campE(c, D))).concat(rows.map(r => planItem(r, D))), cap), fr = {};
+      grid[p][D] = { cap, ex, nw, rows, ratio: (ex + nw) / cap, fr };
+      rows.forEach(r => { const g = W.got[r.key], f = r.daily ? g / r.daily : 1; fr[r.key] = f; const o = R[r.key]; o.want += r.daily; o.got += g; o.days++; if (f < 0.97) o.short.push({ D, f, miss: r.daily - g }); if (!o.worst || f < o.worst.f) o.worst = { D, f }; });
     });
   });
   // 청약 기간 중 계산 범위(H일) 밖 날짜는 범위 안 평균 비율로 채워요
@@ -1555,6 +1577,7 @@ function preliveCalc(H) {
       : `${o.short.length}일이 빠듯해요 (가장 빠듯한 날 ${mdw(o.worst.D)} · 그날 ${fP(o.worst.f)}만 나감)`;
     const todo = lv2 === 'red' ? (o.short.length / Math.max(1, o.days) > 0.6 ? '기간 늘리기 · 다른 상품으로 나누기 검토' : `시작일 조정 검토 (${md(o.short[0].D)}~${md(o.short[o.short.length - 1].D)} 붐빔)`)
       : lv2 === 'orange' ? '타겟 넓히기 · 우선순위 확인' : '';
+    o.prio = planPrio(r.prod, r.paid);
     return { ...o, fill, lv: lv2, miss, missWon: r.cpm ? miss * r.cpm / 1000 : (r.amt && r.imps ? miss / r.imps * r.amt : 0), why, todo };
   }).sort((a, b) => ({ red: 0, orange: 1, gray: 2, green: 3 }[a.lv] - { red: 0, orange: 1, gray: 2, green: 3 }[b.lv]) || (b.missWon - a.missWon));
   return { res, grid, prods, dates, ups, lv };
@@ -1572,7 +1595,7 @@ function renderPrelive() {
   $('pv-head').className = 'headline ' + (red.length ? 'bad' : org.length ? 'warn' : 'ok');
   $('pv-head').innerHTML = `<div class="big">앞으로 ${H}일 안에 시작하는 청약 <b>${P.ups.length}건</b>이 차례로 라이브되면 —
       ${red.length + org.length ? `<span style="color:var(--red)">${red.length}건은 달성이 어렵고 ${org.length}건은 빠듯해요.</span>` : '<span style="color:var(--green)">모두 다 나갈 것 같아요.</span>'}</div>
-    <div class="small">${badP.length ? `부족한 날이 있는 상품: ${badP.slice(0, 4).map(p => `<b>${esc(p)}</b> ${shortDays[p]}일`).join(' · ')}${badP.length > 4 ? ` 외 ${badP.length - 4}개` : ''} · ` : ''}라이브 중 캠페인 ${P.lv.length}개의 실제 속도에 새 청약을 더해 최근 실제 실적과 비교했어요 · <a href="#" data-goto="plan">기존 캠페인이 받는 영향 →</a></div>`;
+    <div class="small">${badP.length ? `부족한 날이 있는 상품: ${badP.slice(0, 4).map(p => `<b>${esc(p)}</b> ${shortDays[p]}일`).join(' · ')}${badP.length > 4 ? ` 외 ${badP.length - 4}개` : ''} · ` : ''}라이브 중 캠페인 ${P.lv.length}개의 실제 속도에 새 청약을 더해 최근 실제 실적과 비교했어요 · 모자라는 날은 노출 순서(우선순위 → 잔여일 → 잔여예산)대로 채워요 · <a href="#" data-goto="plan">기존 캠페인이 받는 영향 →</a></div>`;
   const wantAll = sum(P.res, x => x.want), gotAll = sum(P.res, x => x.got);
   $('pv-kpis').innerHTML = [
     kpi('라이브 예정 청약', `${P.ups.length}<small>건</small>`, `하루 최대 ${fN(Math.max(0, ...P.dates.map(D => sum(P.prods, p => P.grid[p][D].nw))))} 노출이 새로 들어와요`, `시작일이 내일 ~ ${H}일 뒤인 운영마스터 청약 (필터 적용)`),
@@ -1586,7 +1609,7 @@ function renderPrelive() {
     ${P.res.map(x => { const r = x.r, open = V.pvOpen === r.key;
       return `<tr class="click" data-pvopen="${esc(r.key)}"><td class="l">${sig[x.lv]}</td>
         <td class="l name"><span class="nm">${open ? '▾ ' : '▸ '}${esc(r.name)}</span><span class="sub"><span class="tag">${esc(r.status || '미기재')}</span><span class="tag">${esc(r.prod)}</span><span class="tag">${esc(r.sec)}</span>${r.paid !== '유가' ? '<span class="tag free">무가</span>' : ''}${r.demo ? `<span class="tag">${esc(r.demo.code)}</span>` : ''}</span></td>
-        <td>${mdw(r.start)}<span class="sub">~${md(r.end)} · ${r.span}일</span></td><td><b>${fN(r.daily)}</b><span class="sub">${fW(r.dailyAmt)}</span></td>
+        <td>${mdw(r.start)}<span class="sub">~${md(r.end)} · ${r.span}일 · 우선순위 ${x.prio === PRIO_NONE ? '—' : x.prio}</span></td><td><b>${fN(r.daily)}</b><span class="sub">${fW(r.dailyAmt)}</span></td>
         <td>${x.fill === null ? '<span class="mut">—</span>' : pbar(x.fill)}</td><td class="${x.missWon > 0 ? 'neg' : ''}">${x.missWon > 0 ? fW(x.missWon) : '—'}<span class="sub">${x.miss > 0 ? fN(x.miss) + ' 노출' : ''}</span></td>
         <td class="l" style="min-width:220px">${esc(x.why)}</td><td class="l" style="min-width:180px;color:var(--brand);font-weight:600">${esc(x.todo)}</td></tr>
         ${open ? `<tr class="child"><td colspan="8" style="text-align:left;background:#f9fafc">${pvDays(P, r)}</td></tr>` : ''}`; }).join('')}</tbody></table>`
@@ -1608,15 +1631,14 @@ function renderPrelive() {
 function pvDays(P, r) {
   const ds = P.dates.filter(D => D >= r.start && D <= r.end && P.grid[r.prod][D]);
   if (!ds.length) return '<span class="mut">계산 범위 안 날짜가 없어요</span>';
-  return `<div style="display:flex;gap:4px;flex-wrap:wrap">${ds.map(D => { const g = P.grid[r.prod][D], f = g.f ?? null;
+  return `<div style="display:flex;gap:4px;flex-wrap:wrap">${ds.map(D => { const g = P.grid[r.prod][D], f = g.fr && g.fr[r.key] !== undefined ? g.fr[r.key] : null;
     return `<div class="pvd" style="background:${f === null ? '#f1f3f6' : f < 0.9 ? '#fecaca' : f < 0.97 ? '#ffedd5' : '#dcfce7'}" data-tip="${esc(`${mdw(D)}\n나갈 수 있는 양 ${g.cap ? fN(g.cap) : '—'}\n라이브 중 ${fN(g.ex)} + 새 청약 ${fN(g.nw)}\n이 청약 ${f === null ? '—' : fN(r.daily * f) + ' / ' + fN(r.daily)}`)}"><b>${md(D)}</b>${f === null ? '—' : fP(f)}</div>`; }).join('')}</div>
-    <div class="note-line">칸 = 그날 이 청약이 나갈 것 같은 비율 (그날 상품 전체가 모자라면 모두 같은 비율로 덜 나간다고 봐요)</div>`;
+    <div class="note-line">칸 = 그날 이 청약이 나갈 것 같은 비율 · 그날 상품 전체가 모자라면 노출 순서(우선순위 → 잔여일 적은 순 → 잔여예산 많은 순)대로 먼저 채워요 · 이 청약 우선순위는 ${planPrio(r.prod, r.paid) === PRIO_NONE ? '알 수 없음' : planPrio(r.prod, r.paid) + '(같은 상품 라이브 캠페인 중간값)'}</div>`;
 }
 
 // ── ⚡ 새 캠페인이 들어오면 기존 캠페인은? ──
 //   날마다 상품별로 '나갈 수 있는 양'(최근 실제 실적) 과 '기존 예상 소진 + 새 수요'를 비교해서,
-//   새 수요 때문에 늘어난 부족분만 → 같은 상품 · 성연령이 겹치는 기존 캠페인과 새 캠페인이 겹치는 만큼 나눠 가져요.
-//   (TAS 우선순위는 반영하지 않아요 — 표에 우선순위를 같이 보여 줘요)
+//   새 수요가 없을 때와 있을 때를 노출 순서(우선순위 → 잔여일 → 잔여예산)대로 채워 보고, 기존 캠페인이 덜 나가게 되는 양을 구해요.
 function ovl(a, b) { if (!a || !b) return 1; const i = a.filter(k => b.includes(k)).length; return a.length ? i / a.length : 1; }
 // bg = 계산 대상은 아니지만 같은 날 자리를 쓰는 다른 예정 청약 (기본 수요에 더해요)
 function impactCalc(news, horizonTo, bg) {
@@ -1631,17 +1653,22 @@ function impactCalc(news, horizonTo, bg) {
     new Set(ns.map(n => n.prod)).forEach(p => {
       const cap = capOn(p, D); if (!cap) return;
       const nsp = ns.filter(n => n.prod === p);
-      const es = exist.filter(c => c.prod === p && D <= c.end).map(c => { const nd = needOn(c, D); const pace = Math.max(c.recent3 || 0, c.todayExp || 0); return { c, e: pace ? Math.min(nd, pace) : nd }; })
-        .concat(bg.filter(b => b.prod === p && D >= b.start && D <= b.end).map(b => ({ c: { key: null, demo: b.demo }, e: b.daily }))).filter(x => x.e > 0);
+      const es = exist.filter(c => c.prod === p && D <= c.end).map(c => campItem(c, D, campE(c, D)))
+        .concat(bg.filter(b => b.prod === p && D >= b.start && D <= b.end).map((b, i) => ({ ...planItem(b, D), id: 'bg' + i + '|' + (b.key || '') }))).filter(x => x.e > 0);
+      const nItems = nsp.map(n => ({ ...planItem(n, D), id: n.key }));
       const base = sum(es, x => x.e), add = sum(nsp, n => n.daily);
-      const inc = Math.max(0, base + add - cap) - Math.max(0, base - cap);
-      nsp.forEach(n => { N[n.key].want += n.daily; });
+      const W0 = waterfall(es, cap), W1 = waterfall(es.concat(nItems), cap);
+      nsp.forEach(n => { N[n.key].want += n.daily; N[n.key].loss += n.daily - W1.got[n.key]; });
+      const inc = sum(es, x => W0.got[x.id] - W1.got[x.id]);
       days.push({ D, p, cap, base, add, inc });
       if (inc <= 0) return;
-      const wE = es.map(x => { const ws = nsp.map(n => ({ n, w: x.e * ovl(x.c.demo && x.c.demo.cells, n.demo && n.demo.cells) * n.daily })); return { ...x, ws, w: sum(ws, y => y.w) / add }; });
-      const tot = sum(wE, x => x.w) + add;
-      wE.forEach(x => { if (!x.w || !x.c.key) return; const l = inc * x.w / tot, r = R[x.c.key]; r.loss += l; x.ws.forEach(y => { if (y.w) r.by[y.n.key] = (r.by[y.n.key] || 0) + l * y.w / (x.w * add); }); });
-      nsp.forEach(n => { N[n.key].loss += inc * n.daily / tot; });
+      es.forEach(x => {
+        const r = R[x.id]; if (!r) return;
+        const l = W0.got[x.id] - W1.got[x.id]; if (l <= 0) return;
+        r.loss += l;
+        const ahead = nItems.filter(n => W1.rank[n.id] < W1.rank[x.id]), aw = sum(ahead, n => n.e) || 1;
+        (ahead.length ? ahead : nItems).forEach(n => { r.by[n.id] = (r.by[n.id] || 0) + l * (ahead.length ? n.e / aw : n.e / (add || 1)); });
+      });
     });
   }
   const aff = Object.values(R).filter(r => r.loss >= 1).map(r => {
@@ -1649,11 +1676,13 @@ function impactCalc(news, horizonTo, bg) {
     return { ...r, before, after, lossWon: c.cpm ? r.loss * c.cpm / 1000 : 0, newRisk: !c.bonus && before >= RED_PERIOD && after < RED_PERIOD, worse: before < RED_PERIOD };
   }).sort((a, b) => (b.newRisk - a.newRisk) || (b.lossWon - a.lossWon));
   const nres = Object.values(N).map(x => ({ ...x, fill: x.want ? Math.max(0, 1 - x.loss / x.want) : null, hit: aff.filter(a => a.by[x.n.key] > 0).length }));
+  // 새 캠페인 key 로 by 를 다시 묶어요
+  aff.forEach(a => { const by = {}; Object.keys(a.by).forEach(k => { by[k] = (by[k] || 0) + a.by[k]; }); a.by = by; });
   return { aff, nres, days };
 }
 function impactAffTable(aff, nameOf) {
   if (!aff.length) return '<div class="empty">✅ 영향을 받는 기존 캠페인이 없어요 (상품별 나갈 수 있는 양 안에 들어가요)</div>';
-  return `<table class="t"><thead><tr><th class="l">영향 받는 기존 캠페인</th><th>마감</th><th>덜 나가는 양 ${tip('새 캠페인 때문에 끝날 때까지 덜 나갈 것 같은 노출 (금액 = 노출 × CPM ÷ 1,000)')}</th><th>기간 예상 달성 ${tip('지금 예상 → 새 캠페인이 들어온 뒤 예상')}</th><th class="l">상태</th><th class="l">주로 겹치는 새 캠페인</th><th>우선순위 ${tip('TAS 우선순위예요. 이 계산은 우선순위를 반영하지 않아서, 실제로는 우선순위가 높은 캠페인이 덜 영향을 받아요.')}</th></tr></thead><tbody>
+  return `<table class="t"><thead><tr><th class="l">영향 받는 기존 캠페인</th><th>마감</th><th>덜 나가는 양 ${tip('새 캠페인 때문에 끝날 때까지 덜 나갈 것 같은 노출 (금액 = 노출 × CPM ÷ 1,000)')}</th><th>기간 예상 달성 ${tip('지금 예상 → 새 캠페인이 들어온 뒤 예상')}</th><th class="l">상태</th><th class="l">주로 겹치는 새 캠페인</th><th>우선순위 ${tip('TAS 우선순위예요 (숫자가 작을수록 먼저 나가요).\n모자라는 날은 우선순위 → 잔여일 적은 순 → 잔여예산 많은 순으로 채워요.')}</th></tr></thead><tbody>
     ${aff.map(a => { const c = a.c, top = Object.keys(a.by).sort((x, y) => a.by[y] - a.by[x]);
       return `<tr class="click" data-camp="${esc(c.key)}"><td class="l name"><span class="nm">${esc(c.name)}</span><span class="sub">${sigHtml(c)} ${tagsHtml(c)}</span></td>
       <td class="${c.daysLeft <= 7 ? 'neg' : ''}">${dday(c)}<span class="sub">~${md(c.end)}</span></td>
@@ -1667,15 +1696,15 @@ function renderImpact() {
   const t = V.t, H = V.imH || 7;
   $('im-h').innerHTML = [[1, '내일'], [3, '3일 안'], [7, '7일 안'], [14, '14일 안']].map(([k, l]) => `<button data-imh="${k}" class="${H === k ? 'on' : ''}">${l} 시작</button>`).join('');
   const ups = V.plan.filter(r => passPlan(r) && !r.house && r.start !== null && r.start > t && r.start <= t + H && r.daily > 0).sort((a, b) => a.start - b.start || b.daily - a.daily);
-  const news = ups.filter(r => !V.imOff[r.key]).map(r => ({ key: r.key, name: r.name, prod: r.prod, start: r.start, end: r.end, daily: r.daily, demo: r.demo }));
-  const later = V.plan.filter(r => !r.house && r.start !== null && r.start > t + H && r.daily > 0).map(r => ({ prod: r.prod, start: r.start, end: r.end, daily: r.daily, demo: r.demo }));
+  const news = ups.filter(r => !V.imOff[r.key]).map(r => ({ key: r.key, name: r.name, prod: r.prod, paid: r.paid, start: r.start, end: r.end, daily: r.daily, dailyAmt: r.dailyAmt, demo: r.demo }));
+  const later = V.plan.filter(r => !r.house && r.start !== null && r.start > t + H && r.daily > 0).map(r => ({ key: r.key, prod: r.prod, paid: r.paid, start: r.start, end: r.end, daily: r.daily, dailyAmt: r.dailyAmt, demo: r.demo }));
   const res = impactCalc(news, news.length ? Math.max(...news.map(n => n.end)) : t, later);
   const nameOf = k => (ups.find(r => r.key === k) || {}).name || k;
   const risk = res.aff.filter(a => a.newRisk), soon = res.aff.filter(a => a.c.daysLeft <= 7);
   $('im-head').innerHTML = !ups.length ? `<div class="mut">${H === 1 ? '내일' : H + '일 안에'} 시작하는 청약이 없어요.</div>`
     : `<div style="font-weight:700;font-size:15px">${H === 1 ? '내일' : H + '일 안에'} 시작하는 청약 ${ups.length}건${news.length < ups.length ? ` (그중 ${news.length}건 계산)` : ''} — 하루 ${fN(sum(news, n => n.daily))} 노출이 새로 들어와요.
       ${res.aff.length ? `<span style="color:var(--red)">기존 캠페인 ${res.aff.length}개가 덜 나갈 것 같아요 (합계 ${fN(sum(res.aff, a => a.loss))} · ${fW(sum(res.aff, a => a.lossWon))}).</span>` : '<span style="color:var(--green)">기존 캠페인에는 영향이 없을 것 같아요.</span>'}</div>
-      <div class="note-line">${risk.length ? `🔴 새로 미소진 위험이 생기는 캠페인 <b>${risk.length}개</b> · ` : ''}${soon.length ? `7일 안에 끝나는 캠페인 ${soon.length}개 포함 · ` : ''}같은 상품 · 성연령이 겹칠수록 더 많이 덜 나가요. 나갈 수 있는 양은 최근 실제 실적 기준이에요 (TAS 우선순위는 반영 안 함).</div>`;
+      <div class="note-line">${risk.length ? `🔴 새로 미소진 위험이 생기는 캠페인 <b>${risk.length}개</b> · ` : ''}${soon.length ? `7일 안에 끝나는 캠페인 ${soon.length}개 포함 · ` : ''}모자라는 날은 노출 순서(우선순위 높은 순 → 잔여일 적은 순 → 잔여예산 많은 순)대로 채워요. 나갈 수 있는 양은 최근 실제 실적 기준이에요. 운마파 청약 우선순위는 같은 상품 라이브 캠페인의 중간값으로 봐요.</div>`;
   $('im-aff').innerHTML = ups.length ? impactAffTable(res.aff, nameOf) : '';
   const nr = k => res.nres.find(x => x.n.key === k);
   $('im-new').innerHTML = ups.length ? `<table class="t"><thead><tr><th class="c">계산에 넣기</th><th class="l">청약</th><th>시작 · 종료</th><th>하루 노출</th><th>예상 소진 ${tip('이 청약이 겹치는 날 나갈 수 있는 양 안에서 채울 수 있는 비율 (예상)')}</th><th>영향 주는 캠페인</th></tr></thead><tbody>
@@ -1873,10 +1902,10 @@ function simRun() {
     { type: 'bar', label: '신규 필요', data: rows.map(() => need), backgroundColor: '#1d4ed8', stack: 's' },
     { type: 'line', label: '나갈 수 있는 양', data: rows.map(r => r.cap), borderColor: '#111827', borderDash: [5, 4], borderWidth: 2, pointRadius: 0 }] },
     options: { ...chartOpts(), scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => fN(v) }, grid: { color: '#eef1f5' } } } } });
-  const upc = V.plan ? V.plan.filter(r => !r.house && r.start !== null && r.start > t && r.daily > 0).map(r => ({ prod: r.prod, start: r.start, end: r.end, daily: r.daily, demo: r.demo })) : [];
-  const im = impactCalc([{ key: 'sim', name: '이 새 캠페인', prod: p, start: Math.max(S.from, t + 1), end: S.to, daily: need, demo: dm }], S.to, upc);
+  const upc = V.plan ? V.plan.filter(r => !r.house && r.start !== null && r.start > t && r.daily > 0).map(r => ({ key: r.key, prod: r.prod, paid: r.paid, start: r.start, end: r.end, daily: r.daily, dailyAmt: r.dailyAmt, demo: r.demo })) : [];
+  const im = impactCalc([{ key: 'sim', name: '이 새 캠페인', prod: p, paid: '유가', start: Math.max(S.from, t + 1), end: S.to, daily: need, dailyAmt: need * cpm / 1000, demo: dm }], S.to, upc);
   const rk = im.aff.filter(a => a.newRisk);
-  $('sm-out').insertAdjacentHTML('beforeend', `<div class="card"><div class="card-h"><h3>⚡ 이 캠페인이 들어오면 영향 받는 기존 캠페인</h3><span class="desc">${im.aff.length ? `${im.aff.length}개가 덜 나가요${rk.length ? ` · 새로 미소진 위험 ${rk.length}개` : ''} · 같은 상품 · 성연령이 겹칠수록 더 많이` : '영향 없음'}</span></div>
+  $('sm-out').insertAdjacentHTML('beforeend', `<div class="card"><div class="card-h"><h3>⚡ 이 캠페인이 들어오면 영향 받는 기존 캠페인</h3><span class="desc">${im.aff.length ? `${im.aff.length}개가 덜 나가요${rk.length ? ` · 새로 미소진 위험 ${rk.length}개` : ''} · 노출 순서(우선순위 → 잔여일 → 잔여예산) 기준 · 새 캠페인 우선순위 ${planPrio(p, '유가') === PRIO_NONE ? '—' : planPrio(p, '유가')}로 가정` : '영향 없음'}</span></div>
     <div class="card-b flush"><div class="tbl-wrap" style="max-height:420px">${impactAffTable(im.aff, () => '이 새 캠페인')}</div></div></div>`);
 }
 
@@ -2084,6 +2113,7 @@ async function load() {
   } else V.planErr = '운영마스터파일(청약)을 불러오지 못했어요' + (d3.status === 'rejected' ? ': ' + ((d3.reason && d3.reason.message) || d3.reason) : '');
   if (V.campErr) $('v2-err').innerHTML = `<div class="err">${esc(V.campErr)}</div>`;
   setAsOf();
+  V._pmed = null;
   V.camps = buildCamps(V.campRaw || []);
   V.camps.forEach((c, i) => { c.key = c.id ? c.id + '#' + i : 'r' + i; });
   runChecks();
