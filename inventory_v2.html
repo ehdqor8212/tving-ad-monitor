@@ -368,7 +368,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
             <a class="btn sm" href="https://tving-ads-inventory.pages.dev/#t=stock" target="_blank" rel="noopener" style="margin-right:10px;text-decoration:none" title="지면 공급 대비 판매율 · 추가 판매 여지는 pages.dev 인스트림 재고 현황에서 봐요">판매율은 pages.dev에서 보기 ↗</a>
             <div class="legend"><span><i style="background:#dcfce7"></i>90% 미만 여유</span><span><i style="background:#ffedd5"></i>90~100% 빠듯</span><span><i style="background:#fecaca"></i>100% 넘음 부족</span></div></div>
           <div class="card-b"><div style="overflow:auto" id="pv-heat"></div><div id="pv-cell"></div>
-            <p class="note-line">이 표는 ‘평소 실제로 소화하던 양 대비 얼마나 찼나’(미소진 위험)를 봐요. ‘지면 빈자리 대비 얼마나 팔았나’(판매율 · 추가 판매 여지)는 위 버튼으로 pages.dev에서 봐요. 두 숫자는 분모가 달라서 서로 맞지 않아요.<br>나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요. 모자라는 날은 Moloco 노출 순서대로 ① 우선순위 높은 순(숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순으로 먼저 채워요. 운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 유가/무가 라이브 캠페인의 중간값으로 봐요.</p></div>
+            <p class="note-line">이 표는 ‘평소 실제로 소화하던 양 대비 얼마나 찼나’(미소진 위험)를 봐요. ‘지면 빈자리 대비 얼마나 팔았나’(판매율 · 추가 판매 여지)는 위 버튼으로 pages.dev에서 봐요. 두 숫자는 분모가 달라서 서로 맞지 않아요.<br>나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 단 최근 7일 중 가장 많이 나간 날보다는 작게 잡지 않아요(요즘 수요가 늘어난 상품은 4주 평균이 실제 여력보다 낮아서). 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요. 모자라는 날은 Moloco 노출 순서대로 ① 우선순위 높은 순(숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순으로 먼저 채워요. 운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 유가/무가 라이브 캠페인의 중간값으로 봐요.</p></div>
         </div>
       </section>
 
@@ -1001,7 +1001,9 @@ function fcAt(p, D, o, P) {
   return w * biasP(p, o, P) * (D - o >= 7 ? seasonX(p, D, anchor) : 1) * watchMult(p, o, P);
 }
 // 날짜 D에 이 상품이 나갈 수 있는 양 (오늘 아침 기준 예측)
-function capOn(p, D) { return fcAt(p, D, V.t, prm(p)); }
+// 단, 최근 7일 중 실제로 가장 많이 나간 날보다 작게 잡지 않아요 (수요가 갑자기 늘어난 상품은 4주 평균이 실제 여력보다 낮게 나와서)
+function capPeak(p) { let pk = 0; for (let x = V.t - 7; x < V.t; x++) { const v = histVal(p, x); if (v && v > pk) pk = v; } return pk; }
+function capOn(p, D) { const f = fcAt(p, D, V.t, prm(p)); return f === null ? null : Math.max(f, capPeak(p)); }
 const lyDay = D => FIXED_HOLI.includes(isoOf(D).slice(5)) ? dnIso((+isoOf(D).slice(0, 4) - 1) + isoOf(D).slice(4)) : D - 364;
 // 같은 요일 최근 4주 가중 평균 (before 이전 날짜만)
 function wdAvg(p, D, before) {
