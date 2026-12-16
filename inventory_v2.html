@@ -395,7 +395,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
         <div class="card">
           <div class="card-h"><h3>📦 날짜별 청약 계획 vs 실제</h3>
             <div class="toolbar"><div class="seg" id="pl-range"></div><label>나눠 보기 <select id="pl-grp"></select></label></div>
-            <span class="sp"></span><span class="desc">막대 = 청약 계획 · 선 = 실제 / 나갈 수 있는 양</span></div>
+            <span class="sp"></span><span class="desc">막대 = 청약 계획 · 선 = 실제 / 나갈 수 있는 양 <span class="tip" data-tip="최근 실제로 나간 양 기준이에요 (우선순위·타겟·경쟁 반영). 지면 전체 자리(pages.dev 공급)와는 달라요.">?</span></span></div>
           <div class="card-b"><div class="chartbox"><canvas id="pl-chart"></canvas></div><p class="note-line" id="pl-note"></p></div>
         </div>
         <div class="card">
@@ -570,6 +570,14 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
               <li>앞으로 며칠이 걱정되면 <b>‘📈 추이·예측’</b>에서 지난주·지지난주·작년과 비교해 보세요.</li>
               <li>숫자 옆 <span class="tip">?</span>에 마우스를 올리면 어떻게 계산했는지 나와요.</li>
             </ol>
+            <h4 style="margin:16px 0 6px">‘나갈 수 있는 양’ vs pages.dev ‘공급·판매율’ — 헷갈리기 쉬워요</h4>
+            <table class="wk">
+              <tr><th></th><th>우리 ‘나갈 수 있는 양’</th><th>pages.dev ‘공급·판매율’</th></tr>
+              <tr><td>기준</td><td>그 상품이 최근 <b>실제로 나간 양</b> (최근 4주 같은 요일 × 보정)</td><td>그 지면의 <b>전체 광고 자리</b> (빈자리 포함, 여러 상품이 나눠 씀)</td></tr>
+              <tr><td>반영된 것</td><td>우선순위 · 타겟 · 초수 · 다른 상품과의 경쟁</td><td>자리 수만 세요</td></tr>
+              <tr><td>이럴 때 보세요</td><td>잡힌 캠페인·청약이 <b>다 나갈까?</b> (미소진 위험)</td><td>이 지면에 <b>더 팔 자리</b>가 있나? (판매 여지)</td></tr>
+            </table>
+            <p class="note-line">같은 날이라도 두 숫자는 크게 달라요 (예: 베이직 12/17 — 실제 기준 약 400만 vs 지면 공급 1,335만). 빈자리가 있어도 타겟이 안 맞거나 다른 상품이 우선이면 그 자리는 못 써서, 미소진 예측은 실제 기준으로 해요.</p>
             <h4 style="margin:16px 0 6px">이럴 땐 여기를 보세요</h4>
             <table class="wk">
               <tr><th>궁금한 것</th><th>보는 곳</th></tr>
@@ -702,6 +710,7 @@ const fPP = r => (r === null || r === undefined || !isFinite(r)) ? '—' : (r > 
 const fChg = (a, b) => (!b || a === null || a === undefined) ? '<span class="mut">—</span>' : (() => { const r = a / b - 1; return `<span class="${r >= 0 ? 'pos' : 'neg'}">${r >= 0 ? '+' : ''}${Math.round(r * 100)}%</span>`; })();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tip = t => `<span class="tip" data-tip="${esc(t)}">?</span>`;
+const CAP_TIP = '최근 실제로 나간 양 기준이에요 (최근 4주 같은 요일 실적 × 보정).\n우선순위·타겟·초수·다른 상품과의 경쟁이 이미 반영돼 있어요.\n지면 전체 자리(pages.dev 공급·판매율)와는 달라요 — 그건 추가 판매 여지를 볼 때 써요.';
 const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x) || 0, 0);
 const $ = id => document.getElementById(id);
 
@@ -1626,7 +1635,7 @@ function renderTrend() {
   const wrow = (lab, sub, w, base) => `<tr><td><b>${lab}</b><div class="mut" style="font-size:12px">${sub}</div></td><td>${w.n ? fU(w.a) : '—'}</td><td>${w.n ? fU(avg(w)) : '—'}</td><td>${base ? fChg(avg(W0), avg(w)) : '<span class="mut">기준</span>'}</td></tr>`;
   $('tr-weeks').innerHTML = `<table class="wk"><tr><th>기간 (7일)</th><th>합계</th><th>하루 평균</th><th>최근 7일은 ${tip('최근 7일 하루 평균이 그 기간보다 몇 % 많거나 적은지예요.\n+면 최근이 더 많이 나가고 있어요.')}</th></tr>
     ${wrow('최근 7일', `${md(t - 7)}~${md(t - 1)}`, W0, false)}${wrow('그 전 7일', `${md(t - 14)}~${md(t - 8)}`, W1, true)}${wrow('2주 전 7일', `${md(t - 21)}~${md(t - 15)}`, W2, true)}${wrow('작년 같은 7일', `${md(lyDay(t - 7))}~${md(lyDay(t - 1))} (작년)`, WL, true)}</table>`;
-  $('tr-next').innerHTML = `<table class="wk"><tr><th>날짜</th><th>필요</th><th>나갈 수 있는 양 ${tip('최근 4주 같은 요일 실적 × 보정\n(오늘은 진행 캠페인 예상 합)')}</th><th>모자람</th><th>작년</th></tr>
+  $('tr-next').innerHTML = `<table class="wk"><tr><th>날짜</th><th>필요</th><th>나갈 수 있는 양 ${tip(CAP_TIP + '\n(오늘은 진행 캠페인 예상 합)')}</th><th>모자람</th><th>작년</th></tr>
     ${o.days.map(d => `<tr><td>${d.D === t ? '<b>오늘</b> ' : ''}${mdw(d.D)}</td><td>${fN(d.need)}</td><td>${d.can === null ? '<span class="mut">이력 없음</span>' : fN(d.can)}</td><td class="${d.short > 0 ? 'neg' : ''}">${d.short > 0 ? fN(d.short) : '—'}</td><td class="mut">${fN(d.ly)}</td></tr>`).join('')}</table>`;
   // 상품별 비교
   const rows = ord.map(q => {
@@ -2084,7 +2093,7 @@ function renderPlanDay() {
     return { p, n: L.length, plan, amt, tas, act, cap, top };
   }).sort((x, y) => Math.max(y.plan, y.tas || 0) - Math.max(x.plan, x.tas || 0));
   const past = D < t;
-  $('pl-day').innerHTML = rows.length ? `<table class="t"><thead><tr><th class="l">${mdw(D)} · 상품</th><th>청약</th><th>청약 기준 필요 ${tip('그날 걸친 청약의 하루 몫 합')}</th><th>${past ? '실제 나간 양' : 'TAS 기준 필요'} ${tip(past ? 'TAS 실적 (상품_일별)' : '진행·예정 캠페인의 그날 필요 (밀린 소진 포함)')}</th><th>${past ? '' : '나갈 수 있는 양'}</th><th class="l">가장 큰 청약</th></tr></thead><tbody>
+  $('pl-day').innerHTML = rows.length ? `<table class="t"><thead><tr><th class="l">${mdw(D)} · 상품</th><th>청약</th><th>청약 기준 필요 ${tip('그날 걸친 청약의 하루 몫 합')}</th><th>${past ? '실제 나간 양' : 'TAS 기준 필요'} ${tip(past ? 'TAS 실적 (상품_일별)' : '진행·예정 캠페인의 그날 필요 (밀린 소진 포함)')}</th><th>${past ? '' : '나갈 수 있는 양 ' + tip(CAP_TIP)}</th><th class="l">가장 큰 청약</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td class="l"><b>${esc(r.p)}</b></td><td>${r.n}건</td><td><b>${fN(r.plan)}</b><span class="sub">${fW(r.amt)}</span></td><td>${past ? fN(r.act) : fN(r.tas)}</td><td>${past ? '' : r.cap ? `${fN(r.cap)}${Math.max(r.plan, r.tas || 0) > r.cap ? ' <span class="neg">부족</span>' : ''}` : '<span class="mut">—</span>'}</td><td class="l">${r.top ? `${esc(r.top.name)} <span class="mut">${fN(planOn(r.top, D))}</span>` : ''}</td></tr>`).join('')}
   </tbody><tfoot><tr><td class="l">합계</td><td>${sum(rows, r => r.n)}건</td><td>${fN(sum(rows, r => r.plan))}<span class="sub">${fW(sum(rows, r => r.amt))}</span></td><td>${past ? fN(sum(rows, r => r.act || 0)) : fN(sum(rows, r => r.tas || 0))}</td><td></td><td></td></tr></tfoot></table>`
     : `<div class="empty">${mdw(D)}에 걸친 청약·캠페인이 없어요</div>`;
@@ -2221,7 +2230,7 @@ function simRun() {
   ${best ? `<p class="note-line" style="margin:-6px 0 12px">참고: 이 상품에서 가장 많이 태운 캠페인은 <b>${esc(best.name)}</b> — 하루 최대 ${fN(best.max)}, 하루 평균 ${fN(best.avg)}, 총 ${fW(best.spend)} (${esc(best.first)}~${esc(best.last)})</p>` : ''}
   <div class="card"><div class="card-h"><h3>날짜별 (캠페인 ${x.i + 1})</h3><span class="sp"></span><div class="legend"><span><i style="background:#cbd5e1"></i>기존 수요</span><span><i style="background:#1d4ed8"></i>유가 나감</span><span><i style="background:#93c5fd"></i>무가 나감</span><span><i class="dline" style="border-color:#111827"></i>나갈 수 있는 양</span></div></div>
     <div class="card-b"><div class="chartbox sm"><canvas id="sm-chart"></canvas></div></div>
-    <div class="card-b flush"><div class="tbl-wrap" style="max-height:360px"><table class="t"><thead><tr><th class="l">날짜</th><th>나갈 수 있는 양</th><th>기존 수요</th><th>유가 필요</th><th>유가 나감</th>${x.bonus ? '<th>무가 필요</th><th>무가 나감</th>' : ''}<th>판정</th></tr></thead><tbody>
+    <div class="card-b flush"><div class="tbl-wrap" style="max-height:360px"><table class="t"><thead><tr><th class="l">날짜</th><th>나갈 수 있는 양 ${tip(CAP_TIP)}</th><th>기존 수요</th><th>유가 필요</th><th>유가 나감</th>${x.bonus ? '<th>무가 필요</th><th>무가 나감</th>' : ''}<th>판정</th></tr></thead><tbody>
     ${x.rows.map(r => `<tr><td class="l">${mdw(r.D)}</td><td>${r.cap === null ? '<span class="mut">오늘·지난날</span>' : fN(r.cap)}</td><td>${fN(r.ex)}</td><td>${fN(x.paidD)}</td><td>${r.gp === null ? '—' : fN(r.gp)}</td>${x.bonus ? `<td>${fN(x.bonD)}</td><td>${r.gb === null ? '—' : fN(r.gb)}</td>` : ''}<td>${r.gp === null ? '' : r.gp >= x.paidD * 0.97 ? '<span class="pos">충분</span>' : `<span class="neg">${fN(x.paidD - r.gp)} 부족</span>`}</td></tr>`).join('')}
     </tbody></table></div></div></div>
   <p class="note-line">나갈 수 있는 양 = 최근 4주 같은 요일 실적(가중 40·30·20·10%) × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 빈 슬롯 기준 가용 인벤토리는 실제보다 크게 잡혀서 쓰지 않아요. 기기·OS 타겟은 실적 데이터가 없어서 아직 반영하지 않아요.</p>`;
