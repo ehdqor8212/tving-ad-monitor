@@ -1336,16 +1336,15 @@ function renderHome() {
   const nowA = L.filter(c => c.tier === 'now' && !isAcked(c)), watchA = L.filter(c => c.tier === 'watch' && !isAcked(c));
   const red = nowA.filter(c => c.sig === 'red'), org = nowA.filter(c => c.sig === 'orange');
   const rate = need ? exp / need : 1, prate = pNeed ? pExp / pNeed : 1;
-  const timeFrac = fracAt('', t, V.asOfH);
   const lv = nowA.length || prate < 0.9 ? 'bad' : watchA.length || prate < 0.97 ? 'warn' : 'ok';
   $('home-head').className = 'headline ' + lv;
   $('home-head').innerHTML = `<div class="big">오늘 필요한 노출 <b>${fN(need)}</b> 중 <b>${fN(exp)} (${fP(rate)})</b>가 나갈 것 같아요.
     ${nowA.length ? `<span style="color:var(--red)">지금 조치할 캠페인이 ${nowA.length}개</span> 있어요.` : '지금 조치할 캠페인은 없어요.'}</div>
-    <div class="small">유가만 보면 ${fN(pNeed)} 중 ${fN(pExp)} (${fP(prate)}) · 오늘 실적은 ${V.asOfLabel}까지 반영 (평소 이 시각이면 하루치의 ${fP(timeFrac)}가 나가요)${V.plan ? (() => { const P = preliveCalc(30), a = P.res.filter(x => x.lv === 'red').length, b = P.res.filter(x => x.lv === 'orange').length; return a + b ? ` · <a href="#" data-goto="prelive" style="color:var(--red);font-weight:700">🛫 30일 안에 라이브될 청약 중 ${a}건 어려움 · ${b}건 빠듯 →</a>` : ''; })() : ''}${V.plan ? ` · 청약 계획 기준 오늘 ${fN(sum(V.plan.filter(r => passPlan(r)), r => planOn(r, t)))} <a href="#" data-goto="plan">청약 계획 보기 →</a>` : ''}</div>`;
+    <div class="small">유가만 보면 ${fN(pNeed)} 중 ${fN(pExp)} (${fP(prate)}) · 오늘 실적은 ${V.asOfLabel}까지 반영${V.plan ? (() => { const P = preliveCalc(30), a = P.res.filter(x => x.lv === 'red').length, b = P.res.filter(x => x.lv === 'orange').length; return a + b ? ` · <a href="#" data-goto="prelive" style="color:var(--red);font-weight:700">🛫 30일 안에 라이브될 청약 중 ${a}건 어려움 · ${b}건 빠듯 →</a>` : ''; })() : ''}${V.plan ? ` · 청약 계획 기준 오늘 ${fN(sum(V.plan.filter(r => passPlan(r)), r => planOn(r, t)))} <a href="#" data-goto="plan">청약 계획 보기 →</a>` : ''}</div>`;
   const progress = need ? done / need : 0;
   $('home-kpis').innerHTML = [
     kpi('오늘 필요', fN(need), `진행 중 ${L.length}개 캠페인`, '오늘 나가야 하는 노출이에요.\n= TAS 일예산 ÷ CPM × 1,000 (진행 중 캠페인 합)', 'camps'),
-    kpi('지금까지 나감', fN(done), `필요의 ${fP(progress)} · 평소 이 시각 ${fP(timeFrac)}`, `오늘 0시~${V.asOfLabel} 실제 노출이에요.\n'평소 이 시각'보다 많이 낮으면 오늘 속도가 느린 거예요.`),
+    kpi('지금까지(오늘) 나감', fN(done), `오늘 필요의 ${fP(progress)} 달성`, `오늘 0시~${V.asOfLabel} 실제 노출이에요.`),
     kpi('오늘 예상', `${fN(exp)}<small>${fP(rate)}</small>`, `${fN(Math.max(0, need - exp))} 모자랄 것 같아요`, '오늘 밤 12시까지 나갈 것 같은 노출이에요.\n= 지금까지 ÷ 평소 이 시각까지 비율 (일예산보다 많이 나가지 않아요)'),
     kpi('지금 조치', `${nowA.length}<small>개</small>`, `기간 미소진 ${red.length} · 이틀 연속 미소진 ${org.length} · 지켜보기 ${watchA.length}`, '지금 조치 = 🔴 기간 안에 목표를 못 채울 캠페인 + 이틀 연속 오늘 목표를 못 채운 캠페인 (유가)\n지켜보기 = 오늘 하루만 부족하거나 무가', 'action'),
   ].join('');
