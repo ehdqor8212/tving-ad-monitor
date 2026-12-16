@@ -692,6 +692,8 @@ function fN(n) {
   if (a >= 1e4) return s + (a / 1e4).toFixed(1).replace(/\.0$/, '') + '만';
   return s + Math.round(a).toLocaleString('ko-KR');
 }
+const fX = n => (n === null || n === undefined || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('ko-KR');
+const fWX = n => (n === null || n === undefined || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('ko-KR') + '원';
 const fW = n => (n === null || n === undefined || !isFinite(n)) ? '—' : fN(n) + '원';
 const fP = r => (r === null || r === undefined || !isFinite(r)) ? '—' : Math.round(r * 100) + '%';
 const fPP = r => (r === null || r === undefined || !isFinite(r)) ? '—' : (r > 0 ? '+' : '') + Math.round(r * 100) + '%p';
@@ -1002,6 +1004,9 @@ function buildCamps(rows) {
     const T = budget && cpm ? budget / cpm * 1000 : null;
     const spendBy = {}, impsBy = {};
     V.dateKeys.forEach(k => { const v = toN(r[k]); const d = parseDn(k); if (v !== null && d !== null) { spendBy[d] = v; if (cpm) impsBy[d] = v / cpm * 1000; } });
+    // TAS 실제 일별 노출이 있으면 그걸 써요 (금액 ÷ CPM 환산은 반올림·할인 때문에 실제와 조금 달라요)
+    const ib = r._impsByDay; let realImps = false;
+    if (ib && typeof ib === 'object') Object.keys(ib).forEach(k => { const d = parseDn(k), n = toN(ib[k]); if (d !== null && n !== null) { impsBy[d] = n; realImps = true; } });
     const spend = toN(g(r, '집행예산'));
     let delivered = toN(g(r, '집행 노출수', '집행노출수'));
     if (delivered === null && cpm && spend !== null) delivered = spend / cpm * 1000;
@@ -1012,7 +1017,7 @@ function buildCamps(rows) {
       prod, sec: secOf(tmpl || camp), paid: bonus ? '무가(보너스)' : '유가', bonus, target: String(g(r, '타겟명') || '').trim() || '타겟 없음',
       house: HOUSE.test(`${camp} ${tmpl}`), priority: toN(g(r, '우선순위')), dailyBudget: toN(g(r, '일예산')),
       sheetImpRate: toR(g(r, '노출 소진율', '노출소진율')), sheetPeriodRate: toR(g(r, '기간 달성율', '기간달성율')),
-      spend, delivered: delivered || 0, spendBy, impsBy, issues: [],
+      spend, delivered: delivered || 0, spendBy, impsBy, realImps, issues: [],
       demo: demoOf(demoCode(g(r, 'age_group 타겟 리스트'), g(r, 'gender 타겟 리스트')) || `${tmpl} ${camp} ${g(r, '타겟명')}`),
     };
     if (start === null || end === null) c.issues.push('시작일·종료일 없음');
@@ -1431,13 +1436,13 @@ const CAMP_SEGS = [
 const CAMP_COLS = [
   { k: 'sig', l: '신호', cls: 'l', v: c => SIG_ORD[c.sig] + (isAcked(c) ? 0.5 : 0), h: c => sigHtml(c) + (isAcked(c) ? '<span class="sub">✅ 문제 없음</span>' : '') },
   { k: 'name', l: '캠페인', cls: 'l name', v: c => c.name, h: c => `<span class="nm" title="${esc(c.camp)}">${esc(c.name)}</span><span class="sub">${tagsHtml(c)}</span>` },
-  { k: 'need', l: '오늘 필요', tip: '오늘 나가야 하는 노출\n= TAS 일예산 ÷ CPM × 1,000', v: c => c.need ?? -1, h: c => `<b>${fN(c.need)}</b><span class="sub">${c.cpm && c.need ? fW(c.need * c.cpm / 1000) : ''}</span>` },
-  { k: 'todayImps', l: '지금까지', tip: () => `오늘 0시~${V.asOfLabel} 실제 노출`, v: c => c.todayImps, h: c => c.phase === 'live' ? fN(c.todayImps) : '<span class="mut">—</span>' },
+  { k: 'need', l: '오늘 필요', tip: '오늘 나가야 하는 노출\n= TAS 일예산 ÷ CPM × 1,000', v: c => c.need ?? -1, h: c => `<b>${fX(c.need)}</b><span class="sub">${c.cpm && c.need ? fWX(c.need * c.cpm / 1000) : ''}</span>` },
+  { k: 'todayImps', l: '지금까지', tip: () => `오늘 0시~${V.asOfLabel} 실제 노출`, v: c => c.todayImps, h: c => c.phase === 'live' ? fX(c.todayImps) : '<span class="mut">—</span>' },
   { k: 'todayRate', l: '오늘 예상', tip: '오늘 밤 12시까지 나갈 것 같은 양과 달성률\n(아침 일찍과 무가(보너스)는 최근 7일 소진율로 계산 — 무가는 저녁에 몰려 나가요)', v: c => c.todayRate ?? 9, h: c => c.todayRate === null ? '<span class="mut">—</span>' : `${pbar(c.todayRate)}<span class="sub">${fN(c.todayExp)}${c.early ? ' · 이른 시각 추정' : ''}${c.bonusEst ? ' · 무가: 최근 7일 기준' : ''}</span>` },
   { k: 'periodRate', l: '기간 예상 달성', tip: '캠페인이 끝날 때 목표의 몇 %까지 나갈지\n= (어제까지 + 오늘 예상 + 남은 날에 나갈 양) ÷ 총 목표\n남은 날에 나갈 양 = min(오늘 끝나고 남는 양, 최근 하루 평균 × 남은 날)', v: c => c.periodRate ?? 9, h: c => c.periodRate === null ? '<span class="mut">—</span>' : pbar(c.periodRate) },
   { k: 'impRate', l: '노출 진행', tip: '막대 = 총 목표 중 지금까지 나간 비율\n검은 선 = 기간이 지난 비율\n막대가 선보다 짧으면 뒤처진 거예요', v: c => c.paceGap ?? 0, h: c => c.impRate === null ? '<span class="mut">—</span>' : `<div class="pbar"><div class="bar"><i style="width:${Math.min(100, c.impRate * 100)}%;background:#475569"></i>${c.elapsed !== null ? `<b style="left:${c.elapsed * 100}%"></b>` : ''}</div><span>${fP(c.impRate)}</span></div><span class="sub">기간 ${fP(c.elapsed)} 지남</span>` },
   { k: 'daysLeft', l: '남은 일', v: c => c.daysLeft ?? 999, h: c => c.daysLeft === null ? '—' : `${c.daysLeft}일<span class="sub">${md(c.start)}~${md(c.end)}</span>` },
-  { k: 'T', l: '총 목표', tip: '총예산 ÷ CPM × 1,000\n아래 작은 글씨 = 총예산 · CPM', v: c => c.T ?? 0, h: c => `${fN(c.T)}<span class="sub">${fW(c.budget)} · CPM ${c.cpm ? c.cpm.toLocaleString('ko-KR') : '—'}</span>` },
+  { k: 'T', l: '총 목표', tip: '총예산 ÷ CPM × 1,000\n아래 작은 글씨 = 총예산 · CPM', v: c => c.T ?? 0, h: c => `${fX(c.T)}<span class="sub">${fWX(c.budget)} · CPM ${c.cpm ? c.cpm.toLocaleString('ko-KR') : '—'}</span>` },
 ];
 function renderCamps() {
   const base = fc(), seg = CAMP_SEGS.find(s => s[0] === V.campSeg) || CAMP_SEGS[0];
@@ -2251,17 +2256,17 @@ function openCamp(key) {
     ${canAck ? `<label class="ack" style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" data-ack="${esc(c.key)}"${ak ? ' checked' : ''}> 실제로는 문제 없음${ak ? ` <span class="mut">(${esc(ackWho(ak))})</span>` : ''}</label>` : ''}</div>`;
   const f = (lab, val, sub) => `<div class="fact"><div class="lab">${lab}</div><div class="val">${val}<small>${sub || ''}</small></div></div>`;
   const facts = `<div class="facts">
-    ${f('오늘 필요', fN(c.need), c.useBud ? 'TAS 일예산 기준' : '남은 목표 ÷ 남은 날')}
-    ${f(`지금까지 (${V.asOfLabel})`, c.phase === 'live' ? fN(c.todayImps) : '—', c.cpm && c.todayImps ? fW(c.todayImps * c.cpm / 1000) : '')}
-    ${f('오늘 예상', c.todayExp !== null ? `${fN(c.todayExp)} · ${fP(c.todayRate)}` : '—', c.early ? '이른 시각 · 최근 소진율로 추정' : c.bonusEst ? '무가는 저녁에 몰려 나가서 최근 7일 소진율로 추정' : '')}
-    ${f('어제', c.yday !== null ? fN(c.yday) : '—', c.yday !== null && c.need ? `오늘 필요의 ${fP(c.yday / c.need)}` : '')}
-    ${f('지금까지 밀린 양', c.behind > 0 ? fN(c.behind) : c.behind < 0 ? '+' + fN(-c.behind) + ' 앞섬' : '0', `어제까지 계획 ${fN(c.planToY)} · 실제 ${fN(c.before)}`)}
-    ${f('최근 3일 하루 평균', fN(c.recent3), c.fr7 !== null ? `최근 7일 소진율 ${fP(c.fr7)}` : '')}
-    ${f('기간 예상 달성', fP(c.periodRate), c.periodShort ? `${fN(c.periodShort)} 모자람` : '')}
-    ${f('총 목표', fN(c.T), fW(c.budget))}
-    ${f('지금까지 누적', fN(c.delivered), `노출 진행 ${fP(c.impRate)} · 기간 ${fP(c.elapsed)}`)}
+    ${f('오늘 필요', fX(c.need), c.useBud ? 'TAS 일예산 기준' : '남은 목표 ÷ 남은 날')}
+    ${f(`지금까지 (${V.asOfLabel})`, c.phase === 'live' ? fX(c.todayImps) : '—', c.cpm && c.todayImps ? fWX(c.todayImps * c.cpm / 1000) : '')}
+    ${f('오늘 예상', c.todayExp !== null ? `${fX(c.todayExp)} · ${fP(c.todayRate)}` : '—', c.early ? '이른 시각 · 최근 소진율로 추정' : c.bonusEst ? '무가는 저녁에 몰려 나가서 최근 7일 소진율로 추정' : '')}
+    ${f('어제', c.yday !== null ? fX(c.yday) : '—', (c.yday !== null && c.need ? `오늘 필요의 ${fP(c.yday / c.need)}` : '') + (c.yday !== null && !c.realImps ? ' · 금액÷CPM 환산' : ''))}
+    ${f('지금까지 밀린 양', c.behind > 0 ? fX(c.behind) : c.behind < 0 ? '+' + fX(-c.behind) + ' 앞섬' : '0', `어제까지 계획 ${fX(c.planToY)} · 실제 ${fX(c.before)}`)}
+    ${f('최근 3일 하루 평균', fX(c.recent3), c.fr7 !== null ? `최근 7일 소진율 ${fP(c.fr7)}` : '')}
+    ${f('기간 예상 달성', fP(c.periodRate), c.periodShort ? `${fX(c.periodShort)} 모자람` : '')}
+    ${f('총 목표', fX(c.T), fWX(c.budget))}
+    ${f('지금까지 누적', fX(c.delivered), `노출 진행 ${fP(c.impRate)} · 기간 ${fP(c.elapsed)}`)}
     ${f('기간', c.start !== null ? `${md(c.start)}~${md(c.end)}` : '—', c.daysLeft !== null ? `남은 ${c.daysLeft}일 (오늘 포함)` : '')}
-    ${f('CPM', c.cpm ? c.cpm.toLocaleString('ko-KR') + '원' : '—', c.dailyBudget ? `일예산 ${fW(c.dailyBudget)}` : '일예산 없음')}
+    ${f('CPM', c.cpm ? c.cpm.toLocaleString('ko-KR') + '원' : '—', c.dailyBudget ? `일예산 ${fWX(c.dailyBudget)}` : '일예산 없음')}
     ${f('우선순위', c.priority ?? '—', '')}
     ${f('타겟', esc(c.target), '')}
   </div>`;
