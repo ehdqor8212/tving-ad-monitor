@@ -1047,7 +1047,7 @@ function calcCamp(c) {
   c.budImps = c.cpm && c.dailyBudget > 0 ? c.dailyBudget / c.cpm * 1000 : null;
   if (!c.T || !c.daysLeft) { c.need = null; c.sig = 'gray'; c.sigText = c.phase === 'paused' ? '멈춤' : '계산 불가'; return c; }
   const avgNeed = c.remain / c.daysLeft;
-  c.useBud = !c.bonus && c.phase === 'live' && c.budImps !== null;
+  c.useBud = c.phase === 'live' && c.budImps !== null;   // 무가(보너스)도 TAS 일예산 기준
   c.need = c.useBud ? Math.min(c.budImps, c.remain) : avgNeed;
   c.needLater = c.daysLeft > 1 ? Math.max(0, c.remain - c.need) / (c.daysLeft - 1) : 0;
   c.needAvg = avgNeed;
