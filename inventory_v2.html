@@ -263,7 +263,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
       <div class="grp">계획·예측</div>
       <button data-view="prelive"><span>🛫</span><span>라이브 전 점검</span><span class="num" id="nav-pre">·</span></button>
       <button data-view="plan"><span>📦</span><span>날짜별 청약 물량</span></button>
-      <button data-view="sim"><span>🔮</span><span>소진 가능 여부</span></button>
+      <button type="button" class="ext" title="새 캠페인 판정은 pages.dev 캠페인 판정에서 봐요 (새 탭)" onclick="window.open('https://tving-ads-inventory.pages.dev/#t=verdict','_blank','noopener')"><span>🔮</span><span>캠페인 판정 ↗</span></button>
       <button data-view="trend"><span>📈</span><span>추이·연말</span></button>
       <div class="sep"></div>
       <div class="grp">깊게 보는 화면</div>
@@ -538,7 +538,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
         <div class="card">
           <div class="card-h"><h3>🛠 자동 튜닝 (상품마다 162가지 조합)</h3><span class="desc">기간 2·4·6주 × 가중 최근 우선/균등 × 보정 7·14·28일 × 보정 범위 0.9~1.2 / 0.8~1.3 / 없음 × 📺 시청 반영 0·50·100% · 앞 4주로 고르고 뒤 4주로 검증</span></div>
           <div class="card-b flush"><div class="tbl-wrap" id="ac-tune"></div></div>
-          <p class="note-line" style="padding:0 14px 12px">‘추천값 쓰기’는 이 브라우저에서만 그 상품의 ‘나갈 수 있는 양’ 계산을 바꿔요 (라이브 전 점검 · 소진 가능 여부 · 추이 · 청약 계획에 모두 반영). 몇 주 지켜보고 계속 나으면 기본값으로 바꾸는 걸 추천해요.</p>
+          <p class="note-line" style="padding:0 14px 12px">‘추천값 쓰기’는 이 브라우저에서만 그 상품의 ‘나갈 수 있는 양’ 계산을 바꿔요 (라이브 전 점검 · 추이 · 청약 계획에 모두 반영). 몇 주 지켜보고 계속 나으면 기본값으로 바꾸는 걸 추천해요.</p>
         </div>
         <div class="card">
           <div class="card-h"><h3>읽는 법</h3></div>
@@ -584,7 +584,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
               <tr><td>노출이 가장 큰 캠페인은?</td><td>📋 캠페인 현황 → ‘오늘 필요’ 또는 ‘총 목표’ 머리글 누르기</td></tr>
               <tr><td>12/24에 TOP20은 노출이 얼마나 필요하지?</td><td>📦 날짜별 청약 물량 → 날짜·상품으로 찾아보기 (필터에서 TOP20)</td></tr>
               <tr><td>이 상품, 하루에 최대 얼마까지 나가 봤지?</td><td>📈 추이·연말 → 🏆 얼마나 태워 봤나요</td></tr>
-              <tr><td>새 캠페인 1억 원, 다 나갈 수 있을까?</td><td>🔮 소진 가능 여부 → 상품 · 기간 · 유가/무가 · 초수 · 성별·연령 넣고 판정하기 (캠페인 여러 개를 함께 넣어 볼 수도 있어요)</td></tr>
+              <tr><td>새 캠페인 1억 원, 다 나갈 수 있을까?</td><td>🔮 캠페인 판정 ↗ (pages.dev) → 상품 · 기간 · 예산 · 초수 · 타겟 넣고 판정 · 밀어내는 양 · 비슷한 과거 캠페인 소진율까지 봐요. 운마파에 청약이 들어오면 🛫 라이브 전 점검이 실제 소화량 기준으로 한 번 더 확인해요</td></tr>
               <tr><td>크리스마스·연말엔 얼마나 늘었지?</td><td>📈 추이·연말 → 🎄 연말 흐름</td></tr>
               <tr><td>운마파에 들어온 청약이 라이브되면 다 나갈 수 있을까?</td><td>🛫 라이브 전 점검 → 청약마다 가능/빠듯/어려움 + 상품 × 날짜 빠듯함(실소진 기준) · 판매율은 pages.dev</td></tr>
               <tr><td>내일 시작하는 청약 때문에 기존 캠페인이 덜 나갈까?</td><td>📦 날짜별 청약 물량 → ⚡ 곧 시작하는 청약의 영향 (내일 / 3일 / 7일 / 14일)</td></tr>
@@ -601,7 +601,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
               <dt>📦 상품별 인벤토리 현황</dt><dd>→ <b>📦 날짜별 청약 물량</b>. 운영마스터파일 청약을 날짜·상품·초수별로 쌓아 보고, 실제로 나간 양과 비교해요. 특정 날짜·상품의 필요 노출은 ‘날짜·상품으로 찾아보기’에서 바로 나와요.</dd>
               <dt>📈 실소진 기반 인벤토리</dt><dd>→ <b>🏠 오늘 한눈에 · 🚨 조치 필요 · 📋 캠페인 현황</b>. TAS 일예산 기준 오늘 필요, 지금까지 나간 양, 오늘·기간 예상 달성을 캠페인마다 보여 줘요. 성연령 쏠림은 <b>👥 성연령 분포</b>로 옮겼어요.</dd>
               <dt>🏭 공급·수요</dt><dd>→ <b>📈 추이·연말</b>의 ‘필요 vs 나갈 수 있는 양’. 빈 슬롯 기준 공급은 실제보다 크게 잡혀서, 최근 실제로 나간 양을 ‘나갈 수 있는 양’으로 써요.</dd>
-              <dt>🔮 소진 예측</dt><dd>→ <b>🔮 소진 가능 여부</b>. 상품·기간·금액을 넣으면 가능/빠듯/어려움 판정과 이 기간에 넣을 수 있는 최대 금액을 보여 줘요.</dd>
+              <dt>🔮 소진 예측 · 소진 가능 여부</dt><dd>→ <b>pages.dev 캠페인 판정</b>으로 옮겼어요(왼쪽 메뉴 ‘🔮 캠페인 판정 ↗’). 청약이 운마파에 들어온 뒤에는 <b>🛫 라이브 전 점검</b>이 실제 소화량 기준으로 확인해요.</dd>
             </dl>
           </div>
         </div>
@@ -1332,7 +1332,7 @@ function runChecks() {
 }
 
 // ════════════════════ 그리기 ════════════════════
-const TITLES = { acc: '예측 정확도', prelive: '라이브 전 점검', home: '오늘 한눈에', action: '조치 필요', camps: '캠페인 현황', plan: '날짜별 청약 물량', sim: '소진 가능 여부', trend: '추이·연말', combo: '묶어 보기', demo: '성연령 분포', check: '데이터 점검', help: '읽는 법' };
+const TITLES = { acc: '예측 정확도', prelive: '라이브 전 점검', home: '오늘 한눈에', action: '조치 필요', camps: '캠페인 현황', plan: '날짜별 청약 물량', trend: '추이·연말', combo: '묶어 보기', demo: '성연령 분포', check: '데이터 점검', help: '읽는 법' };
 function go(view) {
   if (!TITLES[view]) view = 'home';
   V.view = view; save();
@@ -2567,6 +2567,94 @@ setInterval(() => { if (!document.hidden && V.loaded) load(); }, 10 * 60 * 1000)
 go(V.view);
 load();
 window.V2 = V;   // 점검용
+})();
+</script>
+<!-- ❓ 물어보기 (검색형 도움말) -->
+<style>
+#faq-btn{position:fixed;right:22px;bottom:22px;z-index:60;background:var(--brand);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(29,78,216,.3);cursor:pointer}
+#faq-panel{position:fixed;right:22px;bottom:72px;z-index:61;width:420px;max-width:calc(100vw - 44px);max-height:70vh;display:none;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(15,23,42,.18);overflow:hidden}
+#faq-panel.on{display:flex}
+#faq-panel .fq-h{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+#faq-panel .fq-h b{flex:1}
+#faq-panel .fq-x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted)}
+#faq-q{margin:10px 14px 6px;padding:9px 11px;border:1px solid var(--line2);border-radius:9px;font-size:13px}
+#faq-chips{padding:0 14px 8px;display:flex;flex-wrap:wrap;gap:6px}
+#faq-chips button{border:1px solid var(--line2);background:var(--surface2);border-radius:999px;padding:3px 9px;font-size:11.5px;cursor:pointer;color:var(--text2)}
+#faq-list{overflow:auto;padding:0 8px 10px}
+.fq-it{border-radius:9px;padding:9px 8px;cursor:pointer}
+.fq-it:hover{background:var(--surface2)}
+.fq-it .qq{font-weight:600;font-size:13px}
+.fq-it .aa{display:none;margin-top:6px;font-size:12.5px;line-height:1.6;color:var(--text2);white-space:pre-line}
+.fq-it.open .aa{display:block}
+.fq-it .go{margin-top:7px;display:inline-block;font-size:12px;color:var(--brand);border:1px solid var(--brand);border-radius:7px;padding:3px 8px;background:#fff;cursor:pointer}
+.fq-empty{padding:16px;color:var(--muted);font-size:12.5px}
+</style>
+<button id="faq-btn" type="button">❓ 물어보기</button>
+<div id="faq-panel" role="dialog" aria-label="물어보기">
+  <div class="fq-h"><b>❓ 무엇이 궁금하세요?</b><button class="fq-x" type="button" aria-label="닫기">×</button></div>
+  <input id="faq-q" type="search" placeholder="예: 나갈 수 있는 양, 몰림, 정상, pages.dev">
+  <div id="faq-chips"></div>
+  <div id="faq-list"></div>
+</div>
+<script>
+(function () {
+  // 질문 · 답 · 검색어 · 관련 화면(view)
+  var F = [
+    ['‘나갈 수 있는 양’은 뭘 기준으로 계산해요?', '그 상품이 최근 실제로 나간 양을 기준으로 해요.\n· 최근 4주 같은 요일 실적(가중 40·30·20·10%) × 최근 14일 보정\n· 7일 넘게 먼 날은 작년 같은 때 흐름을 곱해요\n· 단, 최근 3일 실적의 가운데 값보다는 작게 잡지 않아요(요즘 수요가 갑자기 는 상품 보완)\n우선순위·타겟·초수·다른 상품과의 경쟁이 이미 실적에 녹아 있어요.', '나갈 수 있는 양 여력 캐파 capa 공급 예측 기준', 'acc'],
+    ['pages.dev 판매율·공급이랑 우리 숫자가 왜 달라요?', '분모가 달라요.\n· 우리 ‘나갈 수 있는 양’ = 그 상품이 실제로 소화해 온 양 → 잡힌 캠페인이 다 나갈까?(미소진 위험)\n· pages.dev 공급 = 그 지면의 전체 광고 자리(빈자리 포함, 여러 상품이 나눠 씀) → 더 팔 자리가 있나?(판매 여지)\n예: 베이직 12/17 실제 기준 약 400만 vs 지면 공급 1,335만. 빈자리가 있어도 타겟이 안 맞거나 다른 상품이 우선이면 못 써요.', 'pages.dev 판매율 공급 차이 다름 비교 지면 빈자리', 'help'],
+    ['‘오늘 예상’은 어떻게 계산해요?', '지금까지(오늘) 나간 양 ÷ 이 시각까지 평소 나가는 비율이에요.\n· 먼저 그 캠페인의 최근 7일 같은 시각 누적 비율을 써요(캠페인_시간대 탭, 매일 아침 갱신)\n· 없으면 상품 평균 시간 패턴을 써요\n· 아침 일찍이라 아직 거의 안 나간 시각이면 최근 7일 소진율로 어림해요\n· 하루 필요(또는 일예산)보다 크게 잡지 않아요.', '오늘 예상 예측 달성률 시간 패턴 시각 비율', 'camps'],
+    ['Prime time은 왜 낮에 0%처럼 보여요?', 'Prime time은 17~24시에만 나가는 상품이라, 낮에는 원래 거의 안 나가요. 그래서 17시 전에는 지금까지 나간 양으로 판단하지 않고, 그 캠페인의 시간 패턴이나 최근 7일 소진율로 오늘 예상을 잡아요.', 'prime time 프라임 타임 17시 저녁 0%', 'camps'],
+    ['‘정상 (평소 다 채움)’은 무슨 뜻이에요?', '오늘 속도는 조금 느리지만, 평소엔 다 채우는 캠페인이라 미소진으로 보지 않는다는 뜻이에요.\n조건: 최근 7일 소진율 98% 이상 · 어제도 필요의 98% 이상 · 지금 오늘 필요의 75% 이상 예상 · 20시 전 · 유가 캠페인.\n20시가 넘었는데도 모자라면 다시 ‘오늘 미소진’으로 보여요.', '정상 평소 다 채움 초록 오늘 미소진 아닌데', 'camps'],
+    ['빨강·주황·초록 신호는 뭘 뜻해요?', '· 빨강: 기간 전체로 봐도 다 못 나갈 것 같아요(기간 달성 예상이 기준 미만)\n· 주황: 오늘 필요의 90% 미만이 나갈 것 같아요(오늘 미소진)\n· 초록: 괜찮아요. ‘정상 (평소 다 채움)’도 초록이에요.\n줄을 누르면 ‘무엇이 문제인가요’와 ‘할 일’이 나와요.', '신호 빨강 주황 초록 색 의미 위험 미소진', 'action'],
+    ['‘오늘 필요’는 어떻게 정해요?', '진행 중 캠페인은 TAS 일예산 ÷ CPM으로 오늘 나가야 할 노출을 구해요(보너스·무가도 같아요). 일예산이 없으면 남은 목표 ÷ 남은 날짜로 계산해요. 밀린 양이 있으면 그만큼 오늘 필요가 커져요.', '오늘 필요 일예산 CPM 무가 보너스 필요 노출', 'camps'],
+    ['‘지금까지(오늘)’과 ‘밀린 양’은 뭐예요?', '· 지금까지(오늘): 오늘 0시부터 TAS에 반영된 시각까지 나간 노출이에요. 아래에 ‘오늘 필요의 몇 % 달성’이 나와요.\n· 밀린 양: 어제까지 계획 − 어제까지 실제예요. 양수면 그만큼 덜 나간 거예요.', '지금까지 오늘 밀린 양 계획 실제 달성', 'camps'],
+    ['TAS 숫자는 몇 시 기준이에요?', '화면 위쪽 ‘오늘 실적 HH:MM까지 반영’ 시각이 기준이에요. TAS는 약 60분 늦게 반영돼요. ↻ 새로고침은 시트에서 다시 읽어 오는 거라 TAS 자체를 새로 받지는 않아요.', 'TAS 시각 반영 기준 새로고침 늦게 지연', 'check'],
+    ['라이브 전 점검은 진행 중 캠페인도 고려해요?', '네. 목록에는 아직 시작 안 한 청약(운영마스터파일)만 나오지만, 계산할 때는 라이브 중 캠페인이 실제로 나가는 양을 먼저 깔고 그 위에 새 청약을 얹어요. 모자라는 날은 우선순위 → 잔여일 → 잔여예산 순서로 채워요.\n※ 검색창으로 걸러 보면 라이브 캠페인도 같이 걸러져서 여유 있게 보여요. 판정은 전체로 볼 때가 정확해요.', '라이브 전 점검 진행 중 고려 청약 판정 가능 빠듯 어려움', 'prelive'],
+    ['‘빠듯함(실소진 기준)’ 칸 숫자는 뭐예요?', '(라이브 중 캠페인 + 새로 시작할 청약) ÷ 평소 실제로 나간 양이에요. 90% 미만 여유 · 90~100% 빠듯 · 100% 넘으면 부족. 칸을 누르면 그날 숫자가 나와요. 지면 빈자리 대비 판매율은 pages.dev에서 봐요.', '빠듯함 실소진 칸 숫자 퍼센트 부족 여유', 'prelive'],
+    ['우선순위는 어떻게 반영돼요?', 'Moloco 노출 순서대로 봐요: ① TAS 우선순위 숫자가 작은 순 ② 잔여일 적은 순 ③ 잔여예산 많은 순. 자리가 모자라는 날 뒤 순서가 먼저 밀려요. 운마파 청약은 TAS 우선순위가 없어서 같은 상품·유가/무가 라이브 캠페인의 중간값으로 봐요.', '우선순위 순서 노출 순서 밀림 moloco', 'prelive'],
+    ['날짜별 청약 물량은 뭘 보여줘요?', '운영마스터파일의 모든 청약(이미 집행 중인 것 포함)을 날짜·상품별로 더한 계획 물량이에요. 막대 = 청약 계획 · 실선 = 실제 나간 양 · 점선 = 나갈 수 있는 양. 막대가 점선 위로 올라가면 그날 계획이 실제 소화량보다 많은 거예요.', '날짜별 청약 물량 운마파 운영마스터파일 계획 막대', 'plan'],
+    ['청약 계획(막대)보다 실제 나간 양이 더 많은 날은 왜 그래요?', '운마파 계획에 없는 집행(보너스·하우스·기간 연장)이 TAS 실제엔 들어가거나, 밀린 걸 따라잡느라 하루 몰아서 나간 날이에요. 상품 분류가 운마파와 TAS에서 다를 때도 생겨요.', '막대 실제 더 많음 초과 계획보다 실제 차이', 'plan'],
+    ['필터와 ‘묶어 보기’는 뭐가 달라요?', '· 위쪽 필터 = 거르기. 여러 개를 함께 걸 수 있고(예: 베이직 + 15초 + 무가) 모든 화면에 적용돼요.\n· 묶어 보기 = 나눠서 합계 비교. 예: 상품 → 초수로 고르면 상품마다 초수별 오늘 필요·예상 달성이 한 표에 정리돼요.', '필터 묶어 보기 차이 여러 개 그룹', 'combo'],
+    ['몰림 정도는 어떻게 계산해요?', '필요 비중 ÷ 실제로 나가는 비중이에요.\n· 필요 비중: 늘 ‘타겟 칸에 고르게’ 나눈 값(타겟 없는 캠페인은 영상 전체 실제 비율대로)\n· 실제 비중: 필터와 상관없이 늘 영상 전체 최근 성연령 실적\n1.2배 넘으면 그 칸은 경쟁이 심해서 미소진이 나기 쉬워요.', '몰림 정도 성연령 배수 경쟁 쏠림', 'demo'],
+    ['성연령에서 ‘칸 밖’·‘미상’은 뭐예요?', '여/남 × 20~59세 16칸에 안 들어가는 노출이에요. 성별만 미상 · 나이 미상(둘 다 없음 포함) · 20세 미만·60세 이상으로 나눠 몇 %인지 보여줘요.', '미상 칸 밖 성별 나이 60세 20세 미만 분류', 'demo'],
+    ['새 캠페인 받아도 되는지(소진 가능 여부)는 어디서 봐요?', 'pages.dev 캠페인 판정에서 봐요(왼쪽 메뉴 ‘🔮 캠페인 판정 ↗’). 지면 공급 안에 들어가는지, 우선순위가 낮은 예약을 얼마나 밀어내는지, 비슷한 과거 캠페인이 다 나갔는지까지 보여줘요.\n청약이 운영마스터파일에 들어오면 🛫 라이브 전 점검이 실제 소화량 기준으로 한 번 더 확인해요.', '소진 가능 여부 판정 새 캠페인 시뮬레이션 다 나갈까 받아도 캠페인 판정 pages', 'prelive'],
+    ['데이터 점검의 빨강·주황 점은 뭐예요?', '숫자를 그대로 믿기 어려운 문제가 있다는 뜻이에요. 빨강은 숫자가 틀릴 수 있는 문제, 주황은 일부 캠페인만 영향받는 확인 사항이에요. 줄을 누르면 자세한 내용이 나와요. 출근하면 이것부터 보세요.', '데이터 점검 빨강 주황 오류 문제 믿어도', 'check'],
+    ['예측이 얼마나 정확해요?', '예측 정확도 화면에서 지난 8주를 되짚어 1~7일 뒤 ‘나갈 수 있는 양’ 예측이 평균 몇 % 틀렸는지, 60일 평균보다 나은지 보여줘요. 상품별 추천 설정도 있어요.', '정확도 오차 믿을 만 예측 틀림 튜닝', 'acc'],
+  ];
+  var CHIPS = ['나갈 수 있는 양', 'pages.dev', '오늘 예상', '정상', '몰림', '빠듯함', '우선순위', '묶어 보기'];
+  var $ = function (id) { return document.getElementById(id); };
+  var norm = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); };
+  function draw() {
+    var q = norm($('faq-q').value), toks = $('faq-q').value.toLowerCase().split(/\s+/).filter(Boolean);
+    var L = F.map(function (f, i) {
+      var hay = norm(f[0] + f[2]), body = norm(f[1]), sc = 0;
+      if (!q) sc = 1; else {
+        if (hay.indexOf(q) >= 0) sc += 10;
+        toks.forEach(function (t) { t = norm(t); if (hay.indexOf(t) >= 0) sc += 3; else if (body.indexOf(t) >= 0) sc += 1; });
+      }
+      return { f: f, i: i, sc: sc };
+    }).filter(function (x) { return x.sc > 0; }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+    $('faq-list').innerHTML = L.length ? L.map(function (x, k) {
+      var f = x.f, open = q && k === 0 ? ' open' : '';
+      return '<div class="fq-it' + open + '"><div class="qq">' + esc(f[0]) + '</div><div class="aa">' + esc(f[1]) +
+        (f[3] ? '<br><button type="button" class="go" data-goto="' + f[3] + '">이 화면 열기 →</button>' : '') + '</div></div>';
+    }).join('') : '<div class="fq-empty">찾는 내용이 없어요. 다른 말로 찾아보거나 📖 읽는 법을 봐 주세요.</div>';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function init() {
+    if (!$('faq-btn')) return;
+    $('faq-chips').innerHTML = CHIPS.map(function (c) { return '<button type="button">' + c + '</button>'; }).join('');
+    $('faq-btn').onclick = function () { var p = $('faq-panel'); p.classList.toggle('on'); if (p.classList.contains('on')) { draw(); $('faq-q').focus(); } };
+    document.querySelector('#faq-panel .fq-x').onclick = function () { $('faq-panel').classList.remove('on'); };
+    $('faq-q').oninput = draw;
+    $('faq-chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; $('faq-q').value = b.textContent; draw(); };
+    $('faq-list').onclick = function (e) {
+      if (e.target.closest('.go')) { setTimeout(function () { $('faq-panel').classList.remove('on'); }, 0); return; }
+      var it = e.target.closest('.fq-it'); if (it) it.classList.toggle('open');
+    };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('faq-panel').classList.remove('on'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 </body>
