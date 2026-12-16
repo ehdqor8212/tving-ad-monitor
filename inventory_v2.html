@@ -615,7 +615,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
           <div class="card-b flush">
             <dl class="gl">
               <dt>오늘 필요</dt><dd>오늘 나가야 하는 노출이에요. <b>TAS 일예산 ÷ CPM × 1,000</b>으로 계산해요. 일예산이 없으면 남은 목표를 남은 날짜로 나눠요.<span class="eg">무가(보너스)는 TAS가 남은 예산 전부를 일예산으로 잡아서, 남은 목표 ÷ 남은 날짜로 봐요.</span></dd>
-              <dt>지금까지</dt><dd>오늘 0시부터 지금까지 나간 노출이에요. TAS 반영이 <b>약 60분 늦어요.</b> 그래서 화면에는 ‘몇 시까지 반영’을 함께 적어요.</dd>
+              <dt>지금까지(오늘)</dt><dd>오늘 0시부터 지금까지 나간 노출이에요. 아래 ‘오늘 필요의 N% 달성’은 오늘 필요 중 이미 나간 비율이고, 100%를 넘으면 ✅ 오늘 달성으로 보여요. TAS 반영이 <b>약 60분 늦어요.</b> 그래서 화면에는 ‘몇 시까지 반영’을 함께 적어요.</dd>
               <dt>오늘 예상</dt><dd>오늘 밤 12시에 몇이 될지 예상한 값이에요. 지금까지 나간 양을 ‘평소 이 시각까지 하루치의 몇 %가 나가는지’(최근 4주 시간대 비율)로 나눠요. 일예산보다 많이 나가지는 않아요.<span class="eg">아침 일찍(하루치의 12% 미만)은 시간대 비율이 흔들려서, 최근 7일 동안 필요량 대비 실제로 나간 비율로 대신 계산해요. 무가(보너스)는 유가가 일예산을 채운 뒤 오후~저녁에 몰려 나가서, 하루 종일 최근 7일 비율로 계산해요.</span></dd>
               <dt>지금까지 밀린 양</dt><dd>어제까지 나갔어야 할 양 − 어제까지 실제로 나간 양이에요. 나갔어야 할 양은 총 목표를 기간에 고르게 나눠서 계산해요.<span class="eg">예) 총 300만 · 30일 캠페인의 11일째: 어제까지 계획 100만, 실제 80만 → 20만 밀림</span></dd>
               <dt>모자란 양 (예상)</dt><dd>🔴은 <b>이 속도로 끝날 때 모자랄 양</b>, 🟠은 <b>오늘 모자랄 양</b>이에요. 둘 다 앞으로의 예상이고, ‘지금까지 밀린 양’은 이미 생긴 차이예요.</dd>
@@ -1202,6 +1202,8 @@ const fc = () => V.camps.filter(c => passF(c));
 const live = list => list.filter(c => c.phase === 'live' && c.need !== null);
 const SIG_ORD = { red: 0, orange: 1, yellow: 2, green: 3, gray: 4 };
 const SIG_LAB = { red: '🔴 기간 미소진', orange: '🟠 오늘 미소진', yellow: '🟡 너무 빠름', green: '🟢 정상', gray: '⚪ 시작 전·멈춤' };
+// 오늘 필요 중 이미 나간 비율 (100% 넘으면 ✅ 오늘 달성)
+const todayDoneTxt = c => { const r = c.todayImps / c.need; return r >= 1 ? `✅ 오늘 달성 (${fP(r)})` : `오늘 필요의 ${fP(r)} 달성`; };
 const sigHtml = c => `<span class="sig ${c.sig}">${{ red: '🔴', orange: '🟠', yellow: '🟡', green: '🟢', gray: '⚪' }[c.sig]} ${esc(c.sigText)}</span>`;
 
 // ── 상품 단위 앞으로 7일 ──
@@ -1451,7 +1453,7 @@ const CAMP_COLS = [
   { k: 'sig', l: '신호', cls: 'l', v: c => SIG_ORD[c.sig] + (isAcked(c) ? 0.5 : 0), h: c => sigHtml(c) + (isAcked(c) ? '<span class="sub">✅ 문제 없음</span>' : '') },
   { k: 'name', l: '캠페인', cls: 'l name', v: c => c.name, h: c => `<span class="nm" title="${esc(c.camp)}">${esc(c.name)}</span><span class="sub">${tagsHtml(c)}</span>` },
   { k: 'need', l: '오늘 필요', tip: '오늘 나가야 하는 노출\n= TAS 일예산 ÷ CPM × 1,000', v: c => c.need ?? -1, h: c => `<b>${fX(c.need)}</b><span class="sub">${c.cpm && c.need ? fWX(c.need * c.cpm / 1000) : ''}</span>` },
-  { k: 'todayImps', l: '지금까지', tip: () => `오늘 0시~${V.asOfLabel} 실제 노출`, v: c => c.todayImps, h: c => c.phase === 'live' ? fX(c.todayImps) : '<span class="mut">—</span>' },
+  { k: 'todayImps', l: '지금까지(오늘)', tip: () => `오늘 0시~${V.asOfLabel} 실제 노출 · 아래 % = 오늘 필요 중 이미 나간 비율`, v: c => c.todayImps, h: c => c.phase === 'live' ? fX(c.todayImps) + (c.need > 0 ? `<span class="sub">${todayDoneTxt(c)}</span>` : '') : '<span class="mut">—</span>' },
   { k: 'todayRate', l: '오늘 예상', tip: '오늘 밤 12시까지 나갈 것 같은 양과 달성률\n(아침 일찍과 무가(보너스)는 최근 7일 소진율로 계산 — 무가는 저녁에 몰려 나가요)', v: c => c.todayRate ?? 9, h: c => c.todayRate === null ? '<span class="mut">—</span>' : `${pbar(c.todayRate)}<span class="sub">${fN(c.todayExp)}${c.early ? ' · 이른 시각 추정' : ''}${c.bonusEst ? ' · 무가: 최근 7일 기준' : ''}</span>` },
   { k: 'periodRate', l: '기간 예상 달성', tip: '캠페인이 끝날 때 목표의 몇 %까지 나갈지\n= (어제까지 + 오늘 예상 + 남은 날에 나갈 양) ÷ 총 목표\n남은 날에 나갈 양 = min(오늘 끝나고 남는 양, 최근 하루 평균 × 남은 날)', v: c => c.periodRate ?? 9, h: c => c.periodRate === null ? '<span class="mut">—</span>' : pbar(c.periodRate) },
   { k: 'impRate', l: '노출 진행', tip: '막대 = 총 목표 중 지금까지 나간 비율\n검은 선 = 기간이 지난 비율\n막대가 선보다 짧으면 뒤처진 거예요', v: c => c.paceGap ?? 0, h: c => c.impRate === null ? '<span class="mut">—</span>' : `<div class="pbar"><div class="bar"><i style="width:${Math.min(100, c.impRate * 100)}%;background:#475569"></i>${c.elapsed !== null ? `<b style="left:${c.elapsed * 100}%"></b>` : ''}</div><span>${fP(c.impRate)}</span></div><span class="sub">기간 ${fP(c.elapsed)} 지남</span>` },
@@ -1483,7 +1485,7 @@ function renderCamps() {
 function campCSV() {
   const seg = CAMP_SEGS.find(s => s[0] === V.campSeg) || CAMP_SEGS[0];
   const rows = fc().filter(seg[2]);
-  const H = ['신호', '캠페인 ID', '청약명', '캠페인명', '상품', '초수', '유가/무가', '타겟', '시작일', '종료일', '남은 일', 'CPM', '총예산', '총 목표 노출', '어제까지 노출', '오늘 필요', '지금까지', '오늘 예상', '오늘 예상 달성률', '기간 예상 달성률', '노출 진행', '기간 진행', '문제', '할 일'];
+  const H = ['신호', '캠페인 ID', '청약명', '캠페인명', '상품', '초수', '유가/무가', '타겟', '시작일', '종료일', '남은 일', 'CPM', '총예산', '총 목표 노출', '어제까지 노출', '오늘 필요', '지금까지(오늘)', '오늘 예상', '오늘 예상 달성률', '기간 예상 달성률', '노출 진행', '기간 진행', '문제', '할 일'];
   const q = v => { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const r2 = n => n === null || n === undefined ? '' : Math.round(n);
   const pc = n => n === null || n === undefined ? '' : (n * 100).toFixed(1) + '%';
@@ -1527,7 +1529,7 @@ function renderCombo() {
   });
   const T = agg(L);
   const th = (k, l, cls) => `<th class="sortable ${cls || ''}" data-cbsort="${k}">${l}${cs.k === k ? `<span class="arr">${cs.d < 0 ? '▼' : '▲'}</span>` : ''}</th>`;
-  $('cb-tbl').innerHTML = L.length ? `<table class="t"><thead><tr>${th('k', esc(DIMS[V.cbA][0]) + (B ? ' → ' + esc(DIMS[V.cbB][0]) : ''), 'l')}${th('n', '캠페인')}${th('need', '오늘 필요')}${th('done', '지금까지')}${th('exp', '오늘 예상')}${th('rate', '오늘 달성 ' + tip('오늘 예상 ÷ 오늘 필요'))}${th('prate', '기간 예상 달성 ' + tip('묶음 안 캠페인들이 끝날 때 목표의 몇 %까지 나갈지'))}${th('sig', '조치 필요')}${th('remain', '남은 목표 ' + tip('총 목표 − 어제까지 나간 노출'))}</tr></thead>
+  $('cb-tbl').innerHTML = L.length ? `<table class="t"><thead><tr>${th('k', esc(DIMS[V.cbA][0]) + (B ? ' → ' + esc(DIMS[V.cbB][0]) : ''), 'l')}${th('n', '캠페인')}${th('need', '오늘 필요')}${th('done', '지금까지(오늘)')}${th('exp', '오늘 예상')}${th('rate', '오늘 달성 ' + tip('오늘 예상 ÷ 오늘 필요'))}${th('prate', '기간 예상 달성 ' + tip('묶음 안 캠페인들이 끝날 때 목표의 몇 %까지 나갈지'))}${th('sig', '조치 필요')}${th('remain', '남은 목표 ' + tip('총 목표 − 어제까지 나간 노출'))}</tr></thead>
     <tbody>${html}</tbody><tfoot>${cells(T, '합계', -1, '', false, false).replace(/^<tr[^>]*>/, '<tr>')}</tfoot></table>` : '<div class="empty">진행 중인 캠페인이 없어요</div>';
 }
 
@@ -2272,10 +2274,10 @@ function openCamp(key) {
   const f = (lab, val, sub) => `<div class="fact"><div class="lab">${lab}</div><div class="val">${val}<small>${sub || ''}</small></div></div>`;
   const facts = `<div class="facts">
     ${f('오늘 필요', fX(c.need), c.useBud ? 'TAS 일예산 기준' : '남은 목표 ÷ 남은 날')}
-    ${f(`지금까지 (${V.asOfLabel})`, c.phase === 'live' ? fX(c.todayImps) : '—', c.cpm && c.todayImps ? fWX(c.todayImps * c.cpm / 1000) : '')}
+    ${f(`지금까지(오늘 ${V.asOfLabel})`, c.phase === 'live' ? fX(c.todayImps) : '—', (c.cpm && c.todayImps ? fWX(c.todayImps * c.cpm / 1000) : '') + (c.phase === 'live' && c.need > 0 ? `<br>${todayDoneTxt(c)}` : ''))}
     ${f('오늘 예상', c.todayExp !== null ? `${fX(c.todayExp)} · ${fP(c.todayRate)}` : '—', c.early ? '이른 시각 · 최근 소진율로 추정' : c.bonusEst ? '무가는 저녁에 몰려 나가서 최근 7일 소진율로 추정' : '')}
     ${f('어제', c.yday !== null ? fX(c.yday) : '—', (c.yday !== null && c.need ? `오늘 필요의 ${fP(c.yday / c.need)}` : '') + (c.yday !== null && !c.realImps ? ' · 금액÷CPM 환산' : ''))}
-    ${f('지금까지 밀린 양', c.behind > 0 ? fX(c.behind) : c.behind < 0 ? '+' + fX(-c.behind) + ' 앞섬' : '0', `어제까지 계획 ${fX(c.planToY)} · 실제 ${fX(c.before)}`)}
+    ${f('지금까지 밀린 양', c.behind > 0 ? fX(c.behind) : c.behind < 0 ? '+' + fX(-c.behind) + ' 앞섬' : '0', `어제까지 계획 ${fX(c.planToY)}<br>어제까지 실제 ${fX(c.before)}`)}
     ${f('최근 3일 하루 평균', fX(c.recent3), c.fr7 !== null ? `최근 7일 소진율 ${fP(c.fr7)}` : '')}
     ${f('기간 예상 달성', fP(c.periodRate), c.periodShort ? `${fX(c.periodShort)} 모자람` : '')}
     ${f('총 목표', fX(c.T), fWX(c.budget))}
