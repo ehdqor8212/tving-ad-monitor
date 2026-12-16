@@ -364,10 +364,11 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
           <div class="card-b flush"><div class="tbl-wrap" id="pv-rows" style="max-height:460px"></div></div>
         </div>
         <div class="card">
-          <div class="card-h"><h3>📅 상품 × 날짜 빠듯함</h3><span class="desc">칸 = (라이브 중 캠페인 + 새로 시작할 청약) ÷ 나갈 수 있는 양</span><span class="sp"></span>
+          <div class="card-h"><h3>📅 상품 × 날짜 빠듯함 (실소진 기준)</h3><span class="desc">미소진 위험용 · 칸 = (라이브 중 캠페인 + 새로 시작할 청약) ÷ 평소 실제로 나간 양</span><span class="sp"></span>
+            <a class="btn sm" href="https://tving-ads-inventory.pages.dev/#t=stock" target="_blank" rel="noopener" style="margin-right:10px;text-decoration:none" title="지면 공급 대비 판매율 · 추가 판매 여지는 pages.dev 인스트림 재고 현황에서 봐요">판매율은 pages.dev에서 보기 ↗</a>
             <div class="legend"><span><i style="background:#dcfce7"></i>90% 미만 여유</span><span><i style="background:#ffedd5"></i>90~100% 빠듯</span><span><i style="background:#fecaca"></i>100% 넘음 부족</span></div></div>
           <div class="card-b"><div style="overflow:auto" id="pv-heat"></div><div id="pv-cell"></div>
-            <p class="note-line">나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요. 모자라는 날은 Moloco 노출 순서대로 ① 우선순위 높은 순(숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순으로 먼저 채워요. 운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 유가/무가 라이브 캠페인의 중간값으로 봐요.</p></div>
+            <p class="note-line">이 표는 ‘평소 실제로 소화하던 양 대비 얼마나 찼나’(미소진 위험)를 봐요. ‘지면 빈자리 대비 얼마나 팔았나’(판매율 · 추가 판매 여지)는 위 버튼으로 pages.dev에서 봐요. 두 숫자는 분모가 달라서 서로 맞지 않아요.<br>나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요. 모자라는 날은 Moloco 노출 순서대로 ① 우선순위 높은 순(숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순으로 먼저 채워요. 운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 유가/무가 라이브 캠페인의 중간값으로 봐요.</p></div>
         </div>
       </section>
 
@@ -577,7 +578,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
               <tr><td>이 상품, 하루에 최대 얼마까지 나가 봤지?</td><td>📈 추이·연말 → 🏆 얼마나 태워 봤나요</td></tr>
               <tr><td>새 캠페인 1억 원, 다 나갈 수 있을까?</td><td>🔮 소진 가능 여부 → 상품 · 기간 · 유가/무가 · 초수 · 성별·연령 넣고 판정하기 (캠페인 여러 개를 함께 넣어 볼 수도 있어요)</td></tr>
               <tr><td>크리스마스·연말엔 얼마나 늘었지?</td><td>📈 추이·연말 → 🎄 연말 흐름</td></tr>
-              <tr><td>운마파에 들어온 청약이 라이브되면 다 나갈 수 있을까?</td><td>🛫 라이브 전 점검 → 청약마다 가능/빠듯/어려움 + 상품 × 날짜 빠듯함</td></tr>
+              <tr><td>운마파에 들어온 청약이 라이브되면 다 나갈 수 있을까?</td><td>🛫 라이브 전 점검 → 청약마다 가능/빠듯/어려움 + 상품 × 날짜 빠듯함(실소진 기준) · 판매율은 pages.dev</td></tr>
               <tr><td>내일 시작하는 청약 때문에 기존 캠페인이 덜 나갈까?</td><td>📦 청약·인벤토리 계획 → ⚡ 곧 시작하는 청약의 영향 (내일 / 3일 / 7일 / 14일)</td></tr>
               <tr><td>‘나갈 수 있는 양’ 예측, 얼마나 믿을 만해?</td><td>🎯 예측 정확도 → 지난 8주 되짚어 본 오차 · 60일 평균과 비교 · 자동 튜닝</td></tr>
               <tr><td>어느 성별·연령에 몰려 있지?</td><td>👥 성연령 분포</td></tr>
