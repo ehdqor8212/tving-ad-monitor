@@ -775,6 +775,12 @@ function splitDemo(v, demo, prod, id, mode) {
     const pr = (V.dprod[prod] && V.dprod[prod].tot >= 30000 ? V.dprod[prod] : V.dprod['전체(영상)']);
     if (pr) { const w = sum(tgt, k => pr.cells[k] || 0); if (w > 0) { tgt.forEach(k => { res.cells[k] = v * (pr.cells[k] || 0) / w; }); return res; } }
   }
+  // 타겟 없는 캠페인은 누가 보든 나가요 → 영상 전체 실제 비율대로 (칸 밖 몫 포함)
+  const pool = V.dprod['전체(영상)'];
+  if (!demo && pool && pool.tot) {
+    let inC = 0; CELLS.forEach(k => { const x = (pool.cells[k] || 0) / pool.tot; res.cells[k] = v * x; inC += x; });
+    res.out = v * Math.max(0, 1 - inC); return res;
+  }
   tgt.forEach(k => { res.cells[k] = v / tgt.length; });
   return res;
 }
@@ -838,7 +844,7 @@ const V = {
   cbA: 'prod', cbB: 'sec', cbOpen: {}, trProd: '', charts: {}, checks: [],
   plan: null, planErr: '', planUpdated: '', spend: null, dcamp: {}, dprod: {}, chist: [],
   plRange: 'p30', plGrp: 'prod', plSeg: 'live', plDate: null, plSort: { k: 'daily', d: -1 },
-  dmBasis: 'tas', dmMode: 'actual', dmCell: null, trUnit: 'imps', sim: null,
+  dmBasis: 'tas', dmMode: 'even', dmCell: null, trUnit: 'imps', sim: null,
   ack: {}, ackShared: null, imH: 7, imOff: {}, pvH: 30, pvOpen: null, pvCell: null,   // ✅ '문제 없음' 확인 (공용 저장소 'ack' — 안 되면 이 브라우저에만)
 };
 try { const s = JSON.parse(localStorage.getItem(LS) || '{}'); ['view', 'campSeg', 'actSeg', 'cbA', 'cbB', 'trProd', 'plRange', 'plGrp', 'plSeg', 'dmBasis', 'dmMode', 'trUnit'].forEach(k => { if (s[k]) V[k] = s[k]; }); if (s.f) Object.assign(V.f, s.f); } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
@@ -2239,7 +2245,7 @@ function simRun() {
 function renderDemo() {
   const t = V.t, mode = V.dmMode, basis = V.plan ? V.dmBasis : 'tas';
   $('dm-basis').innerHTML = [['tas', '오늘 필요 (TAS)'], ['plan', '앞으로 7일 청약 계획']].map(([k, l]) => `<button data-dmbasis="${k}" class="${basis === k ? 'on' : ''}"${k === 'plan' && !V.plan ? ' disabled' : ''}>${l}</button>`).join('');
-  $('dm-mode').innerHTML = [['actual', '실제 나간 비율로 나누기'], ['even', '타겟 칸에 고르게']].map(([k, l]) => `<button data-dmmode="${k}" class="${mode === k ? 'on' : ''}" data-tip="${k === 'actual' ? '캠페인이 지금까지 실제로 나간 성연령 비율대로 나눠요.\n실적이 적으면(3만 미만) 같은 상품의 비율을 타겟 칸 안에서 써요.' : '하루 필요를 노리는 칸 수로 똑같이 나눠요.\n예) MF2039(8칸)가 하루 80이면 칸마다 10'}">${l}</button>`).join('');
+  $('dm-mode').innerHTML = [['even', '타겟 칸에 고르게'], ['actual', '실제 나간 비율(쏠림 반영)']].map(([k, l]) => `<button data-dmmode="${k}" class="${mode === k ? 'on' : ''}" data-tip="${k === 'actual' ? '캠페인이 지금까지 실제로 나간 성연령 비율대로 나눠요.\n실적이 적으면(3만 미만) 같은 상품의 비율을 타겟 칸 안에서 써요.' : '하루 필요를 노리는 칸 수로 똑같이 나눠요.\n예) MF2039(8칸)가 하루 80이면 칸마다 10'}">${l}</button>`).join('');
   // 항목: 영상만 (비영상은 성연령 타겟과 관계가 적어요)
   const items = basis === 'tas'
     ? live(fc()).filter(c => c.sec !== '비영상').map(c => ({ v: c.need, demo: c.demo, prod: c.prod, id: c.id, label: c.name, sub: `${c.prod} · ${c.sec}${c.demo ? ' · ' + c.demo.code : ''}`, key: c.key }))
@@ -2247,9 +2253,14 @@ function renderDemo() {
   const cell = {}, out = { v: 0 }, by = {}; CELLS.forEach(k => { cell[k] = 0; by[k] = []; });
   items.forEach(it => { const s0 = splitDemo(it.v, it.demo, it.prod, it.id, mode); out.v += s0.out; Object.keys(s0.cells).forEach(k => { cell[k] += s0.cells[k]; by[k].push({ ...it, part: s0.cells[k] }); }); });
   const totIn = sum(CELLS, k => cell[k]);
-  const pr = V.dprod[V.f.prod] && V.dprod[V.f.prod].tot ? V.dprod[V.f.prod] : V.dprod['전체(영상)'];
+  // 몰림은 화면 선택과 상관없이 늘 '타겟 칸에 고르게(타겟 없으면 영상 전체 비율)'로 나눈 필요 ÷ 영상 전체 실제 비율
+  const cellE = {}; CELLS.forEach(k => { cellE[k] = 0; });
+  items.forEach(it => { const s1 = splitDemo(it.v, it.demo, it.prod, it.id, 'even'); Object.keys(s1.cells).forEach(k => { cellE[k] += s1.cells[k]; }); });
+  const totE = sum(CELLS, k => cellE[k]);
+  const pr = V.dprod['전체(영상)'];
   const prIn = pr ? sum(CELLS, k => pr.cells[k] || 0) : 0;
-  const shareN = k => totIn ? cell[k] / totIn : 0, shareA = k => prIn ? (pr.cells[k] || 0) / prIn : null;
+  const shareV = k => totIn ? cell[k] / totIn : 0;
+  const shareN = k => totE ? cellE[k] / totE : 0, shareA = k => prIn ? (pr.cells[k] || 0) / prIn : null;
   const crowd = k => { const a = shareA(k); return a ? shareN(k) / a : null; };
   const mxV = Math.max(1, ...CELLS.map(k => cell[k]));
   const cand = CELLS.filter(k => shareN(k) >= 0.03 && crowd(k) !== null).sort((a, b) => crowd(b) - crowd(a));
@@ -2262,11 +2273,11 @@ function renderDemo() {
   const cBg = x => x === null ? '' : x >= 1.5 ? 'background:var(--red-bg);color:var(--red)' : x >= 1.2 ? 'background:var(--orange-bg);color:var(--orange)' : x <= 0.8 ? 'background:var(--green-bg);color:var(--green)' : 'background:var(--gray-bg)';
   const head = `<tr><th></th>${BANDS.map(b => `<th>${b}-${b + 4}</th>`).join('')}</tr>`;
   $('dm-grid').innerHTML = `<div class="dm-cap">하루 필요 노출 (칸 안 숫자 = 노출 · 비중)</div>
-    <table class="dm-grid">${head}${['F', 'M'].map(g => `<tr><th>${g === 'F' ? '여' : '남'}</th>${BANDS.map(b => { const k = g + b; return `<td data-dmcell="${k}" class="${V.dmCell === k ? 'on' : ''}" style="${bg(cell[k], mxV)}"><b>${fN(cell[k])}</b><small>${fP(shareN(k))}</small></td>`; }).join('')}</tr>`).join('')}</table>
-    <div class="dm-cap">몰림 정도 = 필요 비중 ÷ 실제로 나가는 비중 ${tip(`실제로 나가는 비중 = ${V.f.prod && V.dprod[V.f.prod] ? V.f.prod : '영상 전체'} 최근 실적의 성연령 비율 (상품_성연령 탭)\n1.5배 이상 빨강 · 1.2배 이상 주황 · 0.8배 이하 초록(여유)`)}</div>
+    <table class="dm-grid">${head}${['F', 'M'].map(g => `<tr><th>${g === 'F' ? '여' : '남'}</th>${BANDS.map(b => { const k = g + b; return `<td data-dmcell="${k}" class="${V.dmCell === k ? 'on' : ''}" style="${bg(cell[k], mxV)}"><b>${fN(cell[k])}</b><small>${fP(shareV(k))}</small></td>`; }).join('')}</tr>`).join('')}</table>
+    <div class="dm-cap">몰림 정도 = 필요 비중 ÷ 실제로 나가는 비중 ${tip(`필요 비중 = 위 선택과 상관없이 늘 '타겟 칸에 고르게' 나눈 비중 (타겟 없는 캠페인은 영상 전체 실제 비율대로)\n실제로 나가는 비중 = 필터와 상관없이 늘 영상 전체 최근 실적의 성연령 비율 (상품_성연령 탭)\n1.5배 이상 빨강 · 1.2배 이상 주황 · 0.8배 이하 초록(여유)`)}</div>
     <table class="dm-grid">${head}${['F', 'M'].map(g => `<tr><th>${g === 'F' ? '여' : '남'}</th>${BANDS.map(b => { const k = g + b, x = crowd(k); return `<td data-dmcell="${k}" class="${V.dmCell === k ? 'on' : ''}" style="${cBg(x)}"><b>${x === null ? '—' : x.toFixed(2) + '배'}</b><small>실제 ${fP(shareA(k))}</small></td>`; }).join('')}</tr>`).join('')}</table>`;
   const prW = pr && pr.tot && pr.why ? ` (성별만 미상 ${fP(pr.why[0] / pr.tot)} · 나이 미상 ${fP(pr.why[1] / pr.tot)} · 20세 미만·60세 이상 ${fP(pr.why[2] / pr.tot)})` : '';
-  $('dm-note').textContent = `${mode === 'actual' ? '실제 나간 비율로 나눴어요' : '타겟 칸에 고르게 나눴어요'} · 20~59세 밖이나 성연령 미상으로 나가는 몫 ${fN(out.v)}(${fP(totIn + out.v ? out.v / (totIn + out.v) : null)})은 칸에서 빠져요${pr && pr.tot ? ` · 최근 실적 기준 칸 밖 비율 ${fP(pr.oth / pr.tot)}${prW}` : ''} · 비영상(배너·일시정지 등)은 빼고 봐요.`;
+  $('dm-note').textContent = `위 표는 ${mode === 'actual' ? '실제 나간 비율(쏠림 반영)로' : '타겟 칸에 고르게'} 나눴어요 · 몰림 정도는 늘 ‘타겟 칸에 고르게’ ÷ 영상 전체 실적 · 타겟 없는 캠페인은 영상 전체 실제 비율대로 나눠요 · 20~59세 밖이나 성연령 미상으로 나가는 몫 ${fN(out.v)}(${fP(totIn + out.v ? out.v / (totIn + out.v) : null)})은 칸에서 빠져요${pr && pr.tot ? ` · 최근 실적 기준 칸 밖 비율 ${fP(pr.oth / pr.tot)}${prW}` : ''} · 비영상(배너·일시정지 등)은 빼고 봐요.`;
   if (V.dmCell && by[V.dmCell]) {
     const L = by[V.dmCell].sort((a, b) => b.part - a.part);
     $('dm-list-h').textContent = `${cellLab(V.dmCell)}세 칸을 노리는 ${basis === 'tas' ? '캠페인' : '청약'} ${L.length}개 (이 칸 몫이 큰 순서)`;
