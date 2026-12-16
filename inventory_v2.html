@@ -311,7 +311,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
             <div class="card-b flush"><div class="acts" id="home-acts"></div></div>
           </div>
           <div class="card">
-            <div class="card-h"><h3>📦 상품별 오늘 소진 예상</h3><span class="sp"></span><span class="desc">막대를 누르면 그 상품 캠페인만 봐요</span></div>
+            <div class="card-h"><h3>📦 상품별 오늘 소진 예상</h3><span class="sp"></span><span class="desc">막대 길이 = 그 상품 오늘 필요 대비 달성률 · 누르면 그 상품 캠페인만 봐요</span><button class="btn sm" id="home-allprod" style="display:none;margin-left:8px">↺ 모든 상품 보기</button></div>
             <div class="card-b">
               <div class="legend" style="margin-bottom:10px"><span><i class="dash"></i>오늘 필요</span><span><i style="background:var(--green)"></i>다 채울 것 같아요</span><span><i style="background:var(--orange)"></i>조금 모자라요</span><span><i style="background:var(--red)"></i>많이 모자라요</span></div>
               <div class="hbars" id="home-prods"></div>
@@ -616,7 +616,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
             <dl class="gl">
               <dt>오늘 필요</dt><dd>오늘 나가야 하는 노출이에요. <b>TAS 일예산 ÷ CPM × 1,000</b>으로 계산해요. 일예산이 없으면 남은 목표를 남은 날짜로 나눠요.<span class="eg">무가(보너스)는 TAS가 남은 예산 전부를 일예산으로 잡아서, 남은 목표 ÷ 남은 날짜로 봐요.</span></dd>
               <dt>지금까지(오늘)</dt><dd>오늘 0시부터 지금까지 나간 노출이에요. 아래 ‘오늘 필요의 N% 달성’은 오늘 필요 중 이미 나간 비율이고, 100%를 넘으면 ✅ 오늘 달성으로 보여요. TAS 반영이 <b>약 60분 늦어요.</b> 그래서 화면에는 ‘몇 시까지 반영’을 함께 적어요.</dd>
-              <dt>오늘 예상</dt><dd>오늘 밤 12시에 몇이 될지 예상한 값이에요. 지금까지 나간 양을 ‘평소 이 시각까지 하루치의 몇 %가 나가는지’(최근 4주 시간대 비율)로 나눠요. 일예산보다 많이 나가지는 않아요.<span class="eg">아침 일찍(하루치의 12% 미만)은 시간대 비율이 흔들려서, 최근 7일 동안 필요량 대비 실제로 나간 비율로 대신 계산해요. 무가(보너스)는 유가가 일예산을 채운 뒤 오후~저녁에 몰려 나가서, 하루 종일 최근 7일 비율로 계산해요.</span></dd>
+              <dt>오늘 예상</dt><dd>오늘 밤 12시에 몇이 될지 예상한 값이에요. 지금까지 나간 양을 ‘평소 이 시각까지 하루치의 몇 %가 나가는지’로 나눠요. 이 비율은 <b>그 캠페인의 최근 7일 같은 시각</b> 실적(Athena 광고 로그)을 먼저 쓰고, 새 캠페인처럼 패턴이 없을 때만 상품 평균(최근 4주)을 써요. Prime time은 17시 전엔 0%로 봐요. 일예산보다 많이 나가지는 않아요.<span class="eg">아침 일찍(하루치의 12% 미만)은 시간대 비율이 흔들려서, 최근 7일 동안 필요량 대비 실제로 나간 비율로 대신 계산해요. 무가(보너스)는 유가가 일예산을 채운 뒤 오후~저녁에 몰려 나가서, 하루 종일 최근 7일 비율로 계산해요.</span></dd>
               <dt>지금까지 밀린 양</dt><dd>어제까지 나갔어야 할 양 − 어제까지 실제로 나간 양이에요. 나갔어야 할 양은 총 목표를 기간에 고르게 나눠서 계산해요.<span class="eg">예) 총 300만 · 30일 캠페인의 11일째: 어제까지 계획 100만, 실제 80만 → 20만 밀림</span></dd>
               <dt>모자란 양 (예상)</dt><dd>🔴은 <b>이 속도로 끝날 때 모자랄 양</b>, 🟠은 <b>오늘 모자랄 양</b>이에요. 둘 다 앞으로의 예상이고, ‘지금까지 밀린 양’은 이미 생긴 차이예요.</dd>
               <dt>달성률</dt><dd>오늘 예상 ÷ 오늘 필요예요. 100%면 오늘 목표를 다 채워요.</dd>
@@ -867,6 +867,8 @@ const DEF_W = [3.2, 1.9, 1.2, .8, .6, .6, .9, 1.6, 2.4, 3.1, 3.6, 4, 4.3, 4.4, 4
 const DEF_WE = [3.6, 2.4, 1.6, 1, .7, .6, .7, 1.1, 1.9, 2.9, 3.8, 4.4, 4.8, 5, 5.1, 5.1, 5.1, 5.2, 5.4, 5.8, 6.2, 6.4, 6.3, 5.1];
 const cum = w => { const s = sum(w); let a = 0; return w.map(x => (a += x) / s); };
 V.curve._all = { wd: cum(DEF_W), we: cum(DEF_WE) };
+// Prime time은 17~24시에만 나가는 상품이에요 → 캠페인 패턴이 없을 때도 17시 전엔 하루치의 0%로 봐요 (시간대_비율 탭엔 이 상품 줄이 없어요)
+{ const pt = Array.from({ length: 24 }, (_, h) => h < 17 ? 0 : 1); V.curve['Prime time'] = { wd: cum(pt), we: cum(pt) }; }
 function applyHourTab(v) {
   if (!v || v.length < 5) return;
   const hi = v.findIndex(r => String(r[0] || '').trim() === '상품'); if (hi < 0) return;
@@ -880,6 +882,27 @@ function applyHourTab(v) {
   });
   Object.keys(tmp).forEach(p => { if (tmp[p].wd && tmp[p].we) V.curve[p] = tmp[p]; });
   if (per) V.curveNote = `${String(per[1] || '').slice(0, 10)}~${String(per[3] || '').slice(0, 10)}`;
+}
+// 캠페인별 시간대 누적 비율 (캠페인_시간대 탭: 캠페인 ID · 일수 · 하루 평균 노출 · 시작 · 끝 · '0.00,0.01,…,1.00' 24개)
+function parseCampHour(v) {
+  const out = { by: {}, from: '', to: '', n: 0 };
+  if (!v || v.length < 5) return out;
+  const per = v.find(r => String(r[0] || '').trim() === '기간');
+  if (per) { out.from = String(per[1] || '').slice(0, 10); out.to = String(per[3] || '').slice(0, 10); }
+  const hi = v.findIndex(r => String(r[0] || '').trim() === '캠페인 ID'); if (hi < 0) return out;
+  v.slice(hi + 1).forEach(r => {
+    const id = String(r[0] || '').trim(), days = Number(r[1]) || 0, a = String(r[5] || '').split(',').map(Number);
+    if (!id || days < 3 || a.length !== 24 || a.some(x => !isFinite(x)) || Math.abs(a[23] - 1) > 0.02) return;
+    out.by[id] = { days, avg: Number(r[2]) || 0, a }; out.n++;
+  });
+  return out;
+}
+// 이 캠페인 최근 7일 같은 시각 누적 비율 (없으면 null → 상품 평균을 써요)
+function campFracAt(id, h) {
+  const x = V.chour && V.chour.by[id]; if (!x) return null;
+  if (h <= 0) return 0;
+  const a = x.a, i = Math.min(23, Math.floor(h)), prev = i > 0 ? a[i - 1] : 0;
+  return prev + (a[i] - prev) * (h - i);
 }
 function fracAt(prod, day, h) {
   const c = V.curve[prod] || V.curve._all, wk = wdOf(day), a = (wk === 0 || wk === 6) ? c.we : c.wd;
@@ -1066,7 +1089,10 @@ function calcCamp(c) {
     return c;
   }
   // 오늘 예상
-  const frac = fracAt(c.prod, t, V.asOfH);
+  const cf = campFracAt(c.id, V.asOfH);
+  c.fracSrc = cf !== null ? 'camp' : 'prod';
+  const frac = cf !== null ? cf : fracAt(c.prod, t, V.asOfH);
+  c.frac = frac;
   c.early = frac < EARLY_FRAC;
   let exp = c.early ? c.need * (c.fr7 ?? 1) : c.todayImps / frac;
   // 무가(보너스)는 유가가 일예산을 채운 뒤 오후~저녁에 몰려 나가요 → 시간대 비율로 늘리지 않고 최근 7일 소진율로 추정
@@ -1279,6 +1305,8 @@ function runChecks() {
   }
   if (!V.watch) add('info', '📺 시청 로그 (시청_추이 탭)', "아직 없어요. DemoActuals.gs 업데이트와 매일 아침 예약 작업이 돌면 생겨요. 없어도 예측은 TAS 실적만으로 계산해요", '없음');
   else { const late = t - 1 - V.watch.max; add(late > 2 ? 'warn' : 'ok', '📺 시청 로그 (시청_추이 탭)', `${isoOf(V.watch.min)} ~ ${isoOf(V.watch.max)} · Athena 시청 로그 · 매일 아침 8시대 갱신`, late <= 1 ? '정상' : `${late}일 비어 있음`); }
+  if (!V.chour || !V.chour.n) add('warn', '⏱ 캠페인별 시간 패턴 (캠페인_시간대 탭)', "탭이 비어 있어서 '오늘 예상'을 상품 평균 시간 패턴으로 계산해요", '없음');
+  else { const liveC = V.camps.filter(c => c.phase === 'live'), hasC = liveC.filter(c => c.fracSrc === 'camp').length; add('ok', '⏱ 캠페인별 시간 패턴 (캠페인_시간대 탭)', `${V.chour.from} ~ ${V.chour.to} · Athena 광고 로그 최근 7일 · 매일 아침 갱신 · 진행 중 ${liveC.length}개 중 ${hasC}개는 자기 패턴, 나머지(새 캠페인 등)는 상품 평균 패턴으로 '오늘 예상'을 계산해요`, `${hasC}/${liveC.length}개`); }
   if (!Object.keys(V.dcamp).length) add('warn', '성연령 실적', "'캠페인_성연령' 탭이 비어 있어서 성연령은 타겟 칸에 고르게 나눠서 봐요", '없음');
   add('info', '가용 인벤토리(공급) 데이터', '빈 슬롯 기준 공급은 실제 미소진보다 여유 있게 잡혀서 이 화면의 예측에는 쓰지 않아요. 예측은 모두 실제로 나간 노출을 기준으로 해요.', '예측에 안 씀');
   V.checks = L;
@@ -1354,12 +1382,12 @@ function renderHome() {
   // 상품별
   const by = {}; L.forEach(c => { const o = by[c.prod] || (by[c.prod] = { p: c.prod, need: 0, exp: 0, n: 0 }); o.need += c.need; o.exp += c.todayExp; o.n++; });
   const ps = Object.values(by).sort((a, b) => b.need - a.need);
-  const mx = Math.max(1, ...ps.map(p => Math.max(p.need, p.exp)));
+  $('home-allprod').style.display = V.f.prod ? '' : 'none';
   $('home-prods').innerHTML = ps.length ? ps.map(p => {
     const r = p.need ? p.exp / p.need : 1, col = r < 0.9 ? 'var(--red)' : r < 0.97 ? 'var(--orange)' : 'var(--green)';
     return `<div class="hb" data-prod="${esc(p.p)}" data-tip="${esc(`${p.p} · 캠페인 ${p.n}개\n오늘 필요 ${fN(p.need)}\n오늘 예상 ${fN(p.exp)} (${fP(r)})`)}">
       <div class="nm">${esc(p.p)}</div>
-      <div class="track"><div class="need" style="width:${p.need / mx * 100}%"></div><div class="exp" style="width:${Math.min(p.exp, p.need * 1.5) / mx * 100}%;background:${col}"></div></div>
+      <div class="track"><div class="need" style="width:100%"></div><div class="exp" style="width:${Math.min(1, r) * 100}%;background:${col}"></div></div>
       <div class="num"><b>${fP(r)}</b> <span class="mut">${fN(p.exp)}/${fN(p.need)}</span></div></div>`;
   }).join('') : '<div class="empty">진행 중인 캠페인이 없어요</div>';
   // 7일
@@ -2274,7 +2302,7 @@ function openCamp(key) {
   const facts = `<div class="facts">
     ${f('오늘 필요', fX(c.need), c.useBud ? 'TAS 일예산 기준' : '남은 목표 ÷ 남은 날')}
     ${f(`지금까지(오늘 ${V.asOfLabel})`, c.phase === 'live' ? fX(c.todayImps) : '—', (c.cpm && c.todayImps ? fWX(c.todayImps * c.cpm / 1000) : '') + (c.phase === 'live' && c.need > 0 ? `<br>${todayDoneTxt(c)}` : ''))}
-    ${f('오늘 예상', c.todayExp !== null ? `${fX(c.todayExp)} · ${fP(c.todayRate)}` : '—', c.early ? '이른 시각 · 최근 소진율로 추정' : c.bonusEst ? '무가는 저녁에 몰려 나가서 최근 7일 소진율로 추정' : '')}
+    ${f('오늘 예상', c.todayExp !== null ? `${fX(c.todayExp)} · ${fP(c.todayRate)}` : '—', c.early ? (c.fracSrc === 'camp' ? `이 캠페인은 보통 이 시각까지 하루치의 ${fP(c.frac)}만 나가서 최근 7일 소진율로 추정` : c.prod === 'Prime time' && V.asOfH < 17 ? 'Prime time은 17시부터 나가서 최근 7일 소진율로 추정' : '이른 시각 · 최근 소진율로 추정') : c.bonusEst ? '무가는 저녁에 몰려 나가서 최근 7일 소진율로 추정' : c.frac !== undefined && c.todayExp !== null ? (c.fracSrc === 'camp' ? `이 캠페인 최근 7일 패턴: 이 시각엔 보통 하루치의 ${fP(c.frac)}` : `상품 평균 패턴: 이 시각엔 보통 하루치의 ${fP(c.frac)} (캠페인 패턴 없음)`) : '')}
     ${f('어제', c.yday !== null ? fX(c.yday) : '—', (c.yday !== null && c.need ? `오늘 필요의 ${fP(c.yday / c.need)}` : '') + (c.yday !== null && !c.realImps ? ' · 금액÷CPM 환산' : ''))}
     ${f('지금까지 밀린 양', c.behind > 0 ? fX(c.behind) : c.behind < 0 ? '+' + fX(-c.behind) + ' 앞섬' : '0', `어제까지 계획 ${fX(c.planToY)}<br>어제까지 실제 ${fX(c.before)}`)}
     ${f('최근 3일 하루 평균', fX(c.recent3), c.fr7 !== null ? `최근 7일 소진율 ${fP(c.fr7)}` : '')}
@@ -2407,6 +2435,7 @@ async function load() {
     V.hist = parseHist(d2.value.prodDaily); V.histErr = V.hist ? '' : "'상품_일별' 탭이 비어 있어요";
     V.spend = parseHist(d2.value.prodSpend);
     V.watch = parseWatch(d2.value.watch);
+    V.chour = parseCampHour(d2.value.campHour);
     V.dcamp = parseDemo(d2.value.campaign); V.dprod = parseDemo(d2.value.product);
     V.chist = parseRowsObj(d2.value.history).map(x => ({ id: String(x['캠페인 ID'] || ''), name: String(x['캠페인명'] || ''), tmpl: String(x['템플릿'] || ''), prod: String(x['상품'] || ''),
       first: String(x['첫 집행일'] || ''), last: String(x['마지막 집행일'] || ''), days: toN(x['집행일수']) || 0, imps: toN(x['총 노출']) || 0, spend: toN(x['총 집행금액']) || 0,
@@ -2489,6 +2518,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(
 const onF = () => { V.f.prod = $('f-prod').value; V.f.sec = $('f-sec').value; V.f.paid = $('f-paid').value; V.f.left = $('f-left').value; V.f.house = $('f-house').checked; save(); renderNav(); renderView(); };
 ['f-prod', 'f-sec', 'f-paid', 'f-left', 'f-house'].forEach(id => $(id).addEventListener('change', () => { if (id === 'f-house') { onF(); renderFilterOpts(); } else onF(); }));
 let qT; $('f-q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { V.f.q = $('f-q').value.trim(); save(); renderNav(); renderView(); }, 200); });
+$('home-allprod').onclick = () => { V.f.prod = ''; save(); renderFilterOpts(); renderNav(); renderView(); };   // 상품 필터만 풀기
 $('f-reset').onclick = () => { V.f = { prod: '', sec: '', paid: '', q: '', house: true, left: '' }; save(); renderFilterOpts(); renderNav(); renderView(); };
 $('cb-a').onchange = () => { V.cbA = $('cb-a').value; V.cbOpen = {}; save(); renderCombo(); };
 $('cb-b').onchange = () => { V.cbB = $('cb-b').value; V.cbOpen = {}; save(); renderCombo(); };
