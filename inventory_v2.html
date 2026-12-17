@@ -368,7 +368,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
             <a class="btn sm" href="https://tving-ads-inventory.pages.dev/#t=stock" target="_blank" rel="noopener" style="margin-right:10px;text-decoration:none" title="지면 공급 대비 판매율 · 추가 판매 여지는 pages.dev 인스트림 재고 현황에서 봐요">판매율은 pages.dev에서 보기 ↗</a>
             <div class="legend"><span><i style="background:#dcfce7"></i>90% 미만 여유</span><span><i style="background:#ffedd5"></i>90~100% 빠듯</span><span><i style="background:#fecaca"></i>100% 넘음 부족</span></div></div>
           <div class="card-b"><div style="overflow:auto" id="pv-heat"></div><div id="pv-cell"></div>
-            <p class="note-line">이 표는 ‘평소 실제로 소화하던 양 대비 얼마나 찼나’(미소진 위험)를 봐요. ‘지면 빈자리 대비 얼마나 팔았나’(판매율 · 추가 판매 여지)는 위 버튼으로 pages.dev에서 봐요. 두 숫자는 분모가 달라서 서로 맞지 않아요.<br>나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 단 최근 3일 실적의 가운데 값보다는 작게 잡지 않아요(요즘 수요가 늘어난 상품은 4주 평균이 실제 여력보다 낮아서). 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요. 모자라는 날은 Moloco 노출 순서대로 ① 우선순위 높은 순(숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순으로 먼저 채워요. 운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 유가/무가 라이브 캠페인의 중간값으로 봐요.</p></div>
+            <p class="note-line">이 표는 ‘평소 실제로 소화하던 양 대비 얼마나 찼나’(미소진 위험)를 봐요. ‘지면 빈자리 대비 얼마나 팔았나’(판매율 · 추가 판매 여지)는 위 버튼으로 pages.dev에서 봐요. 두 숫자는 분모가 달라서 서로 맞지 않아요.<br>나갈 수 있는 양 = 최근 4주 같은 요일 실제 실적 × 최근 14일 보정 (7일 넘게 먼 날은 작년 같은 때 흐름 반영). 단 최근 3일 실적의 가운데 값보다는 작게 잡지 않아요(요즘 수요가 늘어난 상품은 4주 평균이 실제 여력보다 낮아서). 작년 같은 때 실적이 줄었던 날(연초 등)도 자리가 준 게 아니라 광고 수요가 빠진 거라, 그 감소는 반영하지 않아요. 가용 인벤토리(빈 슬롯) 숫자는 실제보다 크게 잡혀서 쓰지 않아요. 라이브 중 캠페인은 최근 실제로 나가는 속도(하루 필요보다 크지 않게)로 계산해요. 모자라는 날은 Moloco 노출 순서대로 ① 우선순위 높은 순(숫자가 작을수록) ② 잔여일 적은 순 ③ 잔여예산 많은 순으로 먼저 채워요. 운마파 청약은 TAS 우선순위가 없어서 같은 상품 · 유가/무가 라이브 캠페인의 중간값으로 봐요.</p></div>
         </div>
       </section>
 
@@ -611,6 +611,7 @@ label.ack input{width:17px;height:17px;cursor:pointer;accent-color:var(--green)}
             <dl class="gl">
               <dt><span class="sig red">🔴 기간 미소진</span></dt><dd>지금 속도면 <b>캠페인이 끝날 때까지 목표를 다 못 채워요.</b> 가장 먼저 봐야 해요.<span class="eg">예) 남은 3일 동안 하루 50만이 필요한데 최근엔 하루 30만만 나가요.</span></dd>
               <dt>👉 지금 조치 · 지켜보기</dt><dd><b>지금 조치</b> = 🔴 기간 미소진 + 이틀 연속 🟠 오늘 미소진 (유가). <b>지켜보기</b> = 오늘 하루만 모자라거나 무가. 순서는 <b>모자란 금액 × 마감이 가까운 정도</b>예요 (오늘 종료 ×3 · 3일 안 ×2 · 7일 안 ×1.5 · 🔴은 ×1.5 · 무가 ×0.2).</dd>
+              <dt><span class="sig green">🟢 정상 (앞서 있음)</span></dt><dd>오늘은 모자라 보여도, 어제까지 계획보다 앞선 양이 오늘 모자란 양보다 크고 기간 예상이 99% 이상이면 미소진으로 보지 않아요.</dd>
               <dt><span class="sig orange">🟠 오늘 미소진</span></dt><dd>기간 전체는 괜찮지만 <b>오늘 목표는 못 채울 것 같아요.</b> 모자란 양은 내일 일예산으로 넘어가요. 이틀 넘게 이어지면 🔴가 될 수 있어요.</dd>
               <dt><span class="sig yellow">🟡 너무 빠름</span></dt><dd>기간이 지난 비율보다 <b>노출이 10%p 넘게 앞서 나가요.</b> 일예산이 너무 크게 잡혔는지 확인해요. 무가(보너스)는 빼고 봐요.</dd>
               <dt><span class="sig green">🟢 정상</span></dt><dd>오늘 목표와 기간 목표 모두 채울 것 같아요.</dd>
@@ -1013,7 +1014,12 @@ function fcAt(p, D, o, P) {
 // 단, 최근 3일 실적의 가운데 값보다 작게 잡지 않아요 (수요가 갑자기 늘어난 상품은 4주 평균이 실제 여력보다 낮게 나와서)
 //   하루짜리 이벤트(스포츠 경기 등)에 끌려가지 않게 최댓값 대신 가운데 값을 써요
 function capPeak(p) { const a = []; for (let x = V.t - 3; x < V.t; x++) { const v = histVal(p, x); if (v) a.push(v); } if (a.length < 2) return 0; a.sort((x, y) => x - y); return a.length === 3 ? a[1] : Math.min(a[0], a[1]); }
-function capOn(p, D) { const f = fcAt(p, D, V.t, prm(p)); return f === null ? null : Math.max(f, capPeak(p)); }
+// 나갈 수 있는 자리: 작년 같은 때 실적이 줄었던 건(연초·월초처럼 광고 수요가 빠진 탓) 자리 감소로 보지 않아요 — 계절 배율은 올릴 때만 써요
+function capOn(p, D) {
+  const f = fcAt(p, D, V.t, prm(p)); if (f === null) return null;
+  const sx = D - V.t >= 7 ? seasonX(p, D, V.t + ((wdOf(D) - wdOf(V.t) + 7) % 7)) : 1;
+  return Math.max(sx < 1 ? f / sx : f, capPeak(p));
+}
 const lyDay = D => FIXED_HOLI.includes(isoOf(D).slice(5)) ? dnIso((+isoOf(D).slice(0, 4) - 1) + isoOf(D).slice(4)) : D - 364;
 // 같은 요일 최근 4주 가중 평균 (before 이전 날짜만)
 function wdAvg(p, D, before) {
@@ -1160,6 +1166,12 @@ function calcCamp(c) {
     c.sig = 'green'; c.sigText = '정상 (평소 다 채움)'; c.slowToday = true;
     c.why = `지금 추이로는 오늘 ${fN(c.todayExp)}(${fP(c.todayRate)})쯤이지만, 어제 ${fP(c.yday / c.need)} · 최근 7일 ${fP(c.fr7)}로 평소엔 다 채웠어요`;
     c.todo = `일예산 캠페인은 하루에 고르게 나가서 오후엔 예상이 낮게 보일 수 있어요 → 저녁(${USUAL_LATE_H}시 이후)에도 ${fP(USUAL_MIN)} 밑이면 🟠으로 바뀌어요`;
+    c.short = 0;
+  } else if (c.todayRate < ORANGE_TODAY && !c.bonus && c.behind < 0 && -c.behind >= c.todayShort && c.periodRate >= 0.99) {
+    // 계획보다 앞서 있는 캠페인: 오늘 덜 나가도 앞선 양으로 메워져요 (TAS가 앞서면 속도를 늦추기도 해요) → 미소진으로 보지 않아요
+    c.sig = 'green'; c.sigText = '정상 (앞서 있음)'; c.slowToday = true;
+    c.why = `오늘은 ${fN(c.todayExp)}(${fP(c.todayRate)})쯤이지만, 어제까지 계획보다 ${fN(-c.behind)} 앞서 있어서 오늘 모자란 ${fN(c.todayShort)}을 메우고도 남아요 · 기간 예상 ${fP(c.periodRate)}`;
+    c.todo = '앞선 양이 다 줄어들 때까지는 지켜보기만 하면 돼요';
     c.short = 0;
   } else if (c.todayRate < ORANGE_TODAY) {
     c.sig = 'orange'; c.sigText = c.bonus && c.periodRate < RED_PERIOD ? '무가 미소진' : '오늘 미소진';
@@ -2605,6 +2617,7 @@ window.V2 = V;   // 점검용
     ['‘오늘 예상’은 어떻게 계산해요?', '지금까지(오늘) 나간 양 ÷ 이 시각까지 평소 나가는 비율이에요.\n· 먼저 그 캠페인의 최근 7일 같은 시각 누적 비율을 써요(캠페인_시간대 탭, 매일 아침 갱신)\n· 없으면 상품 평균 시간 패턴을 써요\n· 아침 일찍이라 아직 거의 안 나간 시각이면 최근 7일 소진율로 어림해요\n· 하루 필요(또는 일예산)보다 크게 잡지 않아요.', '오늘 예상 예측 달성률 시간 패턴 시각 비율', 'camps'],
     ['Prime time은 왜 낮에 0%처럼 보여요?', 'Prime time은 17~24시에만 나가는 상품이라, 낮에는 원래 거의 안 나가요. 그래서 17시 전에는 지금까지 나간 양으로 판단하지 않고, 그 캠페인의 시간 패턴이나 최근 7일 소진율로 오늘 예상을 잡아요.', 'prime time 프라임 타임 17시 저녁 0%', 'camps'],
     ['‘정상 (평소 다 채움)’은 무슨 뜻이에요?', '오늘 속도는 조금 느리지만, 평소엔 다 채우는 캠페인이라 미소진으로 보지 않는다는 뜻이에요.\n조건: 최근 7일 소진율 98% 이상 · 어제도 필요의 98% 이상 · 지금 오늘 필요의 75% 이상 예상 · 20시 전 · 유가 캠페인.\n20시가 넘었는데도 모자라면 다시 ‘오늘 미소진’으로 보여요.', '정상 평소 다 채움 초록 오늘 미소진 아닌데', 'camps'],
+    ['계획보다 앞서 있는데 오늘 미소진으로 떠요', '어제까지 계획보다 앞선 양이 오늘 모자랄 양보다 크고 기간 예상이 99% 이상이면 🟢 정상 (앞서 있음)으로 바뀌어요. 앞서 있으면 TAS가 속도를 늦추기도 해서 오늘만 보면 모자라 보일 수 있어요.', '앞서 앞섬 앞서있음 미소진 오늘 미소진 잘못 틀림 정상', 'action'],
     ['빨강·주황·초록 신호는 뭘 뜻해요?', '· 빨강: 기간 전체로 봐도 다 못 나갈 것 같아요(기간 달성 예상이 기준 미만)\n· 주황: 오늘 필요의 90% 미만이 나갈 것 같아요(오늘 미소진)\n· 초록: 괜찮아요. ‘정상 (평소 다 채움)’도 초록이에요.\n줄을 누르면 ‘무엇이 문제인가요’와 ‘할 일’이 나와요.', '신호 빨강 주황 초록 색 의미 위험 미소진', 'action'],
     ['‘오늘 필요’는 어떻게 정해요?', '진행 중 캠페인은 TAS 일예산 ÷ CPM으로 오늘 나가야 할 노출을 구해요(보너스·무가도 같아요). 일예산이 없으면 남은 목표 ÷ 남은 날짜로 계산해요. 밀린 양이 있으면 그만큼 오늘 필요가 커져요.', '오늘 필요 일예산 CPM 무가 보너스 필요 노출', 'camps'],
     ['‘지금까지(오늘)’과 ‘밀린 양’은 뭐예요?', '· 지금까지(오늘): 오늘 0시부터 TAS에 반영된 시각까지 나간 노출이에요. 아래에 ‘오늘 필요의 몇 % 달성’이 나와요.\n· 밀린 양: 어제까지 계획 − 어제까지 실제예요. 양수면 그만큼 덜 나간 거예요.', '지금까지 오늘 밀린 양 계획 실제 달성', 'camps'],
